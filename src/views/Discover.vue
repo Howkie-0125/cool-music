@@ -96,6 +96,9 @@
                 <div v-for="pl in playlists" :key="pl.id" class="pl-card" @click="openPlaylist(pl)">
                     <div class="pl-cover">
                         <img :src="pl.cover" alt="" loading="lazy" />
+                        <button class="pl-play" title="直接播放" @click.stop="playPlaylist(pl)">
+                            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M8.5 5.5v13l11-6.5z" fill="currentColor"/></svg>
+                        </button>
                     </div>
                     <div class="pl-name ellipsis">{{ pl.name }}</div>
                     <div class="pl-meta ellipsis">{{ pl.count }}</div>
@@ -109,7 +112,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import api, { cover } from '@/utils/api';
-import { fromRecommend, normalize } from '@/utils/song';
+import { fromRecommend, fromPlaylist, normalize } from '@/utils/song';
 import { usePlayerStore } from '@/stores/player';
 import { useAuthStore } from '@/stores/auth';
 import { useSettingsStore } from '@/stores/settings';
@@ -175,8 +178,34 @@ const playPrivate = async () => {
     }
 };
 
+// 点击卡片：进入歌单详情
 const openPlaylist = (pl) => {
-    router.push({ name: 'ranking', query: { pl: pl.id, name: pl.name } });
+    router.push({
+        name: 'playlist',
+        query: { gid: pl.gid, name: pl.name }
+    });
+};
+
+// 点封面播放按钮：直接播放整个歌单
+const playingId = ref('');
+const playPlaylist = async (pl) => {
+    if (!pl.gid || playingId.value) return;
+    playingId.value = pl.id;
+    try {
+        const raw = await api.playlistTracksAll(pl.gid);
+        const songs = normalize(raw, fromPlaylist);
+        if (songs.length) {
+            player.playSong(songs[0], songs);
+        } else {
+            window.dispatchEvent(new CustomEvent('cool:vip-result', {
+                detail: { ok: false, kind: 'info', title: '无法播放', message: '该歌单暂无可用歌曲' }
+            }));
+        }
+    } catch {
+        /* 静默 */
+    } finally {
+        playingId.value = '';
+    }
 };
 
 const loadDaily = async () => {
@@ -216,6 +245,7 @@ const loadPlaylists = async () => {
         const res = await api.playlistSquare();
         playlists.value = (res?.data?.special_list || []).slice(0, 10).map((s) => ({
             id: s.global_collection_id || s.specialid,
+            gid: s.global_collection_id || '',
             name: s.specialname || s.name || '未命名歌单',
             cover: cover(s.imgurl || s.pic || s.flexible_cover, 320),
             count: s.play_count ? `${(s.play_count / 10000).toFixed(0)} 万次播放` : (s.nickname || '精选')
@@ -419,6 +449,7 @@ onMounted(async () => {
     cursor: pointer;
 }
 .pl-cover {
+    position: relative;
     aspect-ratio: 1;
     border-radius: var(--cm-radius);
     overflow: hidden;
@@ -433,6 +464,29 @@ onMounted(async () => {
 }
 .pl-card:hover .pl-cover img {
     transform: scale(1.04);
+}
+.pl-play {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    background: var(--cm-green);
+    box-shadow: 0 4px 14px rgba(33, 194, 107, 0.45);
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.18s, transform 0.18s;
+}
+.pl-card:hover .pl-play {
+    opacity: 1;
+    transform: translateY(0);
+}
+.pl-play:hover {
+    background: var(--cm-green-hover);
 }
 .pl-name {
     margin-top: 8px;
