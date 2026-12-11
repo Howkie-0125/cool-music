@@ -1,0 +1,388 @@
+<template>
+    <div class="ranking">
+        <div class="rk-layout">
+            <!-- 左侧榜单列表（QQ音乐排行榜同款两栏） -->
+            <aside class="rk-list">
+                <div class="rk-list-head">
+                    <h2>排行榜</h2>
+                    <span class="sub">{{ ranks.length }} 个</span>
+                </div>
+                <button
+                    v-for="r in ranks"
+                    :key="r.rankid"
+                    class="rk-item"
+                    :class="{ active: currentRank?.rankid === r.rankid }"
+                    @click="selectRank(r)"
+                >
+                    <img :src="r.cover" class="rk-thumb" alt="" />
+                    <div class="rk-meta">
+                        <div class="rk-name ellipsis">{{ r.name }}</div>
+                        <div class="rk-sub ellipsis">{{ r.sub }}</div>
+                    </div>
+                </button>
+            </aside>
+
+            <!-- 右侧歌曲列表 -->
+            <section class="rk-songs">
+                <div class="rk-head" v-if="currentRank">
+                    <div class="rk-head-left">
+                        <h2>{{ currentRank.name }}</h2>
+                        <span class="sub">{{ songs.length }} 首 · {{ currentRank.sub }}</span>
+                    </div>
+                    <button class="play-all" :disabled="!songs.length" @click="playAll">
+                        <svg viewBox="0 0 24 24" width="14" height="14"><path d="M8.5 5.5v13l11-6.5z" fill="currentColor"/></svg>
+                        播放全部
+                    </button>
+                </div>
+
+                <div v-if="loading" class="loading-rows">
+                    <div v-for="n in 8" :key="n" class="sk-row"></div>
+                </div>
+
+                <div v-else class="song-table">
+                    <div class="st-head">
+                        <span class="col-idx">#</span>
+                        <span class="col-title">歌曲</span>
+                        <span class="col-artist">歌手</span>
+                        <span class="col-time">时长</span>
+                        <span class="col-act"></span>
+                    </div>
+                    <div
+                        v-for="(song, i) in songs"
+                        :key="song.hash + i"
+                        class="st-row"
+                        :class="{ playing: player.current?.hash === song.hash }"
+                        @dblclick="play(song, i)"
+                    >
+                        <span class="col-idx">{{ i + 1 }}</span>
+                        <span class="col-title">
+                            <img v-if="song.cover" :src="song.cover" class="row-cover" alt="" />
+                            <span class="ellipsis">{{ song.name }}</span>
+                        </span>
+                        <span class="col-artist ellipsis">{{ song.author }}</span>
+                        <span class="col-time">{{ msToTime(song.duration) }}</span>
+                        <span class="col-act">
+                            <button class="row-play" @click.stop="play(song, i)" title="播放">
+                                <svg viewBox="0 0 24 24" width="14" height="14"><path d="M8.5 5.5v13l11-6.5z" fill="currentColor"/></svg>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</template>
+
+<script setup>
+import { onMounted, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
+import api, { cover, msToTime } from '@/utils/api';
+import { fromRank, normalize } from '@/utils/song';
+import { usePlayerStore } from '@/stores/player';
+
+const route = useRoute();
+const player = usePlayerStore();
+
+const ranks = ref([]);
+const currentRank = ref(null);
+const songs = ref([]);
+const loading = ref(true);
+
+const loadRanks = async () => {
+    const res = await api.rankList();
+    const list = res?.data?.info || [];
+    ranks.value = list
+        .filter((r) => r.rankid && (r.rankname || r.zone))
+        .slice(0, 30)
+        .map((r) => ({
+            rankid: r.rankid,
+            name: r.rankname || r.intro || '排行榜',
+            sub: r.update_frequency || (r.play_times ? `${(r.play_times / 10000).toFixed(0)} 万次播放` : ''),
+            cover: cover(r.banner_9 || r.img_9 || r.imgurl || r.img_cover, 200)
+        }));
+    return ranks.value;
+};
+
+const selectRank = async (r) => {
+    currentRank.value = r;
+    loading.value = true;
+    songs.value = [];
+    try {
+        const res = await api.rankAudio(r.rankid, 1, 60);
+        const list = res?.data?.songlist || [];
+        songs.value = normalize(list, fromRank);
+    } finally {
+        loading.value = false;
+    }
+};
+
+const play = (song, i) => {
+    player.queue = player.queue.length && player.current?.hash === song.hash ? player.queue : songs.value;
+    player.index = i;
+    player.play();
+};
+
+const playAll = () => {
+    if (!songs.value.length) return;
+    player.playSong(songs.value[0], songs.value);
+};
+
+// 推荐歌单里点进来（同一视图展示歌单详情）
+const loadPlaylist = async (gid, name) => {
+    loading.value = true;
+    currentRank.value = { rankid: gid, name: name || '歌单', sub: '歌单' };
+    try {
+        const res = await api.playlistTracks(gid, 1, 100);
+        const list = res?.data?.songs || res?.data?.list || [];
+        songs.value = normalize(list, fromRank);
+        if (!songs.value.length) songs.value = [];
+    } finally {
+        loading.value = false;
+    }
+};
+
+const boot = async () => {
+    await loadRanks();
+    if (route.query.pl) {
+        await loadPlaylist(route.query.pl, route.query.name);
+    } else if (ranks.value.length) {
+        await selectRank(ranks.value[0]);
+    } else {
+        loading.value = false;
+    }
+};
+
+onMounted(boot);
+
+watch(() => route.query.pl, async (id) => {
+    if (id) await loadPlaylist(id, route.query.name);
+    else if (ranks.value.length && !route.query.pl) await selectRank(ranks.value[0]);
+});
+</script>
+
+<style scoped>
+.ranking {
+    padding-top: 12px;
+    height: 100%;
+}
+.rk-layout {
+    display: flex;
+    gap: 20px;
+    height: 100%;
+    min-height: 0;
+}
+
+.rk-list {
+    width: 246px;
+    flex: 0 0 246px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    overflow-y: auto;
+    padding-bottom: 20px;
+}
+.rk-list-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 4px 6px 10px;
+}
+.rk-list-head h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+}
+.sub {
+    font-size: 11.5px;
+    color: var(--cm-text-3);
+}
+
+.rk-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 8px;
+    border-radius: 9px;
+    text-align: left;
+    transition: background 0.15s;
+}
+.rk-item:hover {
+    background: var(--cm-bg-hover);
+}
+.rk-item.active {
+    background: var(--cm-green-soft);
+}
+.rk-thumb {
+    width: 44px;
+    height: 44px;
+    border-radius: 7px;
+    object-fit: cover;
+    flex: 0 0 44px;
+    background: #eceff2;
+}
+.rk-meta {
+    min-width: 0;
+}
+.rk-name {
+    font-size: 13.5px;
+    font-weight: 550;
+    color: var(--cm-text);
+}
+.rk-item.active .rk-name {
+    color: var(--cm-green);
+}
+.rk-sub {
+    font-size: 12px;
+    color: var(--cm-text-3);
+    margin-top: 2px;
+}
+
+.rk-songs {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding-bottom: 20px;
+}
+.rk-head {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 4px 6px 14px;
+    background: var(--cm-bg);
+}
+.rk-head-left {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+}
+.rk-head h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+}
+.play-all {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 15px;
+    border-radius: 15px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--cm-green);
+}
+.play-all:hover:not(:disabled) {
+    background: var(--cm-green-hover);
+}
+.play-all:disabled {
+    background: #d5dae0;
+    cursor: default;
+}
+
+.song-table {
+    display: flex;
+    flex-direction: column;
+}
+.st-head,
+.st-row {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 2.4fr) minmax(0, 1.2fr) 62px 40px;
+    align-items: center;
+    gap: 10px;
+    padding: 0 10px;
+    height: 44px;
+    border-radius: 8px;
+}
+.st-head {
+    height: 32px;
+    font-size: 11px;
+    color: var(--cm-text-3);
+    border-bottom: 1px solid var(--cm-line);
+    border-radius: 0;
+    margin-bottom: 4px;
+}
+.st-row {
+    cursor: default;
+    transition: background 0.12s;
+}
+.st-row:hover {
+    background: var(--cm-bg-hover);
+}
+.st-row.playing {
+    background: var(--cm-green-soft);
+}
+.st-row.playing .col-title {
+    color: var(--cm-green);
+    font-weight: 600;
+}
+.col-idx {
+    font-size: 11.5px;
+    color: var(--cm-text-3);
+    font-variant-numeric: tabular-nums;
+    padding-left: 6px;
+}
+.col-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    font-size: 13.5px;
+    color: var(--cm-text);
+}
+.row-cover {
+    width: 30px;
+    height: 30px;
+    border-radius: 5px;
+    object-fit: cover;
+    flex: 0 0 30px;
+}
+.col-artist {
+    font-size: 13px;
+    color: var(--cm-text-3);
+}
+.col-time {
+    font-size: 12.5px;
+    color: var(--cm-text-3);
+    font-variant-numeric: tabular-nums;
+}
+.col-act {
+    display: flex;
+    justify-content: flex-end;
+}
+.row-play {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: var(--cm-green);
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+.st-row:hover .row-play {
+    opacity: 1;
+}
+
+.loading-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 10px;
+}
+.sk-row {
+    height: 44px;
+    border-radius: 8px;
+    background: linear-gradient(100deg, #f0f2f4, #f7f8fa, #f0f2f4);
+    background-size: 200% 100%;
+    animation: shimmer 1.3s infinite;
+}
+@keyframes shimmer {
+    to { background-position: -200% 0; }
+}
+</style>

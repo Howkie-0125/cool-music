@@ -1,0 +1,411 @@
+<template>
+    <teleport to="body">
+        <transition name="modal">
+            <div v-if="visible" class="login-modal" @click.self="close">
+                <div class="lm-box">
+                    <!-- 关闭 -->
+                    <button class="lm-close" title="关闭" @click="close">
+                        <svg viewBox="0 0 24 24" width="16" height="16">
+                            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </button>
+
+                    <!-- 左：品牌侧 -->
+                    <div class="lm-side">
+                        <img class="lm-logo" :src="logoSrc" alt="Cool Music" />
+                        <h2>登录 Cool Music</h2>
+                        <p>登录后自动领取每日会员</p>
+                        <ul class="lm-list">
+                            <li>每天 00:01 自动领取 1 天 VIP</li>
+                            <li>登录即刻到账，无需手动操作</li>
+                            <li>无损音质与更高码率</li>
+                        </ul>
+                    </div>
+
+                    <!-- 右：登录方式 -->
+                    <div class="lm-main">
+                        <div class="login-tabs">
+                            <button class="tab" :class="{ on: mode === 'qr' }" @click="switchMode('qr')">扫码登录</button>
+                            <button class="tab" :class="{ on: mode === 'phone' }" @click="switchMode('phone')">手机号登录</button>
+                        </div>
+
+                        <!-- 扫码 -->
+                        <div v-if="mode === 'qr'" class="qr-pane">
+                            <div class="qr-box">
+                                <img v-if="auth.qr.image" :src="auth.qr.image" class="qr-img" alt="扫码登录" />
+                                <div v-else class="qr-empty">
+                                    <button class="qr-start" @click="startQr">获取二维码</button>
+                                </div>
+                                <div v-if="auth.qr.tip" class="qr-tip">{{ auth.qr.tip }}</div>
+                            </div>
+                            <button v-if="auth.qr.image" class="qr-refresh" @click="startQr">刷新二维码</button>
+                        </div>
+
+                        <!-- 手机号验证码 -->
+                        <div v-else class="phone-pane">
+                            <div class="ph-field">
+                                <span class="ph-prefix">+86</span>
+                                <input
+                                    v-model="phoneMobile"
+                                    class="ph-input"
+                                    type="tel"
+                                    maxlength="11"
+                                    placeholder="请输入手机号"
+                                    @keydown.enter="sendCode"
+                                />
+                            </div>
+
+                            <div class="ph-field">
+                                <input
+                                    v-model="phoneCode"
+                                    class="ph-input"
+                                    type="text"
+                                    maxlength="6"
+                                    placeholder="短信验证码"
+                                    @keydown.enter="loginPhone"
+                                />
+                                <button class="ph-send" :disabled="auth.phone.countdown > 0 || auth.phone.sending" @click="sendCode">
+                                    {{ codeBtnText }}
+                                </button>
+                            </div>
+
+                            <div v-if="auth.phone.error" class="ph-error">{{ auth.phone.error }}</div>
+                            <div v-else-if="auth.phone.tip" class="ph-tip">{{ auth.phone.tip }}</div>
+
+                            <button class="ph-login" :disabled="auth.phone.loading" @click="loginPhone">
+                                {{ auth.phone.loading ? '登录中…' : '登录' }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </transition>
+    </teleport>
+</template>
+
+<script setup>
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { useAuthStore } from '@/stores/auth';
+import { usePlaylistStore } from '@/stores/playlist';
+import { useSettingsStore } from '@/stores/settings';
+import logoBlack from '@/assets/mark-dark.svg';
+import logoWhite from '@/assets/mark-white.svg';
+
+const props = defineProps({ visible: { type: Boolean, default: false } });
+const emit = defineEmits(['close', 'logged-in']);
+
+const auth = useAuthStore();
+const playlistStore = usePlaylistStore();
+const settings = useSettingsStore();
+
+const mode = ref('qr');
+const phoneMobile = ref('');
+const phoneCode = ref('');
+
+const logoSrc = computed(() => (settings.isDark ? logoWhite : logoBlack));
+
+const codeBtnText = computed(() => {
+    if (auth.phone.sending) return '发送中';
+    if (auth.phone.countdown > 0) return `${auth.phone.countdown}s`;
+    return '获取验证码';
+});
+
+const close = () => emit('close');
+
+const switchMode = (m) => {
+    mode.value = m;
+    if (m === 'qr') {
+        auth.resetPhone();
+        if (!auth.qr.image) startQr();
+    } else {
+        auth.stopQr();
+    }
+};
+
+const startQr = () => {
+    auth.startQrLogin().catch(() => {});
+};
+
+const sendCode = async () => {
+    await auth.sendCode(phoneMobile.value);
+};
+
+const loginPhone = async () => {
+    const r = await auth.loginByPhone(phoneMobile.value, phoneCode.value);
+    if (r.ok) {
+        await playlistStore.load();
+        await auth.refreshVip();
+        emit('logged-in');
+        close();
+    }
+};
+
+// 扫码成功也自动关弹窗
+watch(() => auth.isLogin, async (v) => {
+    if (v) {
+        await playlistStore.load();
+        await auth.refreshVip();
+        emit('logged-in');
+        close();
+    }
+});
+
+const onKey = (e) => {
+    if (e.key === 'Escape' && props.visible) close();
+};
+
+onMounted(() => window.addEventListener('keydown', onKey));
+onUnmounted(() => {
+    window.removeEventListener('keydown', onKey);
+    auth.stopQr();
+    auth.resetPhone();
+});
+</script>
+
+<style scoped>
+.login-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    display: grid;
+    place-items: center;
+    background: rgba(12, 16, 22, 0.42);
+    backdrop-filter: blur(3px);
+}
+
+.lm-box {
+    position: relative;
+    width: 720px;
+    max-width: calc(100vw - 64px);
+    display: flex;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 24px 64px rgba(10, 16, 26, 0.28);
+    overflow: hidden;
+    animation: pop 0.18s ease;
+}
+@keyframes pop {
+    from { transform: scale(0.97); opacity: 0.6; }
+}
+
+.lm-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: var(--cm-text-3);
+    z-index: 2;
+}
+.lm-close:hover {
+    background: var(--cm-bg-hover);
+    color: var(--cm-text);
+}
+
+/* 左侧品牌区 */
+.lm-side {
+    width: 280px;
+    flex: 0 0 280px;
+    padding: 34px 28px;
+    background: linear-gradient(160deg, #f3fbf7, #eaf6f0);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+.lm-logo {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+    margin-bottom: 16px;
+}
+.lm-side h2 {
+    margin: 0 0 6px;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--cm-text);
+}
+.lm-side p {
+    margin: 0 0 18px;
+    font-size: 12.5px;
+    color: var(--cm-text-2);
+}
+.lm-list {
+    margin: 0;
+    padding-left: 16px;
+    font-size: 12px;
+    color: var(--cm-text-2);
+    line-height: 2;
+}
+
+/* 右侧登录区 */
+.lm-main {
+    flex: 1;
+    min-width: 0;
+    padding: 30px 32px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.login-tabs {
+    display: flex;
+    background: var(--cm-bg);
+    border-radius: 9px;
+    padding: 3px;
+}
+.login-tabs .tab {
+    flex: 1;
+    height: 30px;
+    border-radius: 7px;
+    font-size: 13px;
+    color: var(--cm-text-2);
+    transition: background 0.15s, color 0.15s;
+}
+.login-tabs .tab.on {
+    background: #fff;
+    color: var(--cm-green);
+    font-weight: 600;
+    box-shadow: 0 1px 5px rgba(20, 30, 45, 0.1);
+}
+
+.qr-pane {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding-top: 6px;
+}
+.qr-box {
+    width: 190px;
+    height: 190px;
+    border-radius: 12px;
+    background: var(--cm-bg);
+    border: 1px solid var(--cm-line);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+}
+.qr-img {
+    width: 168px;
+    height: 168px;
+}
+.qr-empty {
+    text-align: center;
+}
+.qr-start {
+    height: 34px;
+    padding: 0 18px;
+    border-radius: 17px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--cm-green);
+}
+.qr-start:hover {
+    background: var(--cm-green-hover);
+}
+.qr-tip {
+    font-size: 11.5px;
+    color: var(--cm-text-3);
+    margin-top: 6px;
+    text-align: center;
+    padding: 0 6px;
+}
+.qr-refresh {
+    font-size: 12px;
+    color: var(--cm-text-3);
+}
+.qr-refresh:hover {
+    color: var(--cm-green);
+}
+
+.phone-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    padding-top: 4px;
+}
+.ph-field {
+    display: flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 13px;
+    border-radius: 9px;
+    background: var(--cm-bg);
+    border: 1px solid transparent;
+    transition: border-color 0.15s, background 0.15s;
+}
+.ph-field:focus-within {
+    background: #fff;
+    border-color: var(--cm-green-line);
+}
+.ph-prefix {
+    font-size: 13px;
+    color: var(--cm-text-3);
+    padding-right: 9px;
+    margin-right: 9px;
+    border-right: 1px solid var(--cm-line);
+    height: 17px;
+    line-height: 17px;
+}
+.ph-input {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    color: var(--cm-text);
+}
+.ph-input::placeholder {
+    color: var(--cm-text-3);
+}
+.ph-send {
+    flex: 0 0 auto;
+    font-size: 12.5px;
+    color: var(--cm-green);
+    padding: 2px 4px;
+}
+.ph-send:hover:not(:disabled) {
+    text-decoration: underline;
+}
+.ph-send:disabled {
+    color: var(--cm-text-3);
+    cursor: default;
+}
+.ph-error {
+    font-size: 12px;
+    color: #e05454;
+    padding-left: 2px;
+}
+.ph-tip {
+    font-size: 12px;
+    color: var(--cm-green);
+    padding-left: 2px;
+}
+.ph-login {
+    height: 40px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--cm-green);
+    margin-top: 4px;
+}
+.ph-login:hover:not(:disabled) {
+    background: var(--cm-green-hover);
+}
+.ph-login:disabled {
+    background: #d5dae0;
+    cursor: default;
+}
+
+.modal-enter-active,
+.modal-leave-active {
+    transition: opacity 0.18s ease;
+}
+.modal-enter-from,
+.modal-leave-to {
+    opacity: 0;
+}
+</style>

@@ -1,0 +1,339 @@
+import { defineStore } from 'pinia';
+import api from '@/utils/api';
+
+const bridge = typeof window !== 'undefined' ? window.cool : null;
+
+// 后端错误字段可能是 string / object / array，统一转成可读文案，避免出现 [object Object]
+const pickError = (payload, fallback = '操作失败') => {
+    if (!payload || typeof payload !== 'object') return String(payload || fallback);
+
+    const candidates = [
+        payload.error_msg,
+        payload.error,
+        payload.msg,
+        payload.message,
+        payload.data?.error_msg,
+        payload.data?.error,
+        payload.data?.msg,
+        payload.data
+    ];
+
+    for (const c of candidates) {
+        if (!c) continue;
+        if (typeof c === 'string' && c.trim() && c !== '[object Object]') return c.trim();
+        if (typeof c === 'number') return `错误码 ${c}`;
+        if (typeof c === 'object') {
+            // 对象里再挑一层可读字段
+            const inner = c.error_msg || c.error || c.msg || c.message || c.desc || c.tip;
+            if (typeof inner === 'string' && inner.trim()) return inner.trim();
+            // 实在没有再 JSON 化，至少不是 [object Object]
+            try {
+                const str = JSON.stringify(c);
+                if (str && str !== '{}' && str.length < 200) return str;
+            } catch { /* ignore */ }
+        }
+    }
+
+    // 有错误码时给出可定位的提示
+    const code = payload.error_code ?? payload.errcode ?? payload.code;
+    if (code) return `${fallback}（错误码 ${code}）`;
+    return fallback;
+};
+
+// 常见登录错误码 → 友好文案
+const LOGIN_ERROR_HINTS = {
+    20010: '验证码错误或已过期，请重新获取',
+    20011: '验证码错误，请检查后重试',
+    20012: '验证码已过期，请重新获取',
+    20013: '手机号未注册或未绑定酷狗账号',
+    20028: '账号存在安全风险，请稍后重试或在官方客户端登录',
+    30001: '手机号格式不正确',
+    131001: '该账号今天已领取过会员'
+};
+
+const friendlyLoginError = (payload, fallback = '登录失败') => {
+    const code = payload?.error_code ?? payload?.errcode ?? payload?.code ?? payload?.data?.error_code;
+    if (code && LOGIN_ERROR_HINTS[code]) return LOGIN_ERROR_HINTS[code];
+    return pickError(payload, fallback);
+};
+
+export const useAuthStore = defineStore('auth', {
+    state: () => ({
+        user: null,        // { userid, nickname, avatar, vipType }
+        token: '',
+        dfid: '',
+        vip: null,         // { claimedToday, lastResult, nextRunLocal, ... }
+        claiming: false,
+        qr: { key: '', image: '', status: 0, tip: '' },
+        qrTimer: null,
+        // 手机号登录
+        phone: { mobile: '', code: '', sending: false, countdown: 0, tip: '', error: '', loading: false },
+        phoneTimer: null
+    }),
+    getters: {
+        isLogin: (s) => !!s.token,
+        vipText: (s) => {
+            if (!s.vip) return '';
+            if (s.vip.claimedToday) return '今日会员已领取';
+            return '今日会员未领取';
+        }
+    },
+    actions: {
+        async init() {
+            // token 只保存在主进程，这里通过 IPC 取回来做展示与请求头
+            if (!bridge) return;
+            const saved = await bridge.auth.get();
+            if (saved?.hasToken) {
+                this.token = await bridge.auth.token();
+                this.user = {
+                    userid: saved.userid,
+                    nickname: saved.nickname,
+                    avatar: saved.avatar,
+                    vipType: saved.vipType || 0
+                };
+                this.dfid = saved.dfid || '';
+                this.syncToStorage();
+                this.refreshVip();
+            }
+        },
+
+        syncToStorage() {
+            localStorage.setItem('cm.auth', JSON.stringify({
+                token: this.token,
+                userid: this.user?.userid || '',
+                dfid: this.dfid
+            }));
+        },
+
+        async loginSuccess(data) {
+            this.token = data.token || '';
+            this.dfid = data.dfid || '';
+            this.user = {
+                userid: data.userid,
+                nickname: data.nickname || 'Cool 用户',
+                avatar: data.avatar || '',
+                vipType: data.vip_type || data.vipType || 0
+            };
+            this.syncToStorage();
+
+            if (bridge) {
+                await bridge.auth.save({
+                    token: this.token,
+                    userid: this.user.userid,
+                    dfid: this.dfid,
+                    nickname: this.user.nickname,
+                    avatar: this.user.avatar,
+                    vipType: this.user.vipType
+                });
+                // 登录后自动领取今日会员
+                const result = await bridge.auth.onLoginClaim();
+                this.$patch({ vip: await bridge.vip.status() });
+                this.lastLoginClaim = result;
+            }
+            return this.user;
+        },
+
+        async logout() {
+            this.token = '';
+            this.user = null;
+            localStorage.removeItem('cm.auth');
+            if (bridge) await bridge.auth.clear();
+        },
+
+        async refreshVip() {
+            if (!bridge) return;
+            const status = await bridge.vip.status();
+            // 保留已算出的到期时间，避免被 status 覆盖掉
+            this.vip = { ...status, endTime: this.vip?.endTime || '' };
+            await this.refreshVipDetail();
+        },
+
+        // 拉会员到期时间（/user/vip/detail 的 busi_vip[].vip_end_time）
+        async refreshVipDetail() {
+            if (!this.isLogin) return;
+            try {
+                const res = await api.vipDetail();
+                const busi = res?.data?.busi_vip || [];
+                const active = busi.filter((b) => Number(b.is_vip) === 1 && b.vip_end_time);
+                // 取最晚的到期时间
+                const latest = active
+                    .map((b) => new Date(String(b.vip_end_time).replace(/-/g, '/')))
+                    .filter((d) => !isNaN(d.getTime()) && d > new Date())
+                    .sort((a, b) => b - a)[0];
+
+                this.vip = { ...(this.vip || {}), endTime: latest ? latest.toISOString() : '' };
+                if (this.user) {
+                    this.user = {
+                        ...this.user,
+                        vipType: active.length > 0 ? 1 : Number(res?.data?.vip_type || 0),
+                        vipEndTime: latest ? latest.toISOString() : ''
+                    };
+                }
+            } catch {
+                /* 静默：到期时间拿不到不影响主流程 */
+            }
+        },
+
+        async claimVip(source = 'manual') {
+            if (!bridge) return { ok: false, message: '仅桌面端可领取' };
+            if (!this.isLogin) return { ok: false, message: '请先登录' };
+            this.claiming = true;
+            try {
+                const result = await bridge.vip.claim({ source });
+                this.vip = await bridge.vip.status();
+                return result;
+            } finally {
+                this.claiming = false;
+            }
+        },
+
+        async toggleVipAuto(enabled) {
+            if (!bridge) return;
+            this.vip = await bridge.vip.setEnabled(enabled);
+        },
+
+        // 扫码登录
+        async startQrLogin() {
+            const keyRes = await api.qrKey();
+            if (keyRes?.status !== 1) throw new Error('二维码获取失败');
+            this.qr.key = keyRes.data.qrcode;
+            const created = await api.qrCreate(this.qr.key);
+            this.qr.image = created?.data?.base64 || '';
+            this.pollQr();
+        },
+
+        pollQr() {
+            clearInterval(this.qrTimer);
+            this.qrTimer = setInterval(async () => {
+                try {
+                    const res = await api.qrCheck(this.qr.key);
+                    if (res?.status !== 1) return;
+                    const st = res.data?.status;
+                    this.qr.status = st;
+                    if (st === 2) this.qr.tip = `已扫码，请在手机上确认（${res.data.nickname || ''}）`;
+                    if (st === 0) {
+                        this.qr.tip = '二维码已过期，请刷新';
+                        clearInterval(this.qrTimer);
+                    }
+                    if (st === 4) {
+                        clearInterval(this.qrTimer);
+                        const cookieStr = (res.cookie || []).join(';');
+                        const token = /token=([^;]+)/.exec(cookieStr)?.[1] || res.data?.token || '';
+                        const userid = /userid=([^;]+)/.exec(cookieStr)?.[1] || res.data?.userid || '';
+                        const dfid = /dfid=([^;]+)/.exec(cookieStr)?.[1] || '';
+                        await this.loginSuccess({
+                            token,
+                            userid,
+                            nickname: res.data?.nickname,
+                            avatar: res.data?.pic,
+                            vip_type: res.data?.vip_type,
+                            dfid
+                        });
+                    }
+                } catch {
+                    /* 静默重试 */
+                }
+            }, 1500);
+        },
+
+        stopQr() {
+            clearInterval(this.qrTimer);
+            this.qr = { key: '', image: '', status: 0, tip: '' };
+        },
+
+        // ===== 手机号验证码登录 =====
+        async sendCode(mobile) {
+            const m = String(mobile || this.phone.mobile || '').trim();
+            if (!/^1\d{10}$/.test(m)) {
+                this.phone.error = '请输入正确的 11 位手机号';
+                return { ok: false };
+            }
+            if (this.phone.countdown > 0 || this.phone.sending) return { ok: false };
+
+            this.phone.sending = true;
+            this.phone.error = '';
+            try {
+                const res = await api.sendCaptcha(m);
+                if (res?.status !== 1) {
+                    const msg = pickError(res, '验证码发送失败');
+                    throw new Error(msg);
+                }
+
+                this.phone.mobile = m;
+                this.phone.tip = '验证码已发送，请查看短信';
+                this.phone.countdown = 60;
+                clearInterval(this.phoneTimer);
+                this.phoneTimer = setInterval(() => {
+                    this.phone.countdown -= 1;
+                    if (this.phone.countdown <= 0) {
+                        clearInterval(this.phoneTimer);
+                        this.phoneTimer = null;
+                    }
+                }, 1000);
+                return { ok: true };
+            } catch (e) {
+                this.phone.error = pickError(e, '验证码发送失败，请稍后重试');
+                this.phone.error = this.phone.error === '[object Object]' ? '验证码发送失败，请稍后重试' : this.phone.error;
+                return { ok: false, message: this.phone.error };
+            } finally {
+                this.phone.sending = false;
+            }
+        },
+
+        async loginByPhone(mobile, code) {
+            const m = String(mobile || this.phone.mobile || '').trim();
+            const c = String(code || this.phone.code || '').trim();
+            if (!/^1\d{10}$/.test(m)) {
+                this.phone.error = '请输入正确的手机号';
+                return { ok: false };
+            }
+            if (!c) {
+                this.phone.error = '请输入短信验证码';
+                return { ok: false };
+            }
+
+            this.phone.loading = true;
+            this.phone.error = '';
+            try {
+                const res = await api.loginCellphone(m, c);
+                if (res?.status !== 1) {
+                    throw new Error(friendlyLoginError(res, '登录失败'));
+                }
+
+                // 从 Set-Cookie 或响应体里取 token / userid
+                const cookieStr = (res.cookie || []).join(';');
+                const token = /token=([^;]+)/.exec(cookieStr)?.[1] || res.data?.token || '';
+                const userid = /userid=([^;]+)/.exec(cookieStr)?.[1] || res.data?.userid || '';
+                const dfid = /dfid=([^;]+)/.exec(cookieStr)?.[1] || '';
+
+                if (!token) throw new Error('登录成功但未拿到 token，请重试');
+
+                await this.loginSuccess({
+                    token,
+                    userid,
+                    nickname: res.data?.nickname || res.data?.username || m,
+                    avatar: res.data?.pic,
+                    vip_type: res.data?.vip_type,
+                    dfid
+                });
+                this.phone.tip = '';
+                this.phone.countdown = 0;
+                clearInterval(this.phoneTimer);
+                return { ok: true };
+            } catch (e) {
+                const msg = pickError(e, '登录失败，请检查验证码');
+                this.phone.error = msg === '[object Object]' ? '登录失败，请检查验证码' : msg;
+                return { ok: false, message: this.phone.error };
+            } finally {
+                this.phone.loading = false;
+            }
+        },
+
+        resetPhone() {
+            clearInterval(this.phoneTimer);
+            this.phone = { mobile: '', code: '', sending: false, countdown: 0, tip: '', error: '', loading: false };
+        }
+    }
+});
+
+export default useAuthStore;

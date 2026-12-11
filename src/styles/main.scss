@@ -1,0 +1,236 @@
+/* src/styles/main.scss —— Cool Music 设计变量（QQ音乐风格：绿 + 白 + 浅灰） */
+:root {
+    --cm-green: #21c26b;
+    --cm-green-hover: #1aae5f;
+    --cm-green-soft: rgba(33, 194, 107, 0.12);
+    --cm-green-line: rgba(33, 194, 107, 0.28);
+
+    --cm-bg: #f7f8fa;
+    --cm-bg-side: #fbfbfc;
+    --cm-bg-card: #ffffff;
+    --cm-bg-hover: #f2f3f5;
+    --cm-bg-active: #eceff2;
+
+    --cm-text: #000000;
+    --cm-text-2: #3f4750;
+    --cm-text-3: #8b95a1;
+    --cm-line: #eaeaec;
+
+    --cm-player-h: 78px;
+    --cm-side-w: 232px;
+    --cm-rail-h: 40px;
+
+    --cm-shadow: 0 2px 10px rgba(20, 30, 45, 0.06);
+    --cm-shadow-lg: 0 10px 28px rgba(20, 30, 45, 0.12);
+    --cm-radius: 10px;
+    --cm-radius-lg: 14px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    /* 与 QQ 音乐一致：系统字体 + 中等字重，字号整体偏大 */
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Helvetica Neue', 'Microsoft YaHei', sans-serif;
+    font-size: 14px;
+    color: var(--cm-text);
+    background: var(--cm-bg);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+    user-select: none;
+}
+
+button {
+    font-family: inherit;
+    font-size: inherit;
+    border: none;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    padding: 0;
+    outline: none;
+}
+
+input {
+    font-family: inherit;
+    outline: none;
+    border: none;
+    background: none;
+    color: inherit;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-thumb {
+    background: #d9dde3;
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #c4cad2;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.ellipsis {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fade-enter-active,
+.fade-leave-active {
+    transition: opacity 0.18s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+    opacity: 0;
+}
+
+/* ===== 主题色（对齐 MoeKoeMusic 的四色方案）===== */
+:root,
+[data-color='green'] {
+    --cm-green: #21c26b;
+    --cm-green-hover: #1aae5f;
+    --cm-green-soft: rgba(33, 194, 107, 0.12);
+    --cm-green-line: rgba(33, 194, 107, 0.28);
+}
+[data-color='pink'] {
+    --cm-green: #ff6b9d;
+    --cm-green-hover: #ef5a8c;
+    --cm-green-soft: rgba(255, 107, 157, 0.12);
+    --cm-green-line: rgba(255, 107, 157, 0.28);
+}
+[data-color='blue'] {
+    --cm-green: #4a8cf7;
+    --cm-green-hover: #3a7ce6;
+    --cm-green-soft: rgba(74, 140, 247, 0.12);
+    --cm-green-line: rgba(74, 140, 247, 0.28);
+}
+[data-color='orange'] {
+    --cm-green: #ff9a3c;
+    --cm-green-hover: #f08a2c;
+    --cm-green-soft: rgba(255, 154, 60, 0.12);
+    --cm-green-line: rgba(255, 154, 60, 0.28);
+}
+
+/* ===== 深色主题 ===== */
+[data-theme='dark'] {
+    --cm-bg: #16181c;
+    --cm-bg-side: #1b1e23;
+    --cm-bg-card: #20242a;
+    --cm-bg-hover: #262b32;
+    --cm-bg-active: #2d333b;
+
+    --cm-text: #e8eaed;
+    --cm-text-2: #9aa3ae;
+    --cm-text-3: #6b7481;
+    --cm-line: #2a2f36;
+
+    --cm-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    --cm-shadow-lg: 0 12px 34px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme='dark'] body {
+    background: var(--cm-bg);
+    color: var(--cm-text);
+}
+
+[data-theme='dark'] ::-webkit-scrollbar-thumb {
+    background: #3a4048;
+}
+[data-theme='dark'] ::-webkit-scrollbar-thumb:hover {
+    background: #4a515a;
+}
+
+/* 深色下把写死的白底卡片改掉 */
+[data-theme='dark'] .player:not(.fs-wide) {
+    background: #1b1e23 !important;
+    border-top-color: var(--cm-line) !important;
+}
+[data-theme='dark'] .search-box {
+    background: #23272e;
+    border-color: var(--cm-line);
+}
+[data-theme='dark'] .song-card,
+[data-theme='dark'] .pl-card {
+    color: var(--cm-text);
+}
+[data-theme='dark'] .card,
+[data-theme='dark'] .user-card,
+[data-theme='dark'] .queue-block,
+[data-theme='dark'] .login-card,
+[data-theme='dark'] .panel,
+[data-theme='dark'] .menu {
+    background: var(--cm-bg-card) !important;
+    border-color: var(--cm-line) !important;
+}
+[data-theme='dark'] .bar-bg,
+[data-theme='dark'] .vol-bg {
+    background: #333941 !important;
+}
+[data-theme='dark'] .seg {
+    background: #23272e;
+}
+[data-theme='dark'] .seg-btn.on {
+    background: #2d333b;
+}
+[data-theme='dark'] .chip {
+    background: #23272e;
+    border-color: var(--cm-line);
+}
+[data-theme='dark'] .sk-row,
+[data-theme='dark'] .sk-card {
+    background: linear-gradient(100deg, #1f2329, #262b32, #1f2329);
+    background-size: 200% 100%;
+}
+[data-theme='dark'] .ring,
+[data-theme='dark'] .qr-box {
+    background: #23272e;
+    border-color: var(--cm-line);
+}
+[data-theme='dark'] .vip-card {
+    background: linear-gradient(120deg, #2a2517, #332b18) !important;
+    border-color: #4a3d1c !important;
+}
+[data-theme='dark'] .vip-card.done {
+    background: linear-gradient(120deg, #17291f, #1a3326) !important;
+    border-color: #2a4a36 !important;
+}
+[data-theme='dark'] .vip-card .vc-title,
+[data-theme='dark'] .vip-card .vc-desc,
+[data-theme='dark'] .vip-card .sw-label,
+[data-theme='dark'] .vip-card .vc-last {
+    color: #d9cba4 !important;
+}
+[data-theme='dark'] .vip-card.done .vc-title,
+[data-theme='dark'] .vip-card.done .vc-desc {
+    color: #a8d9bd !important;
+}
+
+/* 歌词字号档位 */
+:root {
+    --cm-lyric-size: 17px;
+}
+[data-lyric-size='small'] {
+    --cm-lyric-size: 14px;
+}
+[data-lyric-size='large'] {
+    --cm-lyric-size: 21px;
+}

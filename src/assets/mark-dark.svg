@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>Cool Music - play mark</title>
+  <g fill="none" stroke="#111111" stroke-width="46" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 223 550 A 289 289 0 0 1 801 550"/>
+    <rect x="152" y="560" width="152" height="170" rx="52"/>
+    <rect x="720" y="560" width="152" height="170" rx="52"/>
+    <path d="M 468 512 L 468 678 L 596 595 Z" fill="#111111" stroke-width="34"/>
+  </g>
+</svg>
