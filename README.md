@@ -27,6 +27,8 @@
 | 1.3.7 | 去掉会员卡「会员状态」标题、修复登录错误提示显示 [object Object] | 修订 |
 | 1.3.8 | 移除会员卡全部标签（VIP 徽章） | 修订 |
 | 1.3.9 | 移除整个会员卡区块 | 修订 |
+| 1.3.10 | 推荐歌单交互修正（详情页 + 直接播放） | 修订 |
+| 1.3.11 | macOS 签名修复 + 首次安装引导 | 修订 |
 
 
 ![主界面](docs/screenshot-main.png)
@@ -132,6 +134,69 @@ cool-music/
 - 音频与封面全部走本地代理（`/__proxy`、`/__img`），规避渲染进程的跨域限制。
 - 部分歌曲需要会员才能取流，未登录时会降级试听或提示无版权。
 - 本项目仅用于个人学习与本地使用，音乐版权归各版权方所有。
+
+## 1.3.11 · macOS 签名与首次安装
+
+### 问题
+
+新电脑上安装 `Cool Music.app` 被 macOS 拦截（"无法验证开发者" / "应用已损坏"）。
+
+### 原因
+
+产物的签名状态是：
+
+```
+Signature=adhoc
+TeamIdentifier=not set
+```
+
+没有 Apple Developer ID 证书（年费 $99），只能用 ad-hoc 临时签名。macOS Gatekeeper 对**从网络下载**（带 `com.apple.quarantine` 属性）的未公证应用会直接拦截——这是系统策略，不是应用本身有问题。
+
+另外发现一个更严重的问题：原来打包配置里的 `identity: null` 会让 electron-builder **完全跳过签名**，产物根本没签名（`Identifier=Electron`、`Sealed Resources=none`），比 ad-hoc 签名拦截得更狠。
+
+### 修复
+
+| 项 | 改动 |
+|---|---|
+| 签名配置 | 移除 `identity: null`（它会导致跳过签名），改为 `afterPack` 钩子强制 ad-hoc 签名，并显式指定 `--identifier com.howkie.coolmusic` |
+| 权限文件 | 新增 `build/entitlements.mac.plist`（JIT、网络、音频等） |
+| DMG 内容 | 附带「首次安装必读.txt」和「修复打开.command」一键脚本 |
+| 签名验证 | 打包时自动执行 `codesign --verify --deep --strict` |
+
+签名结果：
+
+```
+Identifier=com.howkie.coolmusic
+Signature=adhoc
+Sealed Resources version=2 rules=13 files=1861
+```
+
+### 给用户的三种打开方式
+
+见 DMG 内的「首次安装必读.txt」，最省事的是终端一键修复：
+
+```bash
+sudo xattr -rd com.apple.quarantine "/Applications/Cool Music.app" && \
+sudo codesign --force --deep --sign - "/Applications/Cool Music.app"
+```
+
+### 根治办法
+
+想要彻底消除提示，需要 **Apple Developer Program 账号**（$99/年）：
+1. 生成 `Developer ID Application` 证书
+2. 用 `CSC_LINK` / `CSC_KEY_PASSWORD` 环境变量打包
+3. 执行 `notarytool` 公证
+
+有证书后本项目的打包配置无需改动，electron-builder 会自动识别并使用。
+
+## 1.3.10 · 推荐歌单交互
+
+| 交互 | 行为 |
+|---|---|
+| 点击卡片（封面 / 标题） | 进入**歌单详情页**（原实现错误地把歌单 id 当排行榜参数传，跳到了排行榜） |
+| 悬停封面右下角播放按钮 | **直接播放整个歌单**（拉全量曲目后入队播放） |
+
+歌单数据补上了 `gid` 字段（`global_collection_id`），详情页路由用 `?gid=xxx` 而非之前的排行榜参数。
 
 ## 1.3.9 · 移除会员卡
 

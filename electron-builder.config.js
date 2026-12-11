@@ -22,12 +22,23 @@ export default {
         'vendor/**/*',
         'node_modules/**/*'
     ],
+    dmg: {
+        contents: [
+            { x: 140, y: 200, type: 'file' },
+            { x: 400, y: 200, type: 'link', path: '/Applications' },
+            { x: 140, y: 380, type: 'file', path: 'build/dist-extras/首次安装必读.txt' },
+            { x: 400, y: 380, type: 'file', path: 'build/dist-extras/修复打开.command' }
+        ],
+        window: { width: 540, height: 480 }
+    },
     extraResources: [
         { from: 'build/icons/trayTemplate.png', to: 'icons/trayTemplate.png' },
         { from: 'build/icons/trayTemplate@2x.png', to: 'icons/trayTemplate@2x.png' },
         { from: 'build/icons/trayTemplate@3x.png', to: 'icons/trayTemplate@3x.png' },
         { from: 'build/icon.icns', to: 'icons/icon.icns' }
     ],
+    extraFiles: [],
+    afterPack: './scripts/after-pack-sign.cjs',
     extraMetadata: {
         main: 'electron/main.js'
     },
@@ -39,8 +50,12 @@ export default {
             { target: 'zip', arch: ['arm64'] }
         ],
         darkModeSupport: true,
+        // 无 Developer ID 证书时 electron-builder 会自动做 ad-hoc 签名
+        // （不要设 identity: null，那会完全跳过签名，产物无签名更麻烦）
         hardenedRuntime: false,
-        gatekeeperAssess: false
+        gatekeeperAssess: false,
+        entitlements: 'build/entitlements.mac.plist',
+        entitlementsInherit: 'build/entitlements.mac.plist'
     },
     win: {
         icon: 'build/icons/icon.png',
