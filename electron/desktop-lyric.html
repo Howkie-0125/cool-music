@@ -40,35 +40,46 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            /*
-             * 关键优化：
-             * 原来的 -webkit-text-stroke 在 Windows 的 DirectWrite 下会渲染成
-             * 毛边锯齿（描边是沿字形轮廓外扩，ClearType 拟合失效），
-             * 改用多层 text-shadow 叠出柔和的「伪描边 + 投影」，
-             * 视觉更平滑，且在透明窗上不会出现黑边毛刺。
-             */
-            text-shadow:
-                0 1px 2px rgba(0, 0, 0, var(--c-shadow, 0.85)),
-                0 2px 8px rgba(0, 0, 0, calc(var(--c-shadow, 0.85) * 0.65)),
-                0 0 1px rgba(0, 0, 0, calc(var(--c-shadow, 0.85) * 0.85));
-            /* 去掉 filter: drop-shadow，它会触发额外的离屏合成导致整体发虚 */
+            /* 阴影不放在这里：当前行是渐变裁剪文字，text-shadow/filter 都会破坏字形。
+               改用下方 #current::before 的独立阴影层。 */
             transition: opacity 0.22s ease;
+            will-change: auto;
         }
 
         #current {
+            position: relative;
             font-size: var(--dl-current-size, 26px);
             letter-spacing: 0.2px;
             color: var(--c-main, #ffffff);
+            z-index: 1;
+        }
+
+        /*
+         * 阴影层：用一个独立伪元素复刻同一段文字，纯色 + 模糊，压在渐变层下面。
+         * 这样既能保证任何壁纸上可读，又不会干扰 background-clip:text 的渐变裁剪
+         * （直接在渐变字上加 text-shadow / filter 都会破坏字形）。
+         */
+        #current::before {
+            content: attr(data-text);
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 0;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--c-shadow-color, rgba(0, 0, 0, 0.92));
+            filter: blur(2.5px);
+            z-index: -1;
+            pointer-events: none;
         }
 
         /* KTV：逐字进度填充（渐变色块裁剪到文字） */
         #current .ch {
             display: inline;
             color: transparent;
-            /* 未唱部分的可读性靠这层阴影托底 */
-            text-shadow:
-                0 1px 2px rgba(0, 0, 0, 0.9),
-                0 2px 6px rgba(0, 0, 0, 0.6);
+            /* 逐字元素不再单独设阴影：父级 #current 的 drop-shadow 会覆盖所有字 */
             background-image: linear-gradient(
                 90deg,
                 var(--c-fill, #4ee08a) 0%,
@@ -94,10 +105,9 @@
             font-size: calc(var(--dl-current-size, 26px) * 0.66);
             font-weight: 600;
             letter-spacing: 0.1px;
-            color: var(--c-next, rgba(255, 255, 255, 0.55));
-            text-shadow:
-                0 1px 2px rgba(0, 0, 0, 0.7),
-                0 1px 5px rgba(0, 0, 0, 0.45);
+            color: var(--c-next, rgba(255, 255, 255, 0.68));
+            /* 下一行是半透明实心字，只加暗投影；加白发光会把整体糊成灰色 */
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
             opacity: 0.95;
         }
 
@@ -255,16 +265,25 @@
             // 白色主色时如果不拉开对比，"已唱/未唱" 会看不出来，
             // 所以未唱压到 0.35，靠阴影保证仍可阅读。
             document.documentElement.style.setProperty('--c-fill', mainColor);
-            document.documentElement.style.setProperty('--c-dim', hexToRgba(mainColor, isWhite ? 0.35 : 0.42));
-            document.documentElement.style.setProperty('--c-next', hexToRgba(mainColor, isWhite ? 0.5 : 0.58));
-            // 白色文字在浅色壁纸上容易糊，提高阴影强度做托底
-            document.documentElement.style.setProperty('--c-shadow', isWhite ? '0.95' : '0.8');
+            document.documentElement.style.setProperty('--c-dim', hexToRgba(mainColor, isWhite ? 0.42 : 0.5));
+            document.documentElement.style.setProperty('--c-next', hexToRgba(mainColor, isWhite ? 0.58 : 0.66));
+            // 白色文字在浅色壁纸上容易糊，提高投影强度
+            document.documentElement.style.setProperty('--c-shadow', isWhite ? '0.95' : '0.85');
+            // 亮色发光：非白字时用主色微光，白字时用白微光
+            document.documentElement.style.setProperty(
+                '--c-glow',
+                isWhite ? 'rgba(255,255,255,0.32)' : hexToRgba(mainColor, 0.36)
+            );
+            // 阴影层颜色：始终用深色，保证在浅色壁纸上文字有轮廓
+            document.documentElement.style.setProperty('--c-shadow-color', 'rgba(0, 0, 0, 0.9)');
         };
 
         // 把「逐字时间轴」摊平成每个字符一份（一个字一个 span，KTV 才够细）
         const buildChars = (words, text, lineTime, lineDur, nextLineTime) => {
             chars = [];
             elCurrent.textContent = '';
+            // 阴影层复刻同一段纯文本
+            elCurrent.dataset.text = String(text || '');
 
             // 有逐字数据就用它；否则把整行按字数均分到行时长（LRC 兜底）
             let units = (words || []).filter((w) => w && w.text);
@@ -344,6 +363,7 @@
                 lineKey = key;
                 if (!current) {
                     elCurrent.textContent = '';
+                    elCurrent.dataset.text = '';
                     chars = [];
                 } else {
                     buildChars(words, current, lineTime, lineDur, nextLineTime);

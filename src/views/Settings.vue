@@ -112,18 +112,27 @@
             <div class="row" v-if="desktopLyricOn">
                 <div class="row-label">
                     <span>桌面歌词颜色</span>
-                    <small>歌词文字的主色</small>
+                    <small>深色壁纸建议用白色；文字自带亮色发光，任何背景都清晰</small>
                 </div>
-                <div class="colors">
+                <div class="lyric-colors">
                     <button
                         v-for="c in lyricColors"
                         :key="c.value"
                         class="color-dot"
-                        :class="{ on: lyricColor === c.value }"
-                        :style="{ background: c.color, boxShadow: 'inset 0 0 0 2px rgba(255,255,255,.9)' }"
+                        :class="{ on: lyricColor.toLowerCase() === c.value }"
+                        :style="{ background: c.color }"
                         :title="c.label"
                         @click="pickLyricColor(c.value)"
                     ></button>
+
+                    <!-- 自定义颜色 -->
+                    <label class="custom-color" title="自定义颜色">
+                        <input type="color" :value="lyricColor" @input="pickLyricColor($event.target.value)" />
+                        <span class="cc-ring"></span>
+                        <svg viewBox="0 0 24 24" width="12" height="12">
+                            <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                        </svg>
+                    </label>
                 </div>
             </div>
         </section>
@@ -185,16 +194,13 @@
                 <div class="about-update">
                     <UpdatePanel />
                 </div>
-                <div class="kv"><span>版本</span><span>{{ info.version || '1.1.0' }}</span></div>
-                <div class="kv"><span>本地服务</span><span>{{ info.apiBase || '—' }}</span></div>
-                <div class="kv"><span>数据目录</span><span class="path">{{ info.userData || '—' }}</span></div>
             </div>
         </section>
     </div>
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { usePlayerStore } from '@/stores/player';
@@ -210,11 +216,12 @@ const info = ref({});
 const desktopLyricOn = ref(false);
 const lyricColor = ref('#ffffff');
 const lyricColors = [
-    { value: '#ffffff', label: '白色', color: '#ffffff' },
+    { value: '#ffffff', label: '白色（推荐）', color: '#ffffff' },
+    { value: '#ff02d0', label: '洋红', color: '#ff02d0' },
     { value: '#4ee08a', label: '绿色', color: '#4ee08a' },
-    { value: '#ff7fae', label: '粉色', color: '#ff7fae' },
     { value: '#57a6ff', label: '蓝色', color: '#57a6ff' },
-    { value: '#ffd75e', label: '黄色', color: '#ffd75e' }
+    { value: '#ffd75e', label: '黄色', color: '#ffd75e' },
+    { value: '#ffd7e8', label: '浅粉', color: '#ffd7e8' }
 ];
 
 const themeOptions = [
@@ -267,6 +274,8 @@ const pickLyricColor = async (color) => {
     await window.cool?.lyric.setColor(color);
 };
 
+const onLyricState = (e) => { desktopLyricOn.value = !!e.detail; };
+
 onMounted(async () => {
     await auth.refreshVip();
     if (window.cool) {
@@ -275,6 +284,11 @@ onMounted(async () => {
         const cfg = await window.cool.store.get('desktopLyric');
         if (cfg?.color) lyricColor.value = cfg.color;
     }
+    window.addEventListener('cool:desktop-lyric-state', onLyricState);
+});
+
+onUnmounted(() => {
+    window.removeEventListener('cool:desktop-lyric-state', onLyricState);
 });
 </script>
 
@@ -395,23 +409,54 @@ onMounted(async () => {
     box-shadow: 0 1px 4px rgba(20, 30, 45, 0.08);
 }
 
-.colors {
+.lyric-colors {
     display: flex;
+    align-items: center;
     gap: 9px;
     flex: 0 0 auto;
+}
+.custom-color {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    color: var(--cm-text-3);
+    border: 1px dashed var(--cm-line);
+}
+.custom-color:hover {
+    color: var(--cm-text);
+    border-color: var(--cm-text-3);
+}
+.custom-color input[type='color'] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+    border: none;
+    padding: 0;
 }
 .color-dot {
     width: 24px;
     height: 24px;
     border-radius: 50%;
     border: 2px solid transparent;
+    /* 内描边保证白色色点在白底上也可见 */
+    box-shadow: inset 0 0 0 1px rgba(20, 30, 45, 0.18);
     transition: transform 0.12s, box-shadow 0.15s;
 }
 .color-dot:hover {
     transform: scale(1.1);
 }
 .color-dot.on {
-    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.9), 0 0 0 2px var(--cm-green);
+    box-shadow:
+        inset 0 0 0 1px rgba(20, 30, 45, 0.18),
+        inset 0 0 0 3px #fff,
+        0 0 0 2px var(--cm-green);
 }
 
 .slider {
@@ -424,9 +469,7 @@ onMounted(async () => {
 }
 
 .about-update {
-    padding: 14px 0 16px;
-    border-bottom: 1px solid #f4f5f7;
-    margin-bottom: 10px;
+    margin-top: 4px;
 }
 
 .about p {
