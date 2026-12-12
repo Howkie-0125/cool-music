@@ -32,6 +32,7 @@
 | 1.4.0 | 媒体键、KTV 逐字歌词、每日推荐详情页 | 次版本 |
 | 1.4.1 | 桌面歌词字体渲染优化 | 修订 |
 | 1.4.2 | 界面重构（参考 inMusic UI Kit） | 次版本 |
+| 1.4.3 | 主题简化为浅色/深色两种 | 修订 |
 | 1.4.0 | 桌面歌词 KTV 逐字两行 + 每日推荐详情页 + 私人推荐无限连播 + 媒体键与关闭收后台 | 功能升级 |
 
 
@@ -45,9 +46,9 @@
 |---|---|
 | ![](docs/screenshot-main.png) | ![](docs/screenshot-fullscreen.png) |
 
-| 设置（浅色） | 桌面歌词 |
+| 深色主题 | 桌面歌词 |
 |---|---|
-| ![](docs/screenshot-settings.png) | ![](docs/screenshot-desktop-lyric.png) |
+| ![](docs/screenshot-dark.png) | ![](docs/screenshot-desktop-lyric.png) |
 
 | 侧栏收起态 | 登录弹窗 |
 |---|---|
@@ -138,6 +139,25 @@ cool-music/
 - 音频与封面全部走本地代理（`/__proxy`、`/__img`），规避渲染进程的跨域限制。
 - 部分歌曲需要会员才能取流，未登录时会降级试听或提示无版权。
 - 本项目仅用于个人学习与本地使用，音乐版权归各版权方所有。
+
+## 1.4.3 · 主题简化
+
+按 UI Kit 的设定，只保留**浅色 / 深色**两种主题，主色固定为洋红 `#FF02D0`。
+
+| 移除 | 保留 |
+|---|---|
+| 四色主题切换（洋红/绿/蓝/橙） | 浅色 / 深色两种外观 |
+| 「跟随系统」选项 | — |
+| `[data-color]` CSS 变量体系 | 固定的品牌色变量 |
+
+### 顺带修复
+
+深色模式下播放栏仍是白底（scoped 样式覆盖了全局深色规则）。改用 CSS 变量 `--cm-player-bg` 控制，深浅色各自定义：
+
+```scss
+:root            { --cm-player-bg: #ffffff; }
+[data-theme=dark]{ --cm-player-bg: #181c25; }
+```
 
 ## 1.4.2 · 界面重构（inMusic UI Kit）
 

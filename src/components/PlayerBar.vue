@@ -222,7 +222,7 @@ const startVol = (e) => {
     align-items: center;
     gap: 20px;
     padding: 0 30px;
-    background: #ffffff;
+    background: var(--cm-player-bg, #ffffff);
     transition: background 0.25s, border-color 0.25s;
     z-index: 120;
 }

@@ -22,6 +22,7 @@
     --cm-text-2: #596675;
     --cm-text-3: #788594;
     --cm-line: #e5e7ef;
+    --cm-player-bg: #ffffff;
 
     /* ===== 布局 ===== */
     --cm-player-h: 92px;
@@ -123,31 +124,6 @@ a {
     opacity: 0;
 }
 
-/* ===== 主题色（保留四色方案，默认洋红）===== */
-[data-color='pink'] {
-    --cm-green: #ff02d0;
-    --cm-green-hover: #e000b6;
-    --cm-green-soft: rgba(255, 2, 208, 0.10);
-    --cm-green-line: rgba(255, 2, 208, 0.26);
-}
-[data-color='green'] {
-    --cm-green: #16c47f;
-    --cm-green-hover: #12ac6e;
-    --cm-green-soft: rgba(22, 196, 127, 0.10);
-    --cm-green-line: rgba(22, 196, 127, 0.26);
-}
-[data-color='blue'] {
-    --cm-green: #3a7bfd;
-    --cm-green-hover: #2f6ae0;
-    --cm-green-soft: rgba(58, 123, 253, 0.10);
-    --cm-green-line: rgba(58, 123, 253, 0.26);
-}
-[data-color='orange'] {
-    --cm-green: #ff8a3d;
-    --cm-green-hover: #e0762c;
-    --cm-green-soft: rgba(255, 138, 61, 0.10);
-    --cm-green-line: rgba(255, 138, 61, 0.26);
-}
 
 /* ===== 深色主题（UI Kit: #181C25 / #0E121A）===== */
 [data-theme='dark'] {
@@ -161,6 +137,7 @@ a {
     --cm-text-2: #a8b2c1;
     --cm-text-3: #788594;
     --cm-line: #2a3040;
+    --cm-player-bg: #181c25;
 
     --cm-shadow: 0 10px 30px rgba(0, 0, 0, 0.30);
     --cm-shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.45);
@@ -173,10 +150,6 @@ a {
 }
 
 /* ===== 深色主题下的通用覆盖 ===== */
-[data-theme='dark'] .player:not(.fs-wide) {
-    background: #181c25 !important;
-    border-top-color: var(--cm-line) !important;
-}
 [data-theme='dark'] .search-box {
     background: #202530;
     border-color: var(--cm-line);

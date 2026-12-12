@@ -9,28 +9,10 @@
             <div class="row">
                 <div class="row-label">
                     <span>外观</span>
-                    <small>浅色 / 深色 / 跟随系统</small>
+                    <small>浅色或深色</small>
                 </div>
                 <div class="seg">
                     <button v-for="o in themeOptions" :key="o.value" class="seg-btn" :class="{ on: s('theme') === o.value }" @click="set('theme', o.value)">{{ o.label }}</button>
-                </div>
-            </div>
-
-            <div class="row">
-                <div class="row-label">
-                    <span>主题色</span>
-                    <small>界面高亮与按钮的主色</small>
-                </div>
-                <div class="colors">
-                    <button
-                        v-for="c in colorOptions"
-                        :key="c.value"
-                        class="color-dot"
-                        :class="{ on: s('themeColor') === c.value }"
-                        :style="{ background: c.color }"
-                        :title="c.label"
-                        @click="set('themeColor', c.value)"
-                    ></button>
                 </div>
             </div>
 
@@ -236,15 +218,8 @@ const lyricColors = [
 ];
 
 const themeOptions = [
-    { value: 'auto', label: '跟随系统' },
     { value: 'light', label: '浅色' },
     { value: 'dark', label: '深色' }
-];
-const colorOptions = [
-    { value: 'pink', label: '洋红', color: '#ff02d0' },
-    { value: 'green', label: '自然绿', color: '#16c47f' },
-    { value: 'blue', label: '晴朗蓝', color: '#3a7bfd' },
-    { value: 'orange', label: '暖橙', color: '#ff8a3d' }
 ];
 const startOptions = [
     { value: 'discover', label: '发现音乐' },
@@ -430,7 +405,6 @@ onMounted(async () => {
     height: 24px;
     border-radius: 50%;
     border: 2px solid transparent;
-    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.9);
     transition: transform 0.12s, box-shadow 0.15s;
 }
 .color-dot:hover {

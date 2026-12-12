@@ -3,8 +3,7 @@ import { defineStore } from 'pinia';
 // 与 MoeKoeMusic 对齐的设置项（本地持久化，部分项通过 IPC 真正生效）
 const DEFAULTS = {
     // 界面
-    theme: 'light',              // light | dark | auto
-    themeColor: 'pink',          // pink | green | blue | orange
+    theme: 'light',              // light | dark（主色固定为 UI Kit 洋红）
     language: 'zh-CN',
     navigationMode: 'side',      // side | top（本应用固定侧栏，保留字段便于对齐）
     playerBarLayout: 'full',     // full | content
@@ -54,9 +53,7 @@ export const useSettingsStore = defineStore('settings', {
     }),
     getters: {
         isDark(s) {
-            if (s.values.theme === 'dark') return true;
-            if (s.values.theme === 'light') return false;
-            return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+            return s.values.theme === 'dark';
         }
     },
     actions: {
@@ -75,13 +72,9 @@ export const useSettingsStore = defineStore('settings', {
             const root = document.documentElement;
             switch (key) {
                 case 'theme': {
-                    const dark = value === 'dark' || (value === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-                    root.dataset.theme = dark ? 'dark' : 'light';
+                    root.dataset.theme = value === 'dark' ? 'dark' : 'light';
                     break;
                 }
-                case 'themeColor':
-                    root.dataset.color = value;
-                    break;
                 case 'lyricsFontSize':
                     root.dataset.lyricSize = value;
                     break;
@@ -105,7 +98,6 @@ export const useSettingsStore = defineStore('settings', {
         // 启动时把已保存的主题类生效
         initTheme() {
             this.apply('theme', this.values.theme);
-            this.apply('themeColor', this.values.themeColor);
             this.apply('lyricsFontSize', this.values.lyricsFontSize);
         },
 

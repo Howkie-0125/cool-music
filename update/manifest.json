@@ -1,6 +1,6 @@
 {
-  "version": "1.4.2",
-  "notes": "界面重构：参考 inMusic UI Kit，Poppins 字体 + 洋红主色 + 大留白 + 柔和阴影",
+  "version": "1.4.3",
+  "notes": "主题简化为浅色 / 深色两种，主色固定为 UI Kit 洋红；深色模式播放栏适配",
   "publishedAt": "2026-12-12",
   "files": {}
 }
