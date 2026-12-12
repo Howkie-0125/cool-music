@@ -220,10 +220,9 @@ const startVol = (e) => {
     display: grid;
     grid-template-columns: minmax(220px, 1fr) minmax(320px, 1.3fr) minmax(200px, 1fr);
     align-items: center;
-    gap: 16px;
-    padding: 0 18px;
-    background: #fff;
-    border-top: 1px solid var(--cm-line);
+    gap: 20px;
+    padding: 0 30px;
+    background: #ffffff;
     transition: background 0.25s, border-color 0.25s;
     z-index: 120;
 }
@@ -314,11 +313,11 @@ const startVol = (e) => {
 }
 .cover-wrap {
     position: relative;
-    width: 46px;
-    height: 46px;
-    border-radius: 8px;
+    width: 54px;
+    height: 54px;
+    border-radius: 12px;
     overflow: hidden;
-    flex: 0 0 46px;
+    flex: 0 0 54px;
     cursor: pointer;
     background: var(--cm-bg-active);
 }
@@ -358,10 +357,11 @@ const startVol = (e) => {
     flex: 1;
 }
 .p-name {
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 600;
     margin-bottom: 3px;
     color: var(--cm-text);
+    letter-spacing: -0.1px;
 }
 .p-artist {
     font-size: 12.5px;
@@ -432,7 +432,7 @@ const startVol = (e) => {
 .controls {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
 }
 .ctrl {
     width: 30px;
@@ -452,15 +452,15 @@ const startVol = (e) => {
 }
 
 .play-btn {
-    width: 36px;
-    height: 36px;
+    width: 46px;
+    height: 46px;
     border-radius: 50%;
     display: grid;
     place-items: center;
     color: #fff;
     background: var(--cm-green);
-    box-shadow: 0 4px 12px rgba(33, 194, 107, 0.32);
-    transition: transform 0.12s, background 0.15s;
+    box-shadow: 0 8px 20px rgba(255, 2, 208, 0.28);
+    transition: transform 0.14s, background 0.15s, box-shadow 0.18s;
 }
 .play-btn:hover {
     background: var(--cm-green-hover);
@@ -497,14 +497,14 @@ const startVol = (e) => {
     position: absolute;
     left: 0;
     right: 0;
-    height: 3px;
+    height: 4px;
     border-radius: 2px;
-    background: #e6e8eb;
+    background: var(--cm-bg-active);
 }
 .bar-fill {
     position: absolute;
     left: 0;
-    height: 3px;
+    height: 4px;
     border-radius: 2px;
     background: var(--cm-green);
 }

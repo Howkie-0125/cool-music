@@ -477,11 +477,11 @@ onUnmounted(() => {
     display: flex;
     flex-direction: column;
     background: var(--cm-bg-side);
-    border-right: 1px solid var(--cm-line);
-    padding: 0 10px 10px;
+    padding: 0 18px 14px;
     transition: width 0.18s ease, flex-basis 0.18s ease;
     overflow: hidden;
     height: 100%;
+    /* UI Kit 里侧栏没有边框，靠背景色区分 */
 }
 .sidenav.collapsed {
     width: 60px;
@@ -688,10 +688,11 @@ html[data-platform='linux'] .traffic-space {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 6px 9px 6px;
-    font-size: 12.5px;
+    padding: 14px 12px 8px;
+    font-size: 13px;
+    font-weight: 500;
     color: var(--cm-text-3);
-    letter-spacing: 0.2px;
+    letter-spacing: 0.1px;
 }
 .add-btn {
     color: var(--cm-text-3);
@@ -710,25 +711,44 @@ html[data-platform='linux'] .traffic-space {
     width: 100%;
     display: flex;
     align-items: center;
-    gap: 10px;
-    height: 36px;
-    padding: 0 9px;
-    border-radius: 8px;
-    /* 左侧列表整体字号变大（对齐 QQ 音乐观感） */
-    font-size: 15px;
+    gap: 12px;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 10px;
+    /* UI Kit：14px Medium */
+    font-size: 14px;
     font-weight: 500;
-    color: var(--cm-text-2);
+    color: var(--cm-text);
     text-align: left;
-    transition: background 0.15s, color 0.15s;
+    transition: background 0.15s, color 0.15s, transform 0.12s;
 }
 .nav-item:hover {
     background: var(--cm-bg-hover);
     color: var(--cm-text);
 }
 .nav-item.active {
-    background: var(--cm-green-soft);
     color: var(--cm-green);
     font-weight: 600;
+    position: relative;
+}
+/* UI Kit 的激活指示：右侧竖条（贴近侧栏右缘） */
+.nav-item.active::after {
+    content: '';
+    position: absolute;
+    right: -18px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 20px;
+    border-radius: 2px 0 0 2px;
+    background: var(--cm-green);
+}
+.sidenav {
+    overflow: visible;
+}
+
+.nav-item:hover:not(.active) {
+    background: var(--cm-bg-hover);
 }
 /* 「我的喜欢」激活时图标保持红色，文字用主色 */
 .like-item.active .ni-icon.heart,

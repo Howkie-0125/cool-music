@@ -52,12 +52,12 @@ const forward = () => router.go(1);
 
 <style scoped>
 .topbar {
-    height: 52px;
-    flex: 0 0 52px;
+    height: 70px;
+    flex: 0 0 70px;
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 0 18px 0 4px;
+    gap: 14px;
+    padding: 0 30px;
     background: var(--cm-bg);
     -webkit-app-region: drag;
 }
@@ -83,23 +83,23 @@ const forward = () => router.go(1);
 .search-box {
     display: flex;
     align-items: center;
-    gap: 8px;
-    width: min(420px, 100%);
-    height: 32px;
-    padding: 0 12px;
-    border-radius: 16px;
-    background: #fff;
-    border: 1px solid var(--cm-line);
+    gap: 10px;
+    width: min(440px, 100%);
+    height: 40px;
+    padding: 0 16px;
+    border-radius: var(--cm-radius-pill);
+    background: var(--cm-bg-card);
+    border: 1px solid transparent;
     color: var(--cm-text-3);
-    transition: border-color 0.15s, box-shadow 0.15s;
+    transition: border-color 0.18s, box-shadow 0.18s, background 0.18s;
 }
 .search-box:focus-within {
     border-color: var(--cm-green-line);
-    box-shadow: 0 0 0 3px var(--cm-green-soft);
+    box-shadow: 0 0 0 4px var(--cm-green-soft);
 }
 .search-box input {
     flex: 1;
-    font-size: 13px;
+    font-size: 14px;
     color: var(--cm-text);
 }
 .search-box input::placeholder {
@@ -131,8 +131,8 @@ const forward = () => router.go(1);
 }
 
 .arrow {
-    width: 27px;
-    height: 27px;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
     display: grid;
     place-items: center;

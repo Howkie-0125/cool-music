@@ -200,9 +200,9 @@ watch(() => route.query.pl, async (id) => {
 .rk-item {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 7px 8px;
-    border-radius: 9px;
+    gap: 12px;
+    padding: 9px 10px;
+    border-radius: 12px;
     text-align: left;
     transition: background 0.15s;
 }
@@ -213,9 +213,9 @@ watch(() => route.query.pl, async (id) => {
     background: var(--cm-green-soft);
 }
 .rk-thumb {
-    width: 44px;
-    height: 44px;
-    border-radius: 7px;
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
     object-fit: cover;
     flex: 0 0 44px;
     background: #eceff2;
@@ -292,12 +292,12 @@ watch(() => route.query.pl, async (id) => {
 .st-head,
 .st-row {
     display: grid;
-    grid-template-columns: 44px minmax(0, 2.4fr) minmax(0, 1.2fr) 62px 40px;
+    grid-template-columns: 48px minmax(0, 2.4fr) minmax(0, 1.2fr) 62px 44px;
     align-items: center;
-    gap: 10px;
-    padding: 0 10px;
-    height: 44px;
-    border-radius: 8px;
+    gap: 12px;
+    padding: 0 12px;
+    height: 50px;
+    border-radius: 10px;
 }
 .st-head {
     height: 32px;

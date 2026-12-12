@@ -1,29 +1,47 @@
-/* src/styles/main.scss —— Cool Music 设计变量（QQ音乐风格：绿 + 白 + 浅灰） */
+/* src/styles/main.scss —— Cool Music 设计系统
+ * 参考 inMusic App UI Kit：Poppins 字体 + 洋红主色 + 大留白 + 柔和阴影
+ */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
+
 :root {
-    --cm-green: #21c26b;
-    --cm-green-hover: #1aae5f;
-    --cm-green-soft: rgba(33, 194, 107, 0.12);
-    --cm-green-line: rgba(33, 194, 107, 0.28);
+    /* ===== 品牌色（inMusic 洋红）===== */
+    --cm-green: #ff02d0;          /* 保留变量名以免大改，实际是主色 */
+    --cm-green-hover: #e000b6;
+    --cm-green-soft: rgba(255, 2, 208, 0.10);
+    --cm-green-line: rgba(255, 2, 208, 0.26);
+    --cm-accent: #ff02d0;
 
+    /* ===== 浅色主题 ===== */
     --cm-bg: #f7f8fa;
-    --cm-bg-side: #fbfbfc;
+    --cm-bg-side: #eff0f5;
     --cm-bg-card: #ffffff;
-    --cm-bg-hover: #f2f3f5;
-    --cm-bg-active: #eceff2;
+    --cm-bg-hover: #f2f3f7;
+    --cm-bg-active: #e9ebf1;
 
-    --cm-text: #000000;
-    --cm-text-2: #3f4750;
-    --cm-text-3: #8b95a1;
-    --cm-line: #eaeaec;
+    --cm-text: #121b25;
+    --cm-text-2: #596675;
+    --cm-text-3: #788594;
+    --cm-line: #e5e7ef;
 
-    --cm-player-h: 78px;
-    --cm-side-w: 232px;
+    /* ===== 布局 ===== */
+    --cm-player-h: 92px;
+    --cm-side-w: 258px;
     --cm-rail-h: 40px;
 
-    --cm-shadow: 0 2px 10px rgba(20, 30, 45, 0.06);
-    --cm-shadow-lg: 0 10px 28px rgba(20, 30, 45, 0.12);
-    --cm-radius: 10px;
-    --cm-radius-lg: 14px;
+    /* ===== 阴影（inMusic 的大范围柔光）===== */
+    --cm-shadow: 0 10px 30px rgba(20, 30, 45, 0.06);
+    --cm-shadow-lg: 0 20px 40px rgba(20, 30, 45, 0.10);
+    --cm-shadow-card: 0 10px 30px rgba(20, 30, 45, 0.08);
+
+    /* ===== 圆角（UI Kit 实测值）===== */
+    --cm-radius-sm: 5px;
+    --cm-radius: 12px;
+    --cm-radius-lg: 20px;
+    --cm-radius-pill: 30px;
+
+    /* ===== 字体 ===== */
+    --cm-font: 'Poppins', -apple-system, BlinkMacSystemFont, 'PingFang SC',
+               'Microsoft YaHei UI', 'Microsoft YaHei', 'Hiragino Sans GB', sans-serif;
 }
 
 * {
@@ -39,12 +57,13 @@ body,
 }
 
 body {
-    /* 与 QQ 音乐一致：系统字体 + 中等字重，字号整体偏大 */
-    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Helvetica Neue', 'Microsoft YaHei', sans-serif;
+    font-family: var(--cm-font);
     font-size: 14px;
+    line-height: 1.5;
     color: var(--cm-text);
     background: var(--cm-bg);
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     overflow: hidden;
     user-select: none;
 }
@@ -73,16 +92,17 @@ a {
     text-decoration: none;
 }
 
+/* ===== 滚动条：细、低对比，符合 UI Kit 的克制风格 ===== */
 ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 6px;
+    height: 6px;
 }
 ::-webkit-scrollbar-thumb {
-    background: #d9dde3;
-    border-radius: 4px;
+    background: rgba(120, 133, 148, 0.28);
+    border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-    background: #c4cad2;
+    background: rgba(120, 133, 148, 0.45);
 }
 ::-webkit-scrollbar-track {
     background: transparent;
@@ -103,48 +123,48 @@ a {
     opacity: 0;
 }
 
-/* ===== 主题色（对齐 MoeKoeMusic 的四色方案）===== */
-:root,
-[data-color='green'] {
-    --cm-green: #21c26b;
-    --cm-green-hover: #1aae5f;
-    --cm-green-soft: rgba(33, 194, 107, 0.12);
-    --cm-green-line: rgba(33, 194, 107, 0.28);
-}
+/* ===== 主题色（保留四色方案，默认洋红）===== */
 [data-color='pink'] {
-    --cm-green: #ff6b9d;
-    --cm-green-hover: #ef5a8c;
-    --cm-green-soft: rgba(255, 107, 157, 0.12);
-    --cm-green-line: rgba(255, 107, 157, 0.28);
+    --cm-green: #ff02d0;
+    --cm-green-hover: #e000b6;
+    --cm-green-soft: rgba(255, 2, 208, 0.10);
+    --cm-green-line: rgba(255, 2, 208, 0.26);
+}
+[data-color='green'] {
+    --cm-green: #16c47f;
+    --cm-green-hover: #12ac6e;
+    --cm-green-soft: rgba(22, 196, 127, 0.10);
+    --cm-green-line: rgba(22, 196, 127, 0.26);
 }
 [data-color='blue'] {
-    --cm-green: #4a8cf7;
-    --cm-green-hover: #3a7ce6;
-    --cm-green-soft: rgba(74, 140, 247, 0.12);
-    --cm-green-line: rgba(74, 140, 247, 0.28);
+    --cm-green: #3a7bfd;
+    --cm-green-hover: #2f6ae0;
+    --cm-green-soft: rgba(58, 123, 253, 0.10);
+    --cm-green-line: rgba(58, 123, 253, 0.26);
 }
 [data-color='orange'] {
-    --cm-green: #ff9a3c;
-    --cm-green-hover: #f08a2c;
-    --cm-green-soft: rgba(255, 154, 60, 0.12);
-    --cm-green-line: rgba(255, 154, 60, 0.28);
+    --cm-green: #ff8a3d;
+    --cm-green-hover: #e0762c;
+    --cm-green-soft: rgba(255, 138, 61, 0.10);
+    --cm-green-line: rgba(255, 138, 61, 0.26);
 }
 
-/* ===== 深色主题 ===== */
+/* ===== 深色主题（UI Kit: #181C25 / #0E121A）===== */
 [data-theme='dark'] {
-    --cm-bg: #16181c;
-    --cm-bg-side: #1b1e23;
-    --cm-bg-card: #20242a;
-    --cm-bg-hover: #262b32;
-    --cm-bg-active: #2d333b;
+    --cm-bg: #0e121a;
+    --cm-bg-side: #181c25;
+    --cm-bg-card: #202530;
+    --cm-bg-hover: #262c38;
+    --cm-bg-active: #2d3442;
 
-    --cm-text: #e8eaed;
-    --cm-text-2: #9aa3ae;
-    --cm-text-3: #6b7481;
-    --cm-line: #2a2f36;
+    --cm-text: #ffffff;
+    --cm-text-2: #a8b2c1;
+    --cm-text-3: #788594;
+    --cm-line: #2a3040;
 
-    --cm-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
-    --cm-shadow-lg: 0 12px 34px rgba(0, 0, 0, 0.5);
+    --cm-shadow: 0 10px 30px rgba(0, 0, 0, 0.30);
+    --cm-shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.45);
+    --cm-shadow-card: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
 
 [data-theme='dark'] body {
@@ -152,76 +172,67 @@ a {
     color: var(--cm-text);
 }
 
-[data-theme='dark'] ::-webkit-scrollbar-thumb {
-    background: #3a4048;
-}
-[data-theme='dark'] ::-webkit-scrollbar-thumb:hover {
-    background: #4a515a;
-}
-
-/* 深色下把写死的白底卡片改掉 */
+/* ===== 深色主题下的通用覆盖 ===== */
 [data-theme='dark'] .player:not(.fs-wide) {
-    background: #1b1e23 !important;
+    background: #181c25 !important;
     border-top-color: var(--cm-line) !important;
 }
 [data-theme='dark'] .search-box {
-    background: #23272e;
+    background: #202530;
     border-color: var(--cm-line);
-}
-[data-theme='dark'] .song-card,
-[data-theme='dark'] .pl-card {
-    color: var(--cm-text);
 }
 [data-theme='dark'] .card,
 [data-theme='dark'] .user-card,
 [data-theme='dark'] .queue-block,
 [data-theme='dark'] .login-card,
+[data-theme='dark'] .my-playlists,
+[data-theme='dark'] .entry-card,
+[data-theme='dark'] .cl-storage,
 [data-theme='dark'] .panel,
-[data-theme='dark'] .menu {
+[data-theme='dark'] .menu,
+[data-theme='dark'] .ap-profile,
+[data-theme='dark'] .pm-box,
+[data-theme='dark'] .rm-box,
+[data-theme='dark'] .lm-box {
     background: var(--cm-bg-card) !important;
     border-color: var(--cm-line) !important;
 }
 [data-theme='dark'] .bar-bg,
 [data-theme='dark'] .vol-bg {
-    background: #333941 !important;
+    background: #333a48 !important;
 }
 [data-theme='dark'] .seg {
-    background: #23272e;
+    background: #262c38;
 }
 [data-theme='dark'] .seg-btn.on {
-    background: #2d333b;
+    background: #2d3442;
 }
 [data-theme='dark'] .chip {
-    background: #23272e;
+    background: #202530;
     border-color: var(--cm-line);
 }
 [data-theme='dark'] .sk-row,
 [data-theme='dark'] .sk-card {
-    background: linear-gradient(100deg, #1f2329, #262b32, #1f2329);
+    background: linear-gradient(100deg, #1b1f28, #232936, #1b1f28);
     background-size: 200% 100%;
 }
-[data-theme='dark'] .ring,
-[data-theme='dark'] .qr-box {
-    background: #23272e;
+[data-theme='dark'] .qr-box,
+[data-theme='dark'] .mp-cover {
+    background: #262c38;
     border-color: var(--cm-line);
 }
-[data-theme='dark'] .vip-card {
-    background: linear-gradient(120deg, #2a2517, #332b18) !important;
-    border-color: #4a3d1c !important;
+[data-theme='dark'] .pg-input {
+    background: var(--cm-bg-card);
 }
-[data-theme='dark'] .vip-card.done {
-    background: linear-gradient(120deg, #17291f, #1a3326) !important;
-    border-color: #2a4a36 !important;
+[data-theme='dark'] .ctx-menu {
+    background: var(--cm-bg-card);
 }
-[data-theme='dark'] .vip-card .vc-title,
-[data-theme='dark'] .vip-card .vc-desc,
-[data-theme='dark'] .vip-card .sw-label,
-[data-theme='dark'] .vip-card .vc-last {
-    color: #d9cba4 !important;
-}
-[data-theme='dark'] .vip-card.done .vc-title,
-[data-theme='dark'] .vip-card.done .vc-desc {
-    color: #a8d9bd !important;
+[data-theme='dark'] .uc-record,
+[data-theme='dark'] .upd-btn,
+[data-theme='dark'] .pg-btn,
+[data-theme='dark'] .pg-go,
+[data-theme='dark'] .ap-logout {
+    border-color: var(--cm-line);
 }
 
 /* 歌词字号档位 */
@@ -233,4 +244,12 @@ a {
 }
 [data-lyric-size='large'] {
     --cm-lyric-size: 21px;
+}
+
+/* ===== 通用：页面标题（UI Kit 用 20px SemiBold）===== */
+.page-title,
+.block-head h2,
+.mp-head h2,
+.qb-head h2 {
+    letter-spacing: -0.2px;
 }

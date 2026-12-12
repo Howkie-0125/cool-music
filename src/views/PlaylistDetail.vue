@@ -247,12 +247,12 @@ watch(() => route.fullPath, load);
 .st-head,
 .st-row {
     display: grid;
-    grid-template-columns: 44px minmax(0, 2.4fr) minmax(0, 1.2fr) 62px 40px;
+    grid-template-columns: 48px minmax(0, 2.4fr) minmax(0, 1.2fr) 62px 44px;
     align-items: center;
-    gap: 10px;
-    padding: 0 10px;
-    height: 44px;
-    border-radius: 8px;
+    gap: 12px;
+    padding: 0 12px;
+    height: 50px;
+    border-radius: 10px;
 }
 .st-head {
     height: 32px;

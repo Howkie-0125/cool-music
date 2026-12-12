@@ -241,10 +241,10 @@ const themeOptions = [
     { value: 'dark', label: '深色' }
 ];
 const colorOptions = [
-    { value: 'green', label: '自然绿', color: '#21c26b' },
-    { value: 'pink', label: '少女粉', color: '#ff6b9d' },
-    { value: 'blue', label: '晴朗蓝', color: '#4a8cf7' },
-    { value: 'orange', label: '暖橙', color: '#ff9a3c' }
+    { value: 'pink', label: '洋红', color: '#ff02d0' },
+    { value: 'green', label: '自然绿', color: '#16c47f' },
+    { value: 'blue', label: '晴朗蓝', color: '#3a7bfd' },
+    { value: 'orange', label: '暖橙', color: '#ff8a3d' }
 ];
 const startOptions = [
     { value: 'discover', label: '发现音乐' },

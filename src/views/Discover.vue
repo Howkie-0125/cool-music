@@ -127,7 +127,7 @@ const todayText = computed(() => {
 
 const privateDesc = computed(() => {
     if (loadingPrivate.value) return '加载中…';
-    return '无限连播 · 根据你的喜好';
+    return '根据你的喜好连播';
 });
 
 const dailyDesc = computed(() => {
@@ -262,15 +262,16 @@ onMounted(async () => {
     padding: 8px 4px 20px;
 }
 .hero-text h1 {
-    margin: 0 0 6px;
-    font-size: 24px;
-    font-weight: 700;
-    letter-spacing: -0.3px;
+    margin: 0 0 8px;
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.6px;
+    color: var(--cm-text);
 }
 .hero-text p {
     margin: 0;
-    font-size: 12.5px;
-    color: var(--cm-text-3);
+    font-size: 14px;
+    color: var(--cm-text-2);
 }
 
 /* 三张入口卡 */
@@ -283,14 +284,14 @@ onMounted(async () => {
 .entry-card {
     display: flex;
     align-items: center;
-    gap: 13px;
-    padding: 16px 18px;
+    gap: 14px;
+    padding: 20px 22px;
     border-radius: var(--cm-radius-lg);
-    background: #fff;
-    box-shadow: var(--cm-shadow);
+    background: var(--cm-bg-card);
+    box-shadow: var(--cm-shadow-card);
     text-align: left;
     cursor: pointer;
-    transition: transform 0.14s, box-shadow 0.18s;
+    transition: transform 0.16s, box-shadow 0.2s;
 }
 .entry-card:hover {
     transform: translateY(-2px);
@@ -301,49 +302,60 @@ onMounted(async () => {
     cursor: default;
 }
 .ec-icon {
-    width: 46px;
-    height: 46px;
-    flex: 0 0 46px;
-    border-radius: 12px;
+    width: 52px;
+    height: 52px;
+    flex: 0 0 52px;
+    border-radius: 15px;
     display: grid;
     place-items: center;
 }
 .entry-card.private .ec-icon {
     color: #fff;
-    background: linear-gradient(135deg, #ff9a76, #ef5b7b);
+    background: linear-gradient(135deg, #ff5cd9, var(--cm-green));
+    box-shadow: 0 6px 16px rgba(255, 2, 208, 0.25);
 }
 .entry-card.daily .ec-icon {
-    color: #fff;
-    background: linear-gradient(135deg, #66d19e, #21c26b);
+    color: var(--cm-green);
+    background: var(--cm-green-soft);
 }
 .entry-card.ranking .ec-icon {
-    color: #fff;
-    background: linear-gradient(135deg, #7aa8ff, #4a8cf7);
+    color: var(--cm-text-2);
+    background: var(--cm-bg-hover);
 }
 .ec-body {
     flex: 1;
     min-width: 0;
 }
 .ec-title {
-    font-size: 15px;
-    font-weight: 650;
+    font-size: 16px;
+    font-weight: 600;
     color: var(--cm-text);
-    margin-bottom: 3px;
+    margin-bottom: 4px;
+    letter-spacing: -0.1px;
 }
 .ec-desc {
-    font-size: 11.5px;
-    color: var(--cm-text-3);
+    font-size: 13px;
+    color: var(--cm-text-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 卡片内文字区允许压缩，避免长文案把布局撑歪 */
+.ec-body {
+    flex: 1;
+    min-width: 0;
 }
 .ec-play {
     flex: 0 0 auto;
-    width: 30px;
-    height: 30px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
     display: grid;
     place-items: center;
     color: var(--cm-text-3);
     background: var(--cm-bg);
-    transition: background 0.15s, color 0.15s;
+    transition: background 0.18s, color 0.18s, transform 0.15s;
 }
 .entry-card:hover .ec-play:not(:disabled) {
     color: #fff;
@@ -366,25 +378,27 @@ onMounted(async () => {
 }
 .block-head h2 {
     margin: 0;
-    font-size: 15px;
-    font-weight: 650;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
 }
 .sub {
-    font-size: 11.5px;
+    font-size: 13px;
     color: var(--cm-text-3);
 }
 .head-play {
     margin-left: auto;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    height: 28px;
-    padding: 0 13px;
-    border-radius: 14px;
-    font-size: 12px;
+    gap: 6px;
+    height: 34px;
+    padding: 0 18px;
+    border-radius: var(--cm-radius-pill);
+    font-size: 13px;
     font-weight: 600;
     color: var(--cm-green);
     background: var(--cm-green-soft);
+    transition: background 0.18s, color 0.18s;
 }
 .head-play:hover {
     background: var(--cm-green);
@@ -400,9 +414,9 @@ onMounted(async () => {
 .dl-item {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 7px 9px;
-    border-radius: 8px;
+    gap: 12px;
+    padding: 9px 11px;
+    border-radius: 10px;
     text-align: left;
     transition: background 0.12s;
 }
@@ -417,16 +431,17 @@ onMounted(async () => {
     flex: 0 0 16px;
 }
 .dl-cover {
-    width: 32px;
-    height: 32px;
-    border-radius: 5px;
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
     object-fit: cover;
     flex: 0 0 32px;
 }
 .dl-name {
     flex: 1;
     min-width: 0;
-    font-size: 13px;
+    font-size: 14px;
+    font-weight: 500;
     color: var(--cm-text);
 }
 .dl-artist {
@@ -448,9 +463,9 @@ onMounted(async () => {
 .pl-cover {
     position: relative;
     aspect-ratio: 1;
-    border-radius: var(--cm-radius);
+    border-radius: 15px;
     overflow: hidden;
-    background: #eceff2;
+    background: var(--cm-bg-active);
 }
 .pl-cover img {
     width: 100%;
@@ -486,14 +501,14 @@ onMounted(async () => {
     background: var(--cm-green-hover);
 }
 .pl-name {
-    margin-top: 8px;
-    font-size: 13.5px;
+    margin-top: 10px;
+    font-size: 15px;
     font-weight: 500;
     color: var(--cm-text);
 }
 .pl-meta {
-    margin-top: 2px;
-    font-size: 12.5px;
+    margin-top: 3px;
+    font-size: 13px;
     color: var(--cm-text-3);
 }
 

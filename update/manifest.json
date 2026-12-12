@@ -1,6 +1,6 @@
 {
-  "version": "1.4.1",
-  "notes": "桌面歌词字体渲染优化：修复 Windows 上的毛边与发虚，KTV 逐字进度修正",
+  "version": "1.4.2",
+  "notes": "界面重构：参考 inMusic UI Kit，Poppins 字体 + 洋红主色 + 大留白 + 柔和阴影",
   "publishedAt": "2026-12-12",
   "files": {}
 }

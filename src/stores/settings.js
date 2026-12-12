@@ -4,7 +4,7 @@ import { defineStore } from 'pinia';
 const DEFAULTS = {
     // 界面
     theme: 'light',              // light | dark | auto
-    themeColor: 'green',         // green | pink | blue | orange
+    themeColor: 'pink',          // pink | green | blue | orange
     language: 'zh-CN',
     navigationMode: 'side',      // side | top（本应用固定侧栏，保留字段便于对齐）
     playerBarLayout: 'full',     // full | content
