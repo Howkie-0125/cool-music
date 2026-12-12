@@ -1,12 +1,24 @@
 /** @type {import('electron-builder').Configuration} */
+import { createRequire } from 'node:module';
+import path from 'node:path';
+
+const require = createRequire(import.meta.url);
+// 与 devDependencies 里实际安装的 Electron 对齐，避免打包版本和开发版本不一致
+const localElectronVersion = require('./node_modules/electron/package.json').version;
+const isWin = process.platform === 'win32';
+
 export default {
     publish: null,
     appId: 'com.howkie.coolmusic',
     productName: 'Cool Music',
     copyright: '© 2026 Cool Music',
-    // 使用本地已下载的 Electron，避免打包时联网下载
-    electronDist: process.env.EB_ELECTRON_DIST || '/tmp/edist',
-    electronVersion: '31.7.7',
+    // 用本地已安装的 Electron，避免打包时联网下载
+    //   Windows：直接用 node_modules 里的发行版
+    //   macOS：沿用预下载到 /tmp/edist 的方式（可用 EB_ELECTRON_DIST 覆盖）
+    electronDist: process.env.EB_ELECTRON_DIST
+        || (isWin ? path.resolve('node_modules/electron/dist') : '/tmp/edist'),
+    electronVersion: process.env.EB_ELECTRON_VERSION
+        || (isWin ? localElectronVersion : '31.7.7'),
     directories: {
         output: 'release',
         buildResources: 'build'
