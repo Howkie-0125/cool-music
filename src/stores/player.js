@@ -3,6 +3,17 @@ import api, { proxyAudio } from '@/utils/api';
 import { parseLyric } from '@/utils/song';
 
 const QUALITY_ORDER = ['flac', '320', '128'];
+const MODE_KEY = 'cm.mode';
+const MODES = ['loop', 'single', 'shuffle'];
+
+const readMode = () => {
+    try {
+        const m = localStorage.getItem(MODE_KEY);
+        return MODES.includes(m) ? m : 'loop';
+    } catch {
+        return 'loop';
+    }
+};
 
 export const usePlayerStore = defineStore('player', {
     state: () => ({
@@ -13,13 +24,17 @@ export const usePlayerStore = defineStore('player', {
         duration: 0,
         volume: 0.7,
         muted: false,
-        mode: 'loop',       // loop | single | shuffle
+        // 播放模式持久化：上次选的随机/单曲/循环，下次打开继续用
+        mode: readMode(),   // loop | single | shuffle
         audio: null,
         lyricLines: [],
         lyricText: '',
         loading: false,
         error: '',
-        quality: localStorage.getItem('cm.quality') || '320'
+        quality: localStorage.getItem('cm.quality') || '320',
+        // 无限推荐：队尾自动补歌的加载器（私人推荐用）
+        endlessLoader: null,
+        extending: false
     }),
     getters: {
         current: (s) => (s.index >= 0 ? s.queue[s.index] : null),
@@ -141,6 +156,11 @@ export const usePlayerStore = defineStore('player', {
             const audio = this.ensureAudio();
             if (!this.current) return;
             if (audio.paused) {
+                // 已播完的歌：从 0 重新开始（不是停在结尾假装暂停）
+                if (audio.ended || (audio.duration && audio.currentTime >= audio.duration - 0.3)) {
+                    audio.currentTime = 0;
+                    this.currentTime = 0;
+                }
                 if (!audio.src) this.play();
                 else audio.play().catch(() => {});
             } else {
@@ -149,6 +169,12 @@ export const usePlayerStore = defineStore('player', {
         },
 
         pause() { this.audio?.pause(); },
+
+        // 停止：暂停并回到开头
+        stop() {
+            this.audio?.pause();
+            this.seek(0);
+        },
 
         handleEnded() {
             if (this.mode === 'single') {
@@ -161,6 +187,8 @@ export const usePlayerStore = defineStore('player', {
 
         next() {
             if (!this.queue.length) return;
+            // 无限推荐：快放到底时提前补一批，队列永不耗尽
+            if (this.index >= this.queue.length - 2) this.extendQueue();
             if (this.mode === 'shuffle') {
                 let idx = this.index;
                 while (idx === this.index && this.queue.length > 1) {
@@ -171,6 +199,29 @@ export const usePlayerStore = defineStore('player', {
                 this.index = (this.index + 1) % this.queue.length;
             }
             this.play();
+        },
+
+        // 设置无限推荐加载器（传 null 关闭）
+        setEndless(loader) {
+            this.endlessLoader = typeof loader === 'function' ? loader : null;
+        },
+
+        // 从加载器再取一批歌追加到队尾
+        async extendQueue() {
+            if (this.extending || typeof this.endlessLoader !== 'function') return 0;
+            this.extending = true;
+            try {
+                const more = await this.endlessLoader();
+                if (!Array.isArray(more) || !more.length) return 0;
+                const seen = new Set(this.queue.map((s) => s.hash));
+                const add = more.filter((s) => s?.hash && !seen.has(s.hash));
+                if (add.length) this.queue.push(...add);
+                return add.length;
+            } catch {
+                return 0;
+            } finally {
+                this.extending = false;
+            }
         },
 
         prev() {
@@ -197,7 +248,22 @@ export const usePlayerStore = defineStore('player', {
         },
 
         setMode(mode) {
+            if (!MODES.includes(mode)) return;
             this.mode = mode;
+            try { localStorage.setItem(MODE_KEY, mode); } catch { /* ignore */ }
+            // 同时落一份到主进程配置：localStorage 在强制结束进程时可能来不及刷盘
+            window.cool?.store.set('playMode', mode);
+        },
+
+        // 启动时恢复上次的播放模式（以主进程配置为准，localStorage 兜底）
+        async initPersistentState() {
+            try {
+                const saved = await window.cool?.store.get('playMode');
+                if (MODES.includes(saved)) {
+                    this.mode = saved;
+                    try { localStorage.setItem(MODE_KEY, saved); } catch { /* ignore */ }
+                }
+            } catch { /* ignore */ }
         },
 
         setQuality(q) {

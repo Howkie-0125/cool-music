@@ -21,23 +21,23 @@
             display: flex;
             flex-direction: column;
             justify-content: center;
-            padding: 0 16px;
+            gap: 2px;
+            padding: 0 14px;
             -webkit-app-region: drag;
             box-sizing: border-box;
         }
 
-        .line {
+        .lyric-line {
             text-align: center;
-            font-weight: 700;
-            line-height: 1.35;
+            font-weight: 800;
+            line-height: 1.28;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            transition: color 0.2s, opacity 0.2s, font-size 0.2s;
-            /* 描边 + 阴影，保证任何壁纸上都看得清 */
             paint-order: stroke fill;
-            -webkit-text-stroke: 1.5px rgba(0, 0, 0, 0.55);
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+            -webkit-text-stroke: 1.5px rgba(0, 0, 0, 0.5);
+            filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.65));
+            transition: color 0.2s, opacity 0.25s;
         }
 
         #current {
@@ -45,12 +45,28 @@
             color: var(--c-main, #ffffff);
         }
 
+        /* KTV：逐字进度填充（渐变 background-clip:text） */
+        #current .ch {
+            color: transparent;
+            -webkit-text-stroke-color: rgba(0, 0, 0, 0.5);
+            background-image: linear-gradient(
+                90deg,
+                var(--c-fill, #4ee08a) 0%,
+                var(--c-fill, #4ee08a) calc(var(--p, 0) * 100%),
+                var(--c-dim, rgba(255, 255, 255, 0.55)) calc(var(--p, 0) * 100%),
+                var(--c-dim, rgba(255, 255, 255, 0.55)) 100%
+            );
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+
         #next {
-            margin-top: 4px;
             font-size: 16px;
+            font-weight: 650;
             color: var(--c-next, rgba(255, 255, 255, 0.6));
-            font-weight: 600;
-            opacity: 0.9;
+            -webkit-text-stroke: 1px rgba(0, 0, 0, 0.4);
+            filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.5));
+            opacity: 0.92;
         }
 
         #next:empty {
@@ -147,8 +163,8 @@
 </head>
 <body>
     <div id="wrap">
-        <div id="current" class="line"></div>
-        <div id="next" class="line"></div>
+        <div id="current" class="lyric-line"></div>
+        <div id="next" class="lyric-line"></div>
     </div>
     <div id="tip">暂无歌词</div>
 
@@ -167,7 +183,8 @@
     <div id="resize"></div>
 
     <script>
-        // 桌面歌词窗：主进程通过 IPC 推送当前歌词行，窗口本身只做展示与少量控制
+        // 桌面歌词窗：主进程推送当前行（含逐字时间轴）+ 播放位置，
+        // 这里用 rAF 本地插值推进，做出 KTV 逐字填充（两行：当前行 + 下一行）
         let fontSize = Number(localStorage.getItem('dl.fontSize') || 26);
         let locked = false;
         let mainColor = localStorage.getItem('dl.color') || '#ffffff';
@@ -177,6 +194,21 @@
         const elTip = document.getElementById('tip');
         const wrap = document.getElementById('wrap');
 
+        // ===== 播放位置插值（推送每 200ms 一次，中间靠 rAF 补帧）=====
+        let basePos = 0;       // 推送时的播放位置（ms）
+        let baseStamp = 0;     // 推送时的本地时间戳
+        let playing = false;
+        let lineKey = '';      // 当前行标识，用来判断是否需要重建 DOM
+        let chars = [];        // [{ el, t, d }] 逐字元素与时间轴
+
+        const nowPos = () => (playing ? basePos + (performance.now() - baseStamp) : basePos);
+
+        const hexToRgba = (hex, alpha) => {
+            if (!hex || !hex.startsWith('#') || hex.length !== 7) return `rgba(255,255,255,${alpha})`;
+            const n = parseInt(hex.slice(1), 16);
+            return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
+        };
+
         const applyFont = () => {
             elCurrent.style.fontSize = fontSize + 'px';
             elNext.style.fontSize = Math.round(fontSize * 0.62) + 'px';
@@ -185,27 +217,98 @@
 
         const applyColor = () => {
             document.documentElement.style.setProperty('--c-main', mainColor);
-            const a = mainColor === '#ffffff' ? 'rgba(255,255,255,0.6)'
-                : mainColor.startsWith('#') && mainColor.length === 7
-                    ? hexToRgba(mainColor, 0.6) : mainColor;
-            document.documentElement.style.setProperty('--c-next', a);
+            // 已唱过 = 主色；未唱 = 更暗的主色（KTV 那味，靠对比度区分进度）
+            document.documentElement.style.setProperty('--c-fill', mainColor);
+            document.documentElement.style.setProperty('--c-dim', hexToRgba(mainColor, 0.3));
+            document.documentElement.style.setProperty('--c-next', hexToRgba(mainColor, 0.45));
         };
 
-        const hexToRgba = (hex, alpha) => {
-            const n = parseInt(hex.slice(1), 16);
-            return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
+        // 把「逐字时间轴」摊平成每个字符一份（一个字一个 span，KTV 才够细）
+        const buildChars = (words, text, lineTime, lineDur, nextLineTime) => {
+            chars = [];
+            elCurrent.textContent = '';
+
+            // 有逐字数据就用它；否则把整行按字数均分到行时长（LRC 兜底）
+            let units = (words || []).filter((w) => w && w.text);
+            if (!units.length) {
+                const plain = String(text || '');
+                if (!plain) return;
+                const dur = Math.max(600, (lineDur || (nextLineTime ? nextLineTime - lineTime : 0) || plain.length * 220));
+                const step = dur / Math.max(1, plain.length);
+                units = Array.from(plain).map((ch, i) => ({
+                    t: lineTime + i * step,
+                    d: step,
+                    text: ch
+                }));
+            }
+
+            for (const w of units) {
+                const list = Array.from(String(w.text));
+                const step = w.d / Math.max(1, list.length);
+                list.forEach((ch, i) => {
+                    const span = document.createElement('span');
+                    span.className = 'ch';
+                    span.textContent = ch;
+                    span.style.setProperty('--p', '0');
+                    elCurrent.appendChild(span);
+                    chars.push({ el: span, t: w.t + i * step, d: step });
+                });
+            }
         };
+
+        const paint = () => {
+            const pos = nowPos();
+            for (const c of chars) {
+                let p = c.d > 0 ? (pos - c.t) / c.d : (pos >= c.t ? 1 : 0);
+                if (p < 0) p = 0;
+                else if (p > 1) p = 1;
+                c.el.style.setProperty('--p', p.toFixed(3));
+            }
+        };
+
+        const raf = () => {
+            paint();
+            requestAnimationFrame(raf);
+        };
+        requestAnimationFrame(raf);
 
         // 接收主进程推送
         window.desktopLyric?.onUpdate((payload) => {
             if (!payload) return;
-            const { current, next, playing } = payload;
-            elCurrent.textContent = current || '';
-            elNext.textContent = next || '';
-            document.getElementById('btn-play').textContent = playing ? '⏸' : '▶';
+
             if (payload.color) { mainColor = payload.color; applyColor(); }
-            elTip.style.display = current ? 'none' : 'flex';
-            elTip.style.color = mainColor.startsWith('#') ? hexToRgba(mainColor, 0.5) : 'rgba(255,255,255,0.5)';
+
+            // 位置与播放态
+            if (typeof payload.position === 'number') basePos = payload.position;
+            baseStamp = performance.now();
+            if (typeof payload.playing === 'boolean') {
+                playing = payload.playing;
+                document.getElementById('btn-play').textContent = playing ? '⏸' : '▶';
+            }
+
+            const current = payload.current || '';
+            const next = payload.next || '';
+            const words = payload.words || [];
+            const lineTime = payload.lineTime || 0;
+            const lineDur = payload.lineDur || 0;
+            const nextLineTime = payload.nextLineTime || 0;
+
+            // 行切换才重建 DOM（同一行高频推送只更新进度，避免闪烁）
+            const key = `${current}|${lineTime}|${words.length}`;
+            if (key !== lineKey) {
+                lineKey = key;
+                if (!current) {
+                    elCurrent.textContent = '';
+                    chars = [];
+                } else {
+                    buildChars(words, current, lineTime, lineDur, nextLineTime);
+                }
+                elNext.textContent = next;
+            }
+
+            elTip.style.display = chars.length || current ? 'none' : 'flex';
+            elTip.style.color = hexToRgba(mainColor, 0.5);
+            paint();
         });
 
         document.getElementById('btn-prev').onclick = () => window.desktopLyric?.prev();

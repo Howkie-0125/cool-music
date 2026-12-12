@@ -116,14 +116,64 @@ const currentLineIndex = computed(() => {
     return idx;
 });
 
+// ===== 系统媒体会话（Windows SMTC / macOS Now Playing）=====
+// 键盘上的上一首 / 下一首 / 播放暂停走的就是这条链路；
+// 顺带让系统媒体浮层、锁屏控制器能显示歌曲信息并控制播放
+const setupMediaSession = () => {
+    if (!('mediaSession' in navigator)) return;
+    const ms = navigator.mediaSession;
+    const safeSet = (action, handler) => {
+        try { ms.setActionHandler(action, handler); } catch { /* 部分平台不支持该动作 */ }
+    };
+
+    safeSet('play', () => player.toggle());
+    safeSet('pause', () => player.pause());
+    safeSet('previoustrack', () => player.prev());
+    safeSet('nexttrack', () => player.next());
+    safeSet('stop', () => player.stop());
+    safeSet('seekto', (d) => { if (d?.seekTime != null) player.seek(d.seekTime * 1000); });
+};
+
+const updateMediaMetadata = () => {
+    if (!('mediaSession' in navigator)) return;
+    const song = player.current;
+    const ms = navigator.mediaSession;
+    try {
+        ms.playbackState = player.playing ? 'playing' : 'paused';
+    } catch { /* ignore */ }
+    if (!song) return;
+    try {
+        ms.metadata = new MediaMetadata({
+            title: song.name || '',
+            artist: song.author || '',
+            album: song.albumName || '',
+            artwork: song.cover
+                ? [{ src: song.cover, sizes: '300x300', type: 'image/jpeg' }]
+                : []
+        });
+    } catch { /* ignore */ }
+};
+
+watch([() => player.current?.hash, () => player.playing], updateMediaMetadata);
+
 // 把当前歌词推送到桌面歌词窗（只有打开时才推送，省开销）
+// 带上逐字时间轴 + 当前播放位置，歌词窗自己插值渲染 KTV 逐字进度
 const pushLyric = () => {
     if (!desktopLyricOpen.value || !window.cool) return;
     const lines = player.lyricLines;
     const i = currentLineIndex.value;
+    const cur = i >= 0 ? lines[i] : null;
+    // 注意：words 是响应式数组，必须转成纯对象，否则 IPC 结构化克隆会抛
+    // "An object could not be cloned"
+    const words = (cur?.words || []).map((w) => ({ t: w.t, d: w.d, text: w.text }));
     window.cool.lyric.update({
-        current: i >= 0 ? lines[i]?.text : (player.lyricText || ''),
+        current: cur?.text || (i < 0 ? (player.lyricText || '') : ''),
         next: i >= 0 ? (lines[i + 1]?.text || '') : '',
+        nextLineTime: i >= 0 ? (lines[i + 1]?.time || 0) : 0,
+        words,
+        lineTime: cur?.time ?? 0,
+        lineDur: cur?.dur ?? 0,
+        position: player.currentTime || 0,
         playing: player.playing,
         name: player.current?.name || '',
         artist: player.current?.author || ''
@@ -131,6 +181,20 @@ const pushLyric = () => {
 };
 
 watch([currentLineIndex, () => player.playing, () => player.current?.hash, desktopLyricOpen], pushLyric);
+
+// 桌面歌词开/关状态可能来自多处（播放栏按钮、托盘、歌词窗自身关闭），
+// 轮询主进程真实状态兜底，避免状态漂移导致歌词不推送
+let lyricStateTimer = null;
+
+// 逐字进度需要更密的推送：开着桌面歌词时每 200ms 同步一次播放位置
+let lyricTimer = null;
+watch(desktopLyricOpen, (on) => {
+    clearInterval(lyricTimer);
+    lyricTimer = null;
+    if (!on) return;
+    pushLyric();
+    lyricTimer = setInterval(pushLyric, 200);
+});
 
 onMounted(async () => {
     if (window.cool) {
@@ -142,6 +206,8 @@ onMounted(async () => {
     await auth.init();
     const savedVolume = await window.cool?.store.get('volume');
     if (typeof savedVolume === 'number') player.setVolume(savedVolume);
+    // 恢复上次的播放模式（随机/单曲/循环）
+    await player.initPersistentState();
 
     // 启动页：设置里选了「我的音乐」就直接进
     if (settings.get('startupPage') === 'library' && router.currentRoute.value.name === 'discover') {
@@ -155,19 +221,35 @@ onMounted(async () => {
     window.addEventListener('cool:desktop-lyric', onToggleDesktopLyric);
     window.addEventListener('cool:open-login', openLogin);
 
-    // 桌面歌词：接收歌词窗的控制按钮
+    // 系统媒体键 / 媒体浮层
+    setupMediaSession();
+    updateMediaMetadata();
+
+    // 桌面歌词：接收歌词窗的控制按钮 / 系统媒体键（上一首、下一首、播放暂停、停止）
     offControl = window.cool?.lyric.onControl((action) => {
         if (action === 'prev') player.prev();
         else if (action === 'next') player.next();
         else if (action === 'toggle') player.toggle();
+        else if (action === 'stop') player.stop();
     });
 
     // 初始状态
     desktopLyricOpen.value = await window.cool?.lyric.isOpen() ?? false;
+
+    // 兜底同步：歌词窗被别处打开/关闭时，这里也能跟上
+    lyricStateTimer = setInterval(async () => {
+        const open = await window.cool?.lyric.isOpen();
+        if (typeof open === 'boolean' && open !== desktopLyricOpen.value) {
+            desktopLyricOpen.value = open;
+            syncLyricState(open);
+        }
+    }, 1500);
 });
 
 onUnmounted(() => {
     offControl?.();
+    clearInterval(lyricTimer);
+    clearInterval(lyricStateTimer);
     window.removeEventListener('keydown', onKey);
     window.removeEventListener('cool:side-collapsed', onSideCollapsed);
     window.removeEventListener('cool:toggle-queue', onToggleQueue);

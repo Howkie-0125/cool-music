@@ -61,6 +61,8 @@ export const api = {
     playlistSquare: (category_id = 0) => request('/top/playlist', { category_id }),
     // 私人推荐（card_id: 1=私人专属好歌 2=经典怀旧 3=热门 4=小众 6=VIP专属）
     topCard: (card_id = '1') => request('/top/card', { card_id }),
+    // 私人电台：每次返回几首，反复调用即可无限续播
+    personalFm: (params = {}) => request('/personal/fm', params, { method: 'POST', body: {} }),
 
     // 云盘
     userCloud: (page = 1, pagesize = 50) => request('/user/cloud', { page, pagesize }),

@@ -67,11 +67,14 @@ export const fromPlaylist = (s) => {
 export const normalize = (list, mapper) => (Array.isArray(list) ? list.map(mapper).filter((s) => s.hash) : []);
 
 // 解析歌词：同时支持 LRC `[mm:ss.xx]` 与 KRC `[起始ms,时长ms]` 两种时间戳格式
+// KRC 额外解析 `<offset,dur,0>字` 得到逐字时间轴（桌面歌词 KTV 逐字高亮要用）
 export const parseLyric = (raw) => {
     if (!raw) return [];
     const lines = [];
     // KRC：整行一个时间戳 [start,dur]<逐字偏移...>文本
     const krcRe = /^\[(\d+),(\d+)\]/;
+    // KRC 逐字标记：<相对行首的偏移ms, 该字时长ms, 0>
+    const wordRe = /<(\d+),(\d+),(\d+)>([^<]*)/g;
     // LRC：一行可能有多个 [mm:ss.xx]
     const lrcRe = /\[(\d{1,2}):(\d{1,2})(?:[.:](\d{1,3}))?\]/g;
 
@@ -89,11 +92,22 @@ export const parseLyric = (raw) => {
         const krc = krcRe.exec(line);
         if (krc) {
             const time = Number(krc[1]);
-            const text = line
-                .replace(krcRe, '')
-                .replace(/<[\d.,]+>/g, '') // 去掉逐字时间轴
-                .trim();
-            if (text) lines.push({ time, text });
+            const dur = Number(krc[2]);
+            const body = line.replace(krcRe, '');
+
+            // 逐字时间轴（相对行首 → 绝对毫秒）
+            const words = [];
+            wordRe.lastIndex = 0;
+            let wm;
+            while ((wm = wordRe.exec(body))) {
+                const t = time + Number(wm[1]);
+                const d = Number(wm[2]);
+                const text = wm[4];
+                if (text) words.push({ t, d, text });
+            }
+
+            const text = body.replace(/<[\d.,]+>/g, '').trim();
+            if (text) lines.push({ time, dur, text, words });
             continue;
         }
 
@@ -110,7 +124,7 @@ export const parseLyric = (raw) => {
         if (!stamps.length) continue;
         const text = line.replace(lrcRe, '').replace(/<[\d.,]+>/g, '').trim();
         if (!text) continue;
-        stamps.forEach((t) => lines.push({ time: t, text }));
+        stamps.forEach((t) => lines.push({ time: t, text, words: [] }));
     }
 
     return lines.sort((a, b) => a.time - b.time);

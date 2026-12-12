@@ -3,15 +3,15 @@
         <!-- 顶部问候 -->
         <section class="hero">
             <div class="hero-text">
-                <h1>{{ greeting ? greeting + (auth.isLogin ? '，' : '') : '' }}{{ auth.isLogin ? auth.user?.nickname : (greeting || '发现音乐') }}</h1>
+                <h1>{{ auth.isLogin ? `${greeting}${greeting ? '，' : ''}${auth.user?.nickname || ''}` : (greeting || '发现音乐') }}</h1>
                 <p>{{ todayText }}</p>
             </div>
         </section>
 
         <!-- 三张功能卡：私人推荐 / 每日推荐 / 排行榜 -->
         <section class="entry-grid">
-            <!-- 1. 私人推荐 -->
-            <button class="entry-card private" :disabled="loadingPrivate" @click="playPrivate">
+            <!-- 1. 私人推荐：点一下就开始无限连播 -->
+            <div class="entry-card private" :class="{ busy: loadingPrivate }" @click="playPrivate">
                 <div class="ec-icon">
                     <svg viewBox="0 0 24 24" width="26" height="26">
                         <path d="M12 3.2l2.2 5.2 5.6.5-4.2 3.7 1.3 5.5L12 15.3 7.1 18.1l1.3-5.5L4.2 8.9l5.6-.5z" fill="currentColor"/>
@@ -24,10 +24,10 @@
                 <span class="ec-play">
                     <svg viewBox="0 0 24 24" width="16" height="16"><path d="M8.5 5.5v13l11-6.5z" fill="currentColor"/></svg>
                 </span>
-            </button>
+            </div>
 
-            <!-- 2. 每日推荐（汇总成一个按钮） -->
-            <button class="entry-card daily" :disabled="loadingDaily || !dailySongs.length" @click="playDaily">
+            <!-- 2. 每日推荐：卡片 → 详情页；右侧圆形按钮 → 直接播放全部 -->
+            <div class="entry-card daily" @click="openDaily">
                 <div class="ec-icon">
                     <svg viewBox="0 0 24 24" width="26" height="26">
                         <rect x="3.5" y="5" width="17" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/>
@@ -37,15 +37,20 @@
                 </div>
                 <div class="ec-body">
                     <div class="ec-title">每日推荐</div>
-                    <div class="ec-desc">{{ loadingDaily ? '加载中…' : `${dailySongs.length} 首 · 点击播放全部` }}</div>
+                    <div class="ec-desc">{{ dailyDesc }}</div>
                 </div>
-                <span class="ec-play">
+                <button
+                    class="ec-play"
+                    :disabled="loadingDaily || !dailySongs.length"
+                    title="播放全部"
+                    @click.stop="playDaily"
+                >
                     <svg viewBox="0 0 24 24" width="16" height="16"><path d="M8.5 5.5v13l11-6.5z" fill="currentColor"/></svg>
-                </span>
-            </button>
+                </button>
+            </div>
 
             <!-- 3. 排行榜 -->
-            <button class="entry-card ranking" @click="$router.push('/ranking')">
+            <div class="entry-card ranking" @click="$router.push('/ranking')">
                 <div class="ec-icon">
                     <svg viewBox="0 0 24 24" width="26" height="26">
                         <path d="M5 20V11M12 20V4M19 20v-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -58,31 +63,6 @@
                 <span class="ec-play">
                     <svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </span>
-            </button>
-        </section>
-
-        <!-- 每日推荐歌曲列表（折叠展示，点按钮播放全部） -->
-        <section v-if="dailySongs.length" class="block">
-            <div class="block-head">
-                <h2>今日推荐歌曲</h2>
-                <span class="sub">{{ dailySongs.length }} 首</span>
-                <button class="head-play" @click="playDaily">
-                    <svg viewBox="0 0 24 24" width="13" height="13"><path d="M8.5 5.5v13l11-6.5z" fill="currentColor"/></svg>
-                    播放全部
-                </button>
-            </div>
-            <div class="daily-list">
-                <button
-                    v-for="(song, i) in dailySongs.slice(0, 12)"
-                    :key="song.hash"
-                    class="dl-item"
-                    @click="playOne(song, i)"
-                >
-                    <span class="dl-idx">{{ i + 1 }}</span>
-                    <img v-if="song.cover" :src="song.cover" class="dl-cover" alt="" />
-                    <span class="dl-name ellipsis">{{ song.name }}</span>
-                    <span class="dl-artist ellipsis">{{ song.author }}</span>
-                </button>
             </div>
         </section>
 
@@ -147,32 +127,43 @@ const todayText = computed(() => {
 
 const privateDesc = computed(() => {
     if (loadingPrivate.value) return '加载中…';
-    if (!privateSongs.value.length) return '暂无数据';
-    return `${privateSongs.value.length} 首 · 根据你的喜好`;
+    return '无限连播 · 根据你的喜好';
+});
+
+const dailyDesc = computed(() => {
+    if (loadingDaily.value) return '加载中…';
+    if (!dailySongs.value.length) return '暂无数据';
+    return `${dailySongs.value.length} 首 · 点击进入详情`;
 });
 
 const rankDesc = computed(() => (rankCount.value ? `${rankCount.value} 个榜单` : '查看全部榜单'));
 
+const openDaily = () => router.push({ name: 'daily' });
+
 const playDaily = () => {
-    if (dailySongs.value.length) player.playSong(dailySongs.value[0], dailySongs.value);
+    if (!dailySongs.value.length) return;
+    player.setEndless(null);
+    player.playSong(dailySongs.value[0], dailySongs.value);
 };
 
-const playOne = (song, i) => {
-    player.queue = dailySongs.value;
-    player.index = i;
-    player.play();
+// 私人推荐的一批（每次 3~5 首），反复调用即可无限续播
+const privateBatch = async () => {
+    const res = await api.personalFm({ remain_songcnt: 0, playtime: 0 });
+    return normalize(res?.data?.song_list || [], fromRecommend);
 };
 
 const playPrivate = async () => {
+    // 挂上无限加载器：播到队尾会自动再取一批
+    player.setEndless(privateBatch);
     if (privateSongs.value.length) {
         player.playSong(privateSongs.value[0], privateSongs.value);
         return;
     }
     loadingPrivate.value = true;
     try {
-        const res = await api.topCard('1');
-        privateSongs.value = normalize(res?.data?.song_list || [], fromRecommend).slice(0, 30);
-        if (privateSongs.value.length) player.playSong(privateSongs.value[0], privateSongs.value);
+        const list = await privateBatch();
+        privateSongs.value = list;
+        if (list.length) player.playSong(list[0], list);
     } finally {
         loadingPrivate.value = false;
     }
@@ -195,6 +186,7 @@ const playPlaylist = async (pl) => {
         const raw = await api.playlistTracksAll(pl.gid);
         const songs = normalize(raw, fromPlaylist);
         if (songs.length) {
+            player.setEndless(null);
             player.playSong(songs[0], songs);
         } else {
             window.dispatchEvent(new CustomEvent('cool:vip-result', {
@@ -297,13 +289,14 @@ onMounted(async () => {
     background: #fff;
     box-shadow: var(--cm-shadow);
     text-align: left;
+    cursor: pointer;
     transition: transform 0.14s, box-shadow 0.18s;
 }
-.entry-card:hover:not(:disabled) {
+.entry-card:hover {
     transform: translateY(-2px);
     box-shadow: var(--cm-shadow-lg);
 }
-.entry-card:disabled {
+.entry-card.busy {
     opacity: 0.6;
     cursor: default;
 }
@@ -352,9 +345,13 @@ onMounted(async () => {
     background: var(--cm-bg);
     transition: background 0.15s, color 0.15s;
 }
-.entry-card:hover:not(:disabled) .ec-play {
+.entry-card:hover .ec-play:not(:disabled) {
     color: #fff;
     background: var(--cm-green);
+}
+.ec-play:disabled {
+    opacity: 0.45;
+    cursor: default;
 }
 
 /* 区块 */

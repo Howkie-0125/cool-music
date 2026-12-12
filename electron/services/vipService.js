@@ -58,14 +58,47 @@ const callApi = async (pathname, body = {}) => {
     return { ok: res.ok && json?.status === 1, status: json?.status, code: Number(code), raw: json };
 };
 
+// 记录所在日期（老记录可能没有 date 字段，用 time 反推）
+const recordDate = (h) => {
+    if (h?.date) return h.date;
+    const t = h?.time ? new Date(h.time) : null;
+    return t && !isNaN(t.getTime()) ? todayKey(t) : '';
+};
+
+// 每天只保留一条记录：成功的那条
+//   - 成功：覆盖当天已有记录（不管之前失败几次）
+//   - 失败：当天已有成功记录就不再追加，避免重试刷屏
+// 顺带把历史里同一天的重复项归并掉（老版本会攒下多条）
 const record = (entry) => {
     const vip = store.get('vip');
     const history = Array.isArray(vip.history) ? vip.history : [];
-    const next = [{ ...entry, time: new Date().toISOString() }, ...history].slice(0, 30);
+    const date = entry.date || todayKey();
+    const now = new Date().toISOString();
+    const item = { ...entry, date, time: now };
+
+    // 按日期归并，成功优先
+    const byDate = new Map();
+    for (const h of history) {
+        const d = recordDate(h) || '未知';
+        const prev = byDate.get(d);
+        if (!prev || (!prev.ok && h.ok)) byDate.set(d, h);
+    }
+
+    if (item.ok) {
+        byDate.set(date, item);
+    } else if (!byDate.get(date)?.ok) {
+        // 今天还没成功：留最近一次失败，便于排查
+        byDate.set(date, item);
+    }
+
+    const next = Array.from(byDate.values())
+        .sort((a, b) => new Date(b.time || 0) - new Date(a.time || 0))
+        .slice(0, 30);
+
     store.merge('vip', {
-        lastResult: { ...entry, time: new Date().toISOString() },
+        lastResult: item,
         history: next,
-        ...(entry.ok ? { lastClaimDate: entry.date } : {})
+        ...(entry.ok ? { lastClaimDate: date } : {})
     });
     return entry;
 };

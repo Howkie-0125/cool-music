@@ -1,11 +1,9 @@
 <template>
     <!-- 侧栏通顶通底：从窗口顶部一直延伸到底部，包含红绿灯留白区 -->
     <aside class="sidenav" :class="{ collapsed }">
-        <!-- 顶部：红绿灯留白 + 应用 logo（紧跟关闭/最小化按钮之后） -->
+        <!-- 顶部：仅保留红绿灯留白 / 窗口可拖动区（已去掉应用 logo 与品牌名） -->
         <div class="side-drag">
             <div class="traffic-space"></div>
-            <img v-if="!collapsed" class="side-logo" :src="logoSrc" alt="Cool Music" />
-            <span v-if="!collapsed" class="side-brand">Cool Music</span>
         </div>
 
         <!-- 个人信息：头像 + 昵称/VIP到期 + VIP标识 + 领取按钮 -->
@@ -185,8 +183,6 @@ import api from '@/utils/api';
 import { normalize, fromPlaylist } from '@/utils/song';
 import PromptModal from '@/components/PromptModal.vue';
 import { useSettingsStore } from '@/stores/settings';
-import logoBlack from '@/assets/mark-dark.svg';
-import logoWhite from '@/assets/mark-white.svg';
 
 const route = useRoute();
 const router = useRouter();
@@ -194,9 +190,6 @@ const auth = useAuthStore();
 const player = usePlayerStore();
 const playlistStore = usePlaylistStore();
 const settings = useSettingsStore();
-
-// 浅色主题黑 logo，深色主题白 logo
-const logoSrc = computed(() => (settings.isDark ? logoWhite : logoBlack));
 
 const collapsed = ref(localStorage.getItem('cm.sideCollapsed') === '1');
 
@@ -496,7 +489,7 @@ onUnmounted(() => {
     padding: 0 7px 10px;
 }
 
-/* 顶部：红绿灯占位 + logo，整体可拖动窗口 */
+/* 顶部：红绿灯占位，整体可拖动窗口 */
 .side-drag {
     height: 44px;
     flex: 0 0 44px;
@@ -505,6 +498,12 @@ onUnmounted(() => {
     gap: 10px;
     padding-right: 4px;
     -webkit-app-region: drag;
+}
+/* Windows 用系统原生标题栏，这条只剩拖动作用，压到最小 */
+html[data-platform='win32'] .side-drag,
+html[data-platform='linux'] .side-drag {
+    height: 8px;
+    flex-basis: 8px;
 }
 .sidenav.collapsed .side-drag {
     justify-content: center;
@@ -519,25 +518,9 @@ onUnmounted(() => {
 .sidenav.collapsed .traffic-space {
     display: none;
 }
-
-.side-brand {
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: -0.2px;
-    color: var(--cm-text);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.side-logo {
-    width: 22px;
-    height: 22px;
-    object-fit: contain;
-    display: block;
-    flex: 0 0 22px;
-    /* 与红绿灯按钮视觉中心对齐 */
-    margin-top: 2px;
+html[data-platform='win32'] .traffic-space,
+html[data-platform='linux'] .traffic-space {
+    display: none;
 }
 
 /* 个人信息 */

@@ -6,7 +6,7 @@
                     <div class="rm-head">
                         <div class="rm-title">
                             <h2>会员签到记录</h2>
-                            <p>每天 00:01 自动领取，最多保留最近 30 条</p>
+                            <p>每天 00:01 自动领取，每天只保留一条成功记录</p>
                         </div>
                         <button class="rm-close" title="关闭" @click="close">
                             <svg viewBox="0 0 24 24" width="16" height="16">
@@ -28,8 +28,8 @@
                             <span class="rs-v">{{ shortNext }}</span>
                         </div>
                         <div class="rs-item">
-                            <span class="rs-k">累计记录</span>
-                            <span class="rs-v">{{ records.length }} 条</span>
+                            <span class="rs-k">签到天数</span>
+                            <span class="rs-v">{{ records.length }} 天</span>
                         </div>
                         <button class="rs-claim" :disabled="auth.claiming || !auth.isLogin" @click="claim">
                             {{ auth.claiming ? '领取中…' : (auth.vip?.claimedToday ? '已领取' : '立即领取') }}

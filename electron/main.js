@@ -1,5 +1,5 @@
 // electron/main.js —— Cool Music 主进程
-import { app, BrowserWindow, ipcMain, Tray, Menu, nativeImage, shell, dialog, powerSaveBlocker } from 'electron';
+import { app, BrowserWindow, ipcMain, Tray, Menu, nativeImage, shell, dialog, powerSaveBlocker, globalShortcut } from 'electron';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import store from './store.js';
@@ -17,6 +17,14 @@ let mainWindow = null;
 let tray = null;
 let blockerId = null;
 let apiPort = 6521;
+// 真正退出（托盘「退出」/ Cmd+Q / 自动更新）时才置 true，用来区分「关窗 = 收后台」
+let isQuitting = false;
+
+const settingOn = (key, fallback = true) => {
+    const v = (store.get('settings') || {})[key];
+    if (v === undefined) return fallback;
+    return v === 'on' || v === true;
+};
 
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
@@ -91,6 +99,17 @@ const createWindow = () => {
     };
     win.on('resize', persist);
     win.on('move', persist);
+
+    // 关闭按钮 = 收进托盘后台，音乐继续播；真正退出走托盘菜单
+    win.on('close', (e) => {
+        if (isQuitting) return;
+        if (!settingOn('minimizeToTray', true)) return;
+        // 托盘没建起来（极少见）时不能藏，否则用户找不回窗口
+        if (!tray || tray.isDestroyed()) return;
+        e.preventDefault();
+        win.hide();
+    });
+
     win.on('closed', () => { mainWindow = null; });
 
     // 外链走系统浏览器
@@ -152,9 +171,54 @@ const createTray = () => {
             }
         },
         { type: 'separator' },
-        { label: '退出 Cool Music', click: () => app.quit() }
+        { label: '退出 Cool Music', click: () => { isQuitting = true; app.quit(); } }
     ]);
     tray.setContextMenu(menu);
+    // 左键点托盘图标 = 显示窗口（Windows 习惯）
+    tray.on('click', () => {
+        if (!mainWindow) return;
+        if (mainWindow.isMinimized()) mainWindow.restore();
+        mainWindow.show();
+        mainWindow.focus();
+    });
+};
+
+// 去掉 File / Edit / View 那一行原生菜单栏
+// macOS 仍保留最简应用菜单（否则 Cmd+C/V/Q 这些系统快捷键会失效）
+const setupApplicationMenu = () => {
+    if (process.platform === 'darwin') {
+        Menu.setApplicationMenu(Menu.buildFromTemplate([
+            { role: 'appMenu' },
+            { role: 'editMenu' },
+            { role: 'windowMenu' }
+        ]));
+    } else {
+        Menu.setApplicationMenu(null);
+    }
+};
+
+// 键盘媒体键（上一首 / 下一首 / 播放暂停 / 停止）
+// macOS / Linux 走 globalShortcut；Windows 改用渲染层的 MediaSession（系统 SMTC），
+// 因为 Windows 的媒体键常被其他播放器独占，RegisterHotKey 拿不到（实测 register 返回 false）
+const MEDIA_KEYS = [
+    ['MediaPlayPause', 'toggle'],
+    ['MediaNextTrack', 'next'],
+    ['MediaPreviousTrack', 'prev'],
+    ['MediaStop', 'stop']
+];
+
+const registerMediaKeys = () => {
+    if (process.platform === 'win32') return;
+    for (const [accelerator, action] of MEDIA_KEYS) {
+        try {
+            const ok = globalShortcut.register(accelerator, () => {
+                mainWindow?.webContents.send('player:control', action);
+            });
+            if (!ok) console.warn('[media] 媒体键被占用，注册失败:', accelerator);
+        } catch (e) {
+            console.warn('[media] 媒体键注册异常:', accelerator, e?.message || e);
+        }
+    }
 };
 
 // 把设置项真正落到系统层
@@ -278,7 +342,11 @@ const registerIpc = () => {
         if (!mainWindow) return;
         mainWindow.isMaximized() ? mainWindow.unmaximize() : mainWindow.maximize();
     });
-    ipcMain.handle('window:close', () => mainWindow?.close());
+    ipcMain.handle('window:close', () => {
+        if (!mainWindow) return;
+        if (settingOn('minimizeToTray', true)) mainWindow.hide();
+        else mainWindow.close();
+    });
     ipcMain.handle('app:openExternal', (_e, url) => shell.openExternal(url));
 };
 
@@ -293,6 +361,8 @@ app.on('ready', async () => {
     }
 
     registerIpc();
+    setupApplicationMenu();
+    registerMediaKeys();
     mainWindow = createWindow();
     try {
         createTray();
@@ -316,9 +386,20 @@ app.on('window-all-closed', () => {
 });
 
 app.on('activate', () => {
+    // 窗口被收进后台（隐藏）时，点 Dock 图标要能唤回来
+    if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.show();
+        mainWindow.focus();
+        return;
+    }
     if (BrowserWindow.getAllWindows().length === 0) mainWindow = createWindow();
 });
 
 app.on('before-quit', () => {
+    isQuitting = true;
     vip.stopVipScheduler();
+});
+
+app.on('will-quit', () => {
+    globalShortcut.unregisterAll();
 });
