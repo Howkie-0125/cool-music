@@ -38,6 +38,7 @@ import { useAuthStore } from '@/stores/auth';
 import { usePlayerStore } from '@/stores/player';
 import { useSettingsStore } from '@/stores/settings';
 import { setApiBase } from '@/utils/api';
+import { initNavHistory } from '@/composables/useNavHistory';
 
 const router = useRouter();
 const auth = useAuthStore();
@@ -197,6 +198,9 @@ watch(desktopLyricOpen, (on) => {
 });
 
 onMounted(async () => {
+    // 初始化前进/后退历史栈（Electron 下 window.history 不可靠）
+    initNavHistory();
+
     if (window.cool) {
         const info = await window.cool.info();
         setApiBase(info.apiBase);

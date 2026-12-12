@@ -33,21 +33,19 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 import { useRouter } from 'vue-router';
+import { useNavHistory } from '@/composables/useNavHistory';
 
 const router = useRouter();
 const keyword = ref('');
-const canBack = computed(() => window.history.length > 1);
-const canForward = ref(false);
+const { canBack, canForward, back, forward } = useNavHistory();
 
 const submit = () => {
     if (!keyword.value.trim()) return;
     router.push({ name: 'search', query: { q: keyword.value.trim() } });
 };
 
-const back = () => router.go(-1);
-const forward = () => router.go(1);
 </script>
 
 <style scoped>

@@ -1,9 +1,9 @@
 {
-  "version": "1.4.4",
-  "notes": "桌面歌词修复暗色壁纸可读性 + 颜色自定义；设置页检查更新改为弹窗",
+  "version": "1.4.5",
+  "notes": "修复前进/后退按钮无效（Electron 下历史栈不可靠）；包含桌面歌词可读性与颜色自定义优化",
   "publishedAt": "2026-12-12",
   "files": {
-    "darwin-arm64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.4/Cool%20Music-1.4.4-arm64.dmg",
-    "win32-x64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.4/Cool%20Music%20Setup%201.4.4.exe"
+    "darwin-arm64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.5/Cool%20Music-1.4.5-arm64.dmg",
+    "win32-x64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.5/Cool%20Music%20Setup%201.4.5.exe"
   }
 }
