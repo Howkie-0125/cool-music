@@ -48,7 +48,7 @@
                 </button>
 
                 <!-- 添加我的喜欢：紧跟下一首 -->
-                <button class="like-btn" :class="{ liked: isLiked }" :disabled="!player.current" @click="toggleLike" :title="isLiked ? '取消喜欢' : '添加我喜欢'">
+                <button class="like-btn hit-32" :class="{ liked: isLiked }" :disabled="!player.current" @click="toggleLike" :title="isLiked ? '取消喜欢' : '添加我喜欢'">
                     <svg viewBox="0 0 24 24" width="17" height="17">
                         <path d="M12 20.3l-1.4-1.3C5.6 14.6 3 12.2 3 8.9 3 6.3 5.1 4.2 7.7 4.2c1.5 0 2.9.7 3.8 1.8l.5.6.5-.6c.9-1.1 2.3-1.8 3.8-1.8 2.6 0 4.7 2.1 4.7 4.7 0 3.3-2.6 5.7-7.6 10.1z"
                             :fill="isLiked ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
@@ -280,7 +280,7 @@ const startVol = (e) => {
     background: rgba(255, 255, 255, 0.1);
 }
 .player.fs-wide .ctrl.on {
-    color: var(--cm-green);
+    color: var(--cm-accent-text);
 }
 .player.fs-wide .t {
     color: rgba(255, 255, 255, 0.45);
@@ -315,7 +315,7 @@ const startVol = (e) => {
     position: relative;
     width: 54px;
     height: 54px;
-    border-radius: 12px;
+    border-radius: var(--cm-radius-lg);
     overflow: hidden;
     flex: 0 0 54px;
     cursor: pointer;
@@ -357,14 +357,14 @@ const startVol = (e) => {
     flex: 1;
 }
 .p-name {
-    font-size: 15px;
+    font-size: var(--type-title3);
     font-weight: 600;
     margin-bottom: 3px;
     color: var(--cm-text);
     letter-spacing: -0.1px;
 }
 .p-artist {
-    font-size: 12.5px;
+    font-size: var(--type-callout);
     color: var(--cm-text-3);
 }
 
@@ -395,8 +395,8 @@ const startVol = (e) => {
 .lyric-btn {
     height: 24px;
     padding: 0 9px;
-    border-radius: 12px;
-    font-size: 12.5px;
+    border-radius: var(--cm-radius-lg);
+    font-size: var(--type-callout);
     font-weight: 500;
     color: var(--cm-text-2);
     border: 1px solid var(--cm-line);
@@ -408,7 +408,7 @@ const startVol = (e) => {
     border-color: transparent;
 }
 .lyric-btn.on {
-    color: var(--cm-green);
+    color: var(--cm-accent-text);
     border-color: var(--cm-green-line);
     background: var(--cm-green-soft);
 }
@@ -448,7 +448,7 @@ const startVol = (e) => {
     background: var(--cm-bg-hover);
 }
 .ctrl.on {
-    color: var(--cm-green);
+    color: var(--cm-accent-text);
 }
 
 .play-btn {
@@ -480,7 +480,7 @@ const startVol = (e) => {
     gap: 9px;
 }
 .t {
-    font-size: 11.5px;
+    font-size: var(--type-subhead);
     color: var(--cm-text-3);
     font-variant-numeric: tabular-nums;
     flex: 0 0 auto;

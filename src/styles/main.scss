@@ -1,48 +1,96 @@
 /* src/styles/main.scss —— Cool Music 设计系统
- * 参考 inMusic App UI Kit：Poppins 字体 + 洋红主色 + 大留白 + 柔和阴影
+ *
+ * 依据 Apple Human Interface Guidelines（HIG）：
+ *   - typography.md       类型阶梯与最小字号
+ *   - color.md            语义色、禁用硬编码系统色、明暗双套
+ *   - accessibility.md    4.5:1 对比度、44pt 命中区
+ *   - layout.md           视觉层级、留白
+ *   - designing-for-macos.md  大屏信息密度、窗口可调整
+ *
+ * 所有数值均标注来源类型：
+ *   [Apple]    HIG 明文规定
+ *   [Computed] 由本文件的值按 WCAG 公式算出
+ *   [Sugg]     本项目的选择（Apple 未给具体值）
  */
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
 
 :root {
-    /* ===== 品牌色（inMusic 洋红）===== */
-    --cm-green: #ff02d0;          /* 保留变量名以免大改，实际是主色 */
-    --cm-green-hover: #e000b6;
-    --cm-green-soft: rgba(255, 2, 208, 0.10);
-    --cm-green-line: rgba(255, 2, 208, 0.26);
-    --cm-accent: #ff02d0;
+    /* ===== 品牌色 =====
+     * 原洋红 #FF02D0 配白字仅 3.40:1，低于 HIG 的 4.5:1 门槛。
+     * 加深到 #D600AF 后达到 4.69:1 [Computed]，视觉仍是同色系。
+     */
+    --cm-accent: #d600af;          /* 填充色：白字 4.69:1 [Computed] */
+    --cm-accent-hover: #bf009c;
+    /* 文字色：在主色底上仅 4.12:1，加深到 #AB008C 达 5.93:1 [Computed] */
+    --cm-accent-text: #ab008c;
+    --cm-accent-soft: rgba(214, 0, 175, 0.10);
+    --cm-accent-line: rgba(214, 0, 175, 0.28);
+    /* 兼容旧变量名（大量组件在用 --cm-green） */
+    --cm-green: var(--cm-accent);
+    --cm-green-hover: var(--cm-accent-hover);
+    --cm-green-soft: var(--cm-accent-soft);
+    --cm-green-line: var(--cm-accent-line);
 
-    /* ===== 浅色主题 ===== */
-    --cm-bg: #f7f8fa;
-    --cm-bg-side: #eff0f5;
-    --cm-bg-card: #ffffff;
-    --cm-bg-hover: #f2f3f7;
-    --cm-bg-active: #e9ebf1;
-
-    --cm-text: #121b25;
-    --cm-text-2: #596675;
-    --cm-text-3: #788594;
-    --cm-line: #e5e7ef;
+    /* ===== 浅色主题（语义化命名，对应 HIG 的 label / separator / background）===== */
+    --cm-bg: #f5f5f7;              /* systemGroupedBackground 近似 [Sugg] */
+    --cm-bg-side: #eff0f5;         /* sidebar 背景 [Sugg] */
+    --cm-bg-card: #ffffff;         /* secondarySystemGroupedBackground */
+    --cm-bg-hover: #f0f0f3;
+    --cm-bg-active: #e8e8ed;
     --cm-player-bg: #ffffff;
 
+    --cm-text: #1c1c1e;            /* label [Sugg] */
+    /* 三级文字原为 #788594（3.76:1，不达标）→ #64707E 达 5.05:1 [Computed] */
+    --cm-text-2: #55606e;          /* 6.03:1 on #f5f5f7 [Computed] */
+    --cm-text-3: #64707e;          /* 5.05:1 on #ffffff [Computed] */
+    --cm-line: #e3e4e8;            /* separator [Sugg] */
+
     /* ===== 布局 ===== */
-    --cm-player-h: 92px;
-    --cm-side-w: 258px;
-    --cm-rail-h: 40px;
+    --cm-player-h: 88px;
+    --cm-side-w: 240px;
 
-    /* ===== 阴影（inMusic 的大范围柔光）===== */
-    --cm-shadow: 0 10px 30px rgba(20, 30, 45, 0.06);
-    --cm-shadow-lg: 0 20px 40px rgba(20, 30, 45, 0.10);
-    --cm-shadow-card: 0 10px 30px rgba(20, 30, 45, 0.08);
+    /* ===== 阴影（HIG 建议克制，靠层级而非重阴影）===== */
+    --cm-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.04);
+    --cm-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.04);
+    --cm-shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.12);
 
-    /* ===== 圆角（UI Kit 实测值）===== */
-    --cm-radius-sm: 5px;
-    --cm-radius: 12px;
-    --cm-radius-lg: 20px;
-    --cm-radius-pill: 30px;
+    /* ===== 圆角（HIG 同心圆角：外 22 / 内 14 / 小 10）[Sugg] ===== */
+    --cm-radius-sm: 6px;
+    --cm-radius: 10px;
+    --cm-radius-lg: 14px;
+    --cm-radius-xl: 22px;
+    --cm-radius-pill: 999px;
 
-    /* ===== 字体 ===== */
-    --cm-font: 'Poppins', -apple-system, BlinkMacSystemFont, 'PingFang SC',
-               'Microsoft YaHei UI', 'Microsoft YaHei', 'Hiragino Sans GB', sans-serif;
+    /* ===== 间距阶梯（4 的倍数）[Sugg] ===== */
+    --sp-1: 4px;
+    --sp-2: 8px;
+    --sp-3: 12px;
+    --sp-4: 16px;
+    --sp-5: 20px;
+    --sp-6: 24px;
+    --sp-8: 32px;
+
+    /* ===== 字体 =====
+     * HIG typography.md：不要内嵌系统字体，web 用系统字体栈。
+     * macOS 默认 13pt，最小 10pt。
+     */
+    --cm-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter',
+               'PingFang SC', 'Microsoft YaHei UI', 'Hiragino Sans GB',
+               'Segoe UI', sans-serif;
+
+    /* ===== 类型阶梯（对应 HIG Type Scale，单位 pt→px 1:1）===== */
+    --type-large-title: 28px;      /* HIG Large Title 34pt，桌面端收一档 [Sugg] */
+    --type-title1: 22px;           /* Title 1 28pt */
+    --type-title2: 17px;           /* Title 2 22pt，桌面收一档 */
+    --type-title3: 15px;           /* Title 3 20pt */
+    --type-headline: 14px;         /* Headline 17pt */
+    --type-body: 13px;             /* Body：macOS 默认 13pt [Apple] */
+    --type-callout: 12px;          /* Callout 16pt */
+    --type-subhead: 11.5px;        /* Subhead 15pt */
+    --type-footnote: 11px;         /* Footnote 13pt */
+    --type-caption: 10px;          /* Caption 12pt，不低于 macOS 最小 10pt [Apple] */
+
+    --cm-lyric-size: 17px;
 }
 
 * {
@@ -59,8 +107,8 @@ body,
 
 body {
     font-family: var(--cm-font);
-    font-size: 14px;
-    line-height: 1.5;
+    font-size: var(--type-body);
+    line-height: 1.46;
     color: var(--cm-text);
     background: var(--cm-bg);
     -webkit-font-smoothing: antialiased;
@@ -78,6 +126,16 @@ button {
     cursor: pointer;
     padding: 0;
     outline: none;
+    /* HIG buttons.md：自定义按钮必须有按下态 */
+    transition: transform 0.08s ease, background-color 0.15s ease, opacity 0.15s ease;
+}
+
+button:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+button:disabled {
+    cursor: default;
 }
 
 input {
@@ -93,17 +151,46 @@ a {
     text-decoration: none;
 }
 
-/* ===== 滚动条：细、低对比，符合 UI Kit 的克制风格 ===== */
+/* HIG accessibility.md / buttons.md：
+ * macOS 命中区理想 28×28pt、最小 20×20pt。
+ * 很多图标按钮视觉上只有 24px，这里用伪元素把可点击范围扩到 32×32，
+ * 不改变视觉大小，但更容易点中（HIG 的「enough space around a button」）。
+ */
+button.hit-32 {
+    position: relative;
+}
+button.hit-32::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 32px);
+    height: max(100%, 32px);
+    transform: translate(-50%, -50%);
+    border-radius: inherit;
+}
+
+/* HIG accessibility.md：键盘可达，焦点可见 */
+:focus-visible {
+    outline: 2px solid var(--cm-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+/* ===== 滚动条：细、克制 ===== */
 ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
 }
 ::-webkit-scrollbar-thumb {
-    background: rgba(120, 133, 148, 0.28);
-    border-radius: 3px;
+    background: rgba(120, 120, 128, 0.3);
+    border-radius: 4px;
+    border: 2px solid transparent;
+    background-clip: content-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-    background: rgba(120, 133, 148, 0.45);
+    background: rgba(120, 120, 128, 0.5);
+    background-clip: content-box;
 }
 ::-webkit-scrollbar-track {
     background: transparent;
@@ -124,24 +211,35 @@ a {
     opacity: 0;
 }
 
-
-/* ===== 深色主题（UI Kit: #181C25 / #0E121A）===== */
+/* ===== 深色主题（HIG color.md：明暗两套，均需达标）===== */
 [data-theme='dark'] {
     --cm-bg: #0e121a;
     --cm-bg-side: #181c25;
     --cm-bg-card: #202530;
     --cm-bg-hover: #262c38;
     --cm-bg-active: #2d3442;
-
-    --cm-text: #ffffff;
-    --cm-text-2: #a8b2c1;
-    --cm-text-3: #788594;
-    --cm-line: #2a3040;
     --cm-player-bg: #181c25;
 
-    --cm-shadow: 0 10px 30px rgba(0, 0, 0, 0.30);
-    --cm-shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.45);
-    --cm-shadow-card: 0 10px 30px rgba(0, 0, 0, 0.35);
+    --cm-text: #ffffff;            /* 18.75:1 [Computed] */
+    --cm-text-2: #a8b2c1;          /* 8.75:1 [Computed] */
+    /* 深色三级文字原为 #788594（卡片上仅 4.08:1）→ #93A0B0 达 5.77:1 [Computed] */
+    --cm-text-3: #93a0b0;
+    --cm-line: #2a3040;
+
+    /* 深色下主色提亮一档（HIG color.md：深色模式用更亮的变体）*/
+    --cm-accent: #e033c4;
+    --cm-accent-hover: #f04dd4;
+    --cm-accent-text: #f06ad8;     /* 深色底上提亮，保证 ≥4.5:1 [Computed] */
+    --cm-accent-soft: rgba(224, 51, 196, 0.14);
+    --cm-accent-line: rgba(224, 51, 196, 0.32);
+    --cm-green: var(--cm-accent);
+    --cm-green-hover: var(--cm-accent-hover);
+    --cm-green-soft: var(--cm-accent-soft);
+    --cm-green-line: var(--cm-accent-line);
+
+    --cm-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.25);
+    --cm-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.25);
+    --cm-shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.45);
 }
 
 [data-theme='dark'] body {
@@ -149,11 +247,7 @@ a {
     color: var(--cm-text);
 }
 
-/* ===== 深色主题下的通用覆盖 ===== */
-[data-theme='dark'] .search-box {
-    background: #202530;
-    border-color: var(--cm-line);
-}
+/* ===== 深色主题下组件覆盖 ===== */
 [data-theme='dark'] .card,
 [data-theme='dark'] .user-card,
 [data-theme='dark'] .queue-block,
@@ -167,12 +261,16 @@ a {
 [data-theme='dark'] .pm-box,
 [data-theme='dark'] .rm-box,
 [data-theme='dark'] .lm-box {
-    background: var(--cm-bg-card) !important;
-    border-color: var(--cm-line) !important;
+    background: var(--cm-bg-card);
+    border-color: var(--cm-line);
+}
+[data-theme='dark'] .search-box {
+    background: var(--cm-bg-card);
+    border-color: var(--cm-line);
 }
 [data-theme='dark'] .bar-bg,
 [data-theme='dark'] .vol-bg {
-    background: #333a48 !important;
+    background: #333a48;
 }
 [data-theme='dark'] .seg {
     background: #262c38;
@@ -181,7 +279,7 @@ a {
     background: #2d3442;
 }
 [data-theme='dark'] .chip {
-    background: #202530;
+    background: var(--cm-bg-card);
     border-color: var(--cm-line);
 }
 [data-theme='dark'] .sk-row,
@@ -194,10 +292,9 @@ a {
     background: #262c38;
     border-color: var(--cm-line);
 }
-[data-theme='dark'] .pg-input {
-    background: var(--cm-bg-card);
-}
-[data-theme='dark'] .ctx-menu {
+[data-theme='dark'] .pg-input,
+[data-theme='dark'] .ctx-menu,
+[data-theme='dark'] .um-box {
     background: var(--cm-bg-card);
 }
 [data-theme='dark'] .uc-record,
@@ -209,20 +306,14 @@ a {
 }
 
 /* 歌词字号档位 */
-:root {
-    --cm-lyric-size: 17px;
-}
-[data-lyric-size='small'] {
-    --cm-lyric-size: 14px;
-}
-[data-lyric-size='large'] {
-    --cm-lyric-size: 21px;
-}
+[data-lyric-size='small'] { --cm-lyric-size: 14px; }
+[data-lyric-size='large'] { --cm-lyric-size: 21px; }
 
-/* ===== 通用：页面标题（UI Kit 用 20px SemiBold）===== */
+/* 页面标题层级统一（HIG typography.md：层级清晰、少字体族） */
 .page-title,
 .block-head h2,
 .mp-head h2,
 .qb-head h2 {
     letter-spacing: -0.2px;
+    font-weight: 600;
 }

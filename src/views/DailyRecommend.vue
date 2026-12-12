@@ -134,7 +134,7 @@ onMounted(async () => {
     width: 108px;
     height: 108px;
     flex: 0 0 108px;
-    border-radius: 14px;
+    border-radius: var(--cm-radius-lg);
     display: grid;
     place-items: center;
     color: #fff;
@@ -143,13 +143,13 @@ onMounted(async () => {
 }
 .hero-meta h1 {
     margin: 0 0 6px;
-    font-size: 23px;
+    font-size: var(--type-title1);
     font-weight: 700;
     letter-spacing: -0.3px;
 }
 .hero-meta p {
     margin: 0 0 14px;
-    font-size: 12.5px;
+    font-size: var(--type-callout);
     color: var(--cm-text-3);
 }
 .hero-actions {
@@ -163,8 +163,8 @@ onMounted(async () => {
     gap: 6px;
     height: 32px;
     padding: 0 16px;
-    border-radius: 16px;
-    font-size: 12.5px;
+    border-radius: var(--cm-radius-lg);
+    font-size: var(--type-callout);
     font-weight: 600;
 }
 .play-all {
@@ -176,7 +176,7 @@ onMounted(async () => {
     background: var(--cm-green-hover);
 }
 .shuffle-all {
-    color: var(--cm-green);
+    color: var(--cm-accent-text);
     background: var(--cm-green-soft);
 }
 .shuffle-all:hover:not(:disabled) {
@@ -198,7 +198,7 @@ onMounted(async () => {
 .dl-empty {
     padding: 56px 0;
     text-align: center;
-    font-size: 13px;
+    font-size: var(--type-body);
     color: var(--cm-text-3);
 }
 
@@ -212,14 +212,14 @@ onMounted(async () => {
 }
 .list-head {
     height: 34px;
-    font-size: 11.5px;
+    font-size: var(--type-subhead);
     color: var(--cm-text-3);
     border-bottom: 1px solid var(--cm-line);
 }
 .row {
     width: 100%;
     height: 46px;
-    border-radius: 8px;
+    border-radius: var(--cm-radius);
     text-align: left;
     transition: background 0.12s;
 }
@@ -227,16 +227,16 @@ onMounted(async () => {
     background: var(--cm-bg-hover);
 }
 .row.active .row-title {
-    color: var(--cm-green);
+    color: var(--cm-accent-text);
 }
 .c-idx {
-    font-size: 11.5px;
+    font-size: var(--type-subhead);
     color: var(--cm-text-3);
     text-align: center;
     font-variant-numeric: tabular-nums;
 }
 .row.active .c-idx {
-    color: var(--cm-green);
+    color: var(--cm-accent-text);
 }
 .c-name {
     display: flex;
@@ -247,20 +247,20 @@ onMounted(async () => {
 .row-cover {
     width: 32px;
     height: 32px;
-    border-radius: 5px;
+    border-radius: var(--cm-radius-sm);
     object-fit: cover;
     flex: 0 0 32px;
 }
 .row-title {
-    font-size: 13px;
+    font-size: var(--type-body);
     color: var(--cm-text);
 }
 .c-artist {
-    font-size: 12px;
+    font-size: var(--type-callout);
     color: var(--cm-text-3);
 }
 .c-time {
-    font-size: 11.5px;
+    font-size: var(--type-subhead);
     color: var(--cm-text-3);
     font-variant-numeric: tabular-nums;
     text-align: right;

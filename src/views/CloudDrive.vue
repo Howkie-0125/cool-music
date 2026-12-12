@@ -183,13 +183,13 @@ onMounted(load);
 }
 .cl-title {
     margin: 0 0 5px;
-    font-size: 22px;
+    font-size: var(--type-title1);
     font-weight: 700;
     color: var(--cm-text);
 }
 .cl-meta {
     margin: 0;
-    font-size: 12.5px;
+    font-size: var(--type-callout);
     color: var(--cm-text-3);
 }
 
@@ -216,7 +216,7 @@ onMounted(load);
     display: flex;
     justify-content: space-between;
     margin-top: 8px;
-    font-size: 11.5px;
+    font-size: var(--type-subhead);
     color: var(--cm-text-3);
 }
 
@@ -232,17 +232,17 @@ onMounted(load);
 .cl-hint p,
 .cl-empty p {
     margin: 0;
-    font-size: 14px;
+    font-size: var(--type-headline);
     color: var(--cm-text-2);
 }
 .cl-empty span {
-    font-size: 11.5px;
+    font-size: var(--type-subhead);
 }
 .cl-btn {
     height: 32px;
     padding: 0 20px;
-    border-radius: 16px;
-    font-size: 13px;
+    border-radius: var(--cm-radius-lg);
+    font-size: var(--type-body);
     font-weight: 600;
     color: #fff;
     background: var(--cm-green);
@@ -263,11 +263,11 @@ onMounted(load);
     gap: 10px;
     padding: 0 10px;
     height: 44px;
-    border-radius: 8px;
+    border-radius: var(--cm-radius);
 }
 .cl-head {
     height: 32px;
-    font-size: 11px;
+    font-size: var(--type-footnote);
     color: var(--cm-text-3);
     border-bottom: 1px solid var(--cm-line);
     border-radius: 0;
@@ -280,11 +280,11 @@ onMounted(load);
     background: var(--cm-green-soft);
 }
 .cl-row.playing .col-title {
-    color: var(--cm-green);
+    color: var(--cm-accent-text);
     font-weight: 600;
 }
 .col-idx {
-    font-size: 11.5px;
+    font-size: var(--type-subhead);
     color: var(--cm-text-3);
     font-variant-numeric: tabular-nums;
     padding-left: 6px;
@@ -293,11 +293,11 @@ onMounted(load);
     display: flex;
     align-items: center;
     min-width: 0;
-    font-size: 13.5px;
+    font-size: var(--type-body);
     color: var(--cm-text);
 }
 .col-size {
-    font-size: 11.5px;
+    font-size: var(--type-subhead);
     color: var(--cm-text-3);
     font-variant-numeric: tabular-nums;
 }
@@ -320,7 +320,7 @@ onMounted(load);
     opacity: 1;
 }
 .row-btn:hover {
-    color: var(--cm-green);
+    color: var(--cm-accent-text);
     background: var(--cm-bg-active);
 }
 .row-btn.danger:hover {
@@ -335,7 +335,7 @@ onMounted(load);
 }
 .sk-row {
     height: 44px;
-    border-radius: 8px;
+    border-radius: var(--cm-radius);
     background: linear-gradient(100deg, #f0f2f4, #f7f8fa, #f0f2f4);
     background-size: 200% 100%;
     animation: shimmer 1.3s infinite;

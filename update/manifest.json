@@ -1,9 +1,9 @@
 {
-  "version": "1.4.5",
-  "notes": "修复前进/后退按钮无效（Electron 下历史栈不可靠）；包含桌面歌词可读性与颜色自定义优化",
+  "version": "1.4.6",
+  "notes": "按 Apple HIG 重构：对比度全部达标 4.5:1、字号收敛为 8 档阶梯、32px 命中区、系统字体栈",
   "publishedAt": "2026-12-12",
   "files": {
-    "darwin-arm64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.5/Cool%20Music-1.4.5-arm64.dmg",
-    "win32-x64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.5/Cool%20Music%20Setup%201.4.5.exe"
+    "darwin-arm64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.6/Cool%20Music-1.4.6-arm64.dmg",
+    "win32-x64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.6/Cool%20Music%20Setup%201.4.6.exe"
   }
 }

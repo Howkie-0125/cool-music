@@ -53,7 +53,7 @@ onUnmounted(() => {
     gap: 10px;
     width: 320px;
     padding: 13px 14px;
-    border-radius: 12px;
+    border-radius: var(--cm-radius-lg);
     background: #fff;
     border: 1px solid var(--cm-line);
     box-shadow: var(--cm-shadow-lg);
@@ -74,7 +74,7 @@ onUnmounted(() => {
     border-radius: 50%;
     display: grid;
     place-items: center;
-    font-size: 12px;
+    font-size: var(--type-callout);
     color: #fff;
     background: var(--cm-green);
     flex: 0 0 20px;
@@ -91,18 +91,18 @@ onUnmounted(() => {
     min-width: 0;
 }
 .vt-title {
-    font-size: 12.5px;
+    font-size: var(--type-callout);
     font-weight: 600;
     margin-bottom: 3px;
 }
 .vt-msg {
-    font-size: 11.5px;
+    font-size: var(--type-subhead);
     color: var(--cm-text-3);
     line-height: 1.5;
 }
 .vt-close {
     color: var(--cm-text-3);
-    font-size: 11px;
+    font-size: var(--type-footnote);
     padding: 2px;
 }
 .toast-enter-active,

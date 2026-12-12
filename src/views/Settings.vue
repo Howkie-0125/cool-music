@@ -302,7 +302,7 @@ onUnmounted(() => {
 }
 .page-title {
     margin: 0 0 4px;
-    font-size: 20px;
+    font-size: var(--type-title2);
     font-weight: 700;
 }
 .card {
@@ -319,14 +319,14 @@ onUnmounted(() => {
 }
 .card-head h3 {
     margin: 0;
-    font-size: 14px;
+    font-size: var(--type-headline);
     font-weight: 650;
 }
 .tag {
-    font-size: 11px;
+    font-size: var(--type-footnote);
     color: #b07c1a;
     background: rgba(224, 161, 44, 0.14);
-    border-radius: 10px;
+    border-radius: var(--cm-radius);
     padding: 2px 9px;
 }
 .row {
@@ -344,10 +344,10 @@ onUnmounted(() => {
     min-width: 0;
 }
 .row-label span {
-    font-size: 13px;
+    font-size: var(--type-body);
 }
 .row-label small {
-    font-size: 11.5px;
+    font-size: var(--type-subhead);
     color: var(--cm-text-3);
     line-height: 1.5;
 }
@@ -363,7 +363,7 @@ onUnmounted(() => {
 .sw-track {
     width: 36px;
     height: 20px;
-    border-radius: 10px;
+    border-radius: var(--cm-radius);
     background: #dfe3e8;
     position: relative;
     transition: background 0.18s;
@@ -390,21 +390,21 @@ onUnmounted(() => {
 .seg {
     display: inline-flex;
     background: var(--cm-bg);
-    border-radius: 8px;
+    border-radius: var(--cm-radius);
     padding: 2px;
     flex: 0 0 auto;
 }
 .seg-btn {
     height: 26px;
     padding: 0 13px;
-    border-radius: 6px;
-    font-size: 12px;
+    border-radius: var(--cm-radius-sm);
+    font-size: var(--type-callout);
     color: var(--cm-text-2);
     transition: background 0.15s, color 0.15s;
 }
 .seg-btn.on {
     background: #fff;
-    color: var(--cm-green);
+    color: var(--cm-accent-text);
     font-weight: 600;
     box-shadow: 0 1px 4px rgba(20, 30, 45, 0.08);
 }
@@ -465,7 +465,7 @@ onUnmounted(() => {
 }
 .slider input {
     width: 100%;
-    accent-color: var(--cm-green);
+    accent-color: var(--cm-accent-text);
 }
 
 .about-update {
@@ -474,7 +474,7 @@ onUnmounted(() => {
 
 .about p {
     margin: 8px 0 12px;
-    font-size: 12.5px;
+    font-size: var(--type-callout);
     color: var(--cm-text-2);
     line-height: 1.7;
 }
@@ -482,7 +482,7 @@ onUnmounted(() => {
     display: flex;
     gap: 12px;
     padding: 5px 0;
-    font-size: 12px;
+    font-size: var(--type-callout);
 }
 .kv span:first-child {
     width: 74px;

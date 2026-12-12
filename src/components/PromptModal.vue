@@ -76,7 +76,7 @@ const cancel = () => emit('cancel');
     width: 380px;
     max-width: calc(100vw - 48px);
     padding: 22px 24px 18px;
-    border-radius: 14px;
+    border-radius: var(--cm-radius-lg);
     background: #fff;
     box-shadow: 0 20px 56px rgba(10, 16, 26, 0.3);
     animation: pop 0.16s ease;
@@ -86,23 +86,23 @@ const cancel = () => emit('cancel');
 }
 .pm-title {
     margin: 0 0 6px;
-    font-size: 15px;
+    font-size: var(--type-title3);
     font-weight: 650;
     color: var(--cm-text);
 }
 .pm-desc {
     margin: 0 0 14px;
-    font-size: 12px;
+    font-size: var(--type-callout);
     color: var(--cm-text-3);
 }
 .pm-input {
     width: 100%;
     height: 38px;
     padding: 0 12px;
-    border-radius: 9px;
+    border-radius: var(--cm-radius);
     border: 1px solid var(--cm-line);
     background: var(--cm-bg);
-    font-size: 14px;
+    font-size: var(--type-headline);
     color: var(--cm-text);
     box-sizing: border-box;
 }
@@ -114,7 +114,7 @@ const cancel = () => emit('cancel');
 }
 .pm-error {
     margin-top: 8px;
-    font-size: 12px;
+    font-size: var(--type-callout);
     color: #e05454;
 }
 .pm-actions {
@@ -126,8 +126,8 @@ const cancel = () => emit('cancel');
 .pm-btn {
     height: 32px;
     padding: 0 18px;
-    border-radius: 8px;
-    font-size: 13px;
+    border-radius: var(--cm-radius);
+    font-size: var(--type-body);
     color: var(--cm-text-2);
     background: var(--cm-bg-hover);
 }

@@ -8,7 +8,7 @@
 
         <!-- 个人信息：头像 + 昵称/VIP到期 + VIP标识 + 领取按钮 -->
         <div class="profile" @click="onProfileClick">
-            <div class="pf-avatar-wrap">
+            <div class="pf-avatar-wrap hit-32">
                 <img v-if="avatar" :src="avatar" class="pf-avatar" alt="" />
                 <div v-else class="pf-avatar ph">
                     <svg viewBox="0 0 24 24" width="17" height="17">
@@ -69,7 +69,7 @@
         <div class="nav-group scroll-area">
             <div class="group-title">
                 <span>我的音乐</span>
-                <button class="add-btn" title="新建歌单" @click="createPlaylist">
+                <button class="add-btn hit-32" title="新建歌单" @click="createPlaylist">
                     <svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
                 </button>
             </div>
@@ -150,7 +150,7 @@
 
         <!-- 底部：收起按钮 + 设置按钮 -->
         <div class="side-bottom" :class="{ stacked: collapsed }">
-            <button class="bottom-btn collapse-btn" :title="collapsed ? '展开侧栏' : '收起侧栏'" @click="toggleCollapse">
+            <button class="bottom-btn collapse-btn hit-32" :title="collapsed ? '展开侧栏' : '收起侧栏'" @click="toggleCollapse">
                 <svg v-if="!collapsed" viewBox="0 0 24 24" width="17" height="17">
                     <path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
                     <path d="M19 5v14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
@@ -162,7 +162,7 @@
             </button>
 
             <!-- 设置按钮：齿轮圆角方框样式 -->
-            <button class="bottom-btn settings-btn" :class="{ active: $route.name === 'settings' }" title="设置" @click="$router.push('/settings')">
+            <button class="bottom-btn settings-btn hit-32" :class="{ active: $route.name === 'settings' }" title="设置" @click="$router.push('/settings')">
                 <svg viewBox="0 0 24 24" width="17" height="17">
                     <path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z" fill="none" stroke="currentColor" stroke-width="1.8"/>
                     <path d="M19.1 13.4a7.4 7.4 0 0 0 0-2.8l1.6-1.2-1.8-3.1-1.9.8a7.5 7.5 0 0 0-2.4-1.4L14.3 3h-3.6l-.3 2.7a7.5 7.5 0 0 0-2.4 1.4l-1.9-.8-1.8 3.1 1.6 1.2a7.4 7.4 0 0 0 0 2.8L4.3 14.6l1.8 3.1 1.9-.8a7.5 7.5 0 0 0 2.4 1.4l.3 2.7h3.6l.3-2.7a7.5 7.5 0 0 0 2.4-1.4l1.9.8 1.8-3.1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
@@ -531,7 +531,7 @@ html[data-platform='linux'] .traffic-space {
     /* 与上方 logo 之间留出呼吸间隙（约 12px） */
     margin-top: 2px;
     padding: 7px 4px 10px;
-    border-radius: 9px;
+    border-radius: var(--cm-radius);
     cursor: pointer;
     -webkit-app-region: no-drag;
     transition: background 0.15s;
@@ -561,13 +561,13 @@ html[data-platform='linux'] .traffic-space {
     flex: 1;
 }
 .pf-name {
-    font-size: 15px;
+    font-size: var(--type-title3);
     font-weight: 650;
     color: var(--cm-text);
     line-height: 1.3;
 }
 .pf-sub {
-    font-size: 11px;
+    font-size: var(--type-footnote);
     color: var(--cm-text-3);
     margin-top: 1px;
     /* 到期日期较长，压缩字距避免被省略号截断 */
@@ -595,8 +595,8 @@ html[data-platform='linux'] .traffic-space {
     width: 100%;
     justify-content: center;
     padding: 0 4px 0 3px;
-    border-radius: 4px;
-    font-size: 9.5px;
+    border-radius: var(--cm-radius-sm);
+    font-size: var(--type-caption);
     font-weight: 800;
     letter-spacing: 0.3px;
     color: #b9bfc7;
@@ -615,7 +615,7 @@ html[data-platform='linux'] .traffic-space {
     flex: 0 0 auto;
     height: 17px;
     width: 100%;
-    border-radius: 4px;
+    border-radius: var(--cm-radius-sm);
     display: grid;
     place-items: center;
     color: #d99a1e;
@@ -689,7 +689,7 @@ html[data-platform='linux'] .traffic-space {
     align-items: center;
     justify-content: space-between;
     padding: 14px 12px 8px;
-    font-size: 13px;
+    font-size: var(--type-body);
     font-weight: 500;
     color: var(--cm-text-3);
     letter-spacing: 0.1px;
@@ -714,9 +714,9 @@ html[data-platform='linux'] .traffic-space {
     gap: 12px;
     height: 38px;
     padding: 0 12px;
-    border-radius: 10px;
+    border-radius: var(--cm-radius);
     /* UI Kit：14px Medium */
-    font-size: 14px;
+    font-size: var(--type-headline);
     font-weight: 500;
     color: var(--cm-text);
     text-align: left;
@@ -727,7 +727,7 @@ html[data-platform='linux'] .traffic-space {
     color: var(--cm-text);
 }
 .nav-item.active {
-    color: var(--cm-green);
+    color: var(--cm-accent-text);
     font-weight: 600;
     position: relative;
 }
@@ -780,13 +780,13 @@ html[data-platform='linux'] .traffic-space {
     white-space: nowrap;
 }
 .ni-badge {
-    font-size: 11px;
+    font-size: var(--type-footnote);
     color: var(--cm-text-3);
     flex: 0 0 auto;
 }
 .empty-tip {
     padding: 14px 9px;
-    font-size: 12.5px;
+    font-size: var(--type-callout);
     color: var(--cm-text-3);
     text-align: center;
 }
@@ -806,7 +806,7 @@ html[data-platform='linux'] .traffic-space {
 .bottom-btn {
     width: 32px;
     height: 32px;
-    border-radius: 8px;
+    border-radius: var(--cm-radius);
     display: grid;
     place-items: center;
     color: var(--cm-text-3);
@@ -817,7 +817,7 @@ html[data-platform='linux'] .traffic-space {
     color: var(--cm-text);
 }
 .bottom-btn.active {
-    color: var(--cm-green);
+    color: var(--cm-accent-text);
     background: var(--cm-green-soft);
 }
 
@@ -831,7 +831,7 @@ html[data-platform='linux'] .traffic-space {
     position: fixed;
     width: 150px;
     padding: 5px;
-    border-radius: 10px;
+    border-radius: var(--cm-radius);
     background: #fff;
     border: 1px solid var(--cm-line);
     box-shadow: 0 12px 32px rgba(10, 16, 26, 0.22);
@@ -847,8 +847,8 @@ html[data-platform='linux'] .traffic-space {
     gap: 9px;
     height: 32px;
     padding: 0 10px;
-    border-radius: 7px;
-    font-size: 13px;
+    border-radius: var(--cm-radius);
+    font-size: var(--type-body);
     color: var(--cm-text);
     text-align: left;
     transition: background 0.12s, color 0.12s;
@@ -861,7 +861,7 @@ html[data-platform='linux'] .traffic-space {
     color: var(--cm-text-3);
 }
 .ctx-item:hover svg {
-    color: var(--cm-green);
+    color: var(--cm-accent-text);
 }
 .ctx-item.danger {
     color: #e05454;

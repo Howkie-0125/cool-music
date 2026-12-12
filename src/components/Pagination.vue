@@ -103,7 +103,7 @@ watch(totalPages, (tp) => {
 }
 
 .pg-info {
-    font-size: 12px;
+    font-size: var(--type-callout);
     color: var(--cm-text-3);
 }
 .pg-info b {
@@ -120,7 +120,7 @@ watch(totalPages, (tp) => {
 .pg-btn {
     width: 28px;
     height: 28px;
-    border-radius: 7px;
+    border-radius: var(--cm-radius);
     display: grid;
     place-items: center;
     color: var(--cm-text-2);
@@ -140,8 +140,8 @@ watch(totalPages, (tp) => {
     min-width: 28px;
     height: 28px;
     padding: 0 7px;
-    border-radius: 7px;
-    font-size: 12.5px;
+    border-radius: var(--cm-radius);
+    font-size: var(--type-callout);
     color: var(--cm-text-2);
     transition: background 0.15s, color 0.15s;
 }
@@ -172,10 +172,10 @@ watch(totalPages, (tp) => {
     width: 44px;
     height: 28px;
     padding: 0 7px;
-    border-radius: 7px;
+    border-radius: var(--cm-radius);
     border: 1px solid var(--cm-line);
     background: #fff;
-    font-size: 12.5px;
+    font-size: var(--type-callout);
     text-align: center;
     color: var(--cm-text);
 }
@@ -186,8 +186,8 @@ watch(totalPages, (tp) => {
 .pg-go {
     height: 28px;
     padding: 0 11px;
-    border-radius: 7px;
-    font-size: 12.5px;
+    border-radius: var(--cm-radius);
+    font-size: var(--type-callout);
     color: var(--cm-text-2);
     border: 1px solid var(--cm-line);
 }

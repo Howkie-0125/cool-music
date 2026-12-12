@@ -81,11 +81,11 @@ const playAt = (i) => {
 }
 .panel-head h3 {
     margin: 0;
-    font-size: 14px;
+    font-size: var(--type-headline);
     font-weight: 600;
 }
 .count {
-    font-size: 11.5px;
+    font-size: var(--type-subhead);
     color: var(--cm-text-3);
     font-weight: 400;
     margin-left: 4px;
@@ -96,7 +96,7 @@ const playAt = (i) => {
     gap: 10px;
 }
 .text-btn {
-    font-size: 12px;
+    font-size: var(--type-callout);
     color: var(--cm-text-3);
 }
 .text-btn:hover {
@@ -104,7 +104,7 @@ const playAt = (i) => {
 }
 .close-btn {
     color: var(--cm-text-3);
-    font-size: 14px;
+    font-size: var(--type-headline);
 }
 .panel-body {
     flex: 1;
@@ -116,7 +116,7 @@ const playAt = (i) => {
     align-items: center;
     gap: 10px;
     padding: 8px 10px;
-    border-radius: 8px;
+    border-radius: var(--cm-radius);
     cursor: pointer;
 }
 .q-item:hover {
@@ -126,12 +126,12 @@ const playAt = (i) => {
     background: var(--cm-green-soft);
 }
 .q-item.active .q-name {
-    color: var(--cm-green);
+    color: var(--cm-accent-text);
     font-weight: 600;
 }
 .q-idx {
     width: 16px;
-    font-size: 11px;
+    font-size: var(--type-footnote);
     color: var(--cm-text-3);
     text-align: center;
     font-variant-numeric: tabular-nums;
@@ -139,7 +139,7 @@ const playAt = (i) => {
 .q-cover {
     width: 34px;
     height: 34px;
-    border-radius: 5px;
+    border-radius: var(--cm-radius-sm);
     object-fit: cover;
 }
 .q-info {
@@ -147,21 +147,21 @@ const playAt = (i) => {
     min-width: 0;
 }
 .q-name {
-    font-size: 12.5px;
+    font-size: var(--type-callout);
 }
 .q-artist {
-    font-size: 11px;
+    font-size: var(--type-footnote);
     color: var(--cm-text-3);
     margin-top: 2px;
 }
 .q-time {
-    font-size: 11px;
+    font-size: var(--type-footnote);
     color: var(--cm-text-3);
     font-variant-numeric: tabular-nums;
 }
 .q-del {
     color: #cfd4da;
-    font-size: 11px;
+    font-size: var(--type-footnote);
     opacity: 0;
 }
 .q-item:hover .q-del {
@@ -181,10 +181,10 @@ const playAt = (i) => {
 }
 .empty p {
     margin: 0;
-    font-size: 13px;
+    font-size: var(--type-body);
     color: var(--cm-text-2);
 }
 .empty span {
-    font-size: 11.5px;
+    font-size: var(--type-subhead);
 }
 </style>

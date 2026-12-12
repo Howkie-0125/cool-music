@@ -178,7 +178,7 @@ onUnmounted(() => {
     width: 720px;
     max-width: calc(100vw - 64px);
     display: flex;
-    border-radius: 16px;
+    border-radius: var(--cm-radius-lg);
     background: #fff;
     box-shadow: 0 24px 64px rgba(10, 16, 26, 0.28);
     overflow: hidden;
@@ -223,19 +223,19 @@ onUnmounted(() => {
 }
 .lm-side h2 {
     margin: 0 0 6px;
-    font-size: 19px;
+    font-size: var(--type-title2);
     font-weight: 700;
     color: var(--cm-text);
 }
 .lm-side p {
     margin: 0 0 18px;
-    font-size: 12.5px;
+    font-size: var(--type-callout);
     color: var(--cm-text-2);
 }
 .lm-list {
     margin: 0;
     padding-left: 16px;
-    font-size: 12px;
+    font-size: var(--type-callout);
     color: var(--cm-text-2);
     line-height: 2;
 }
@@ -253,20 +253,20 @@ onUnmounted(() => {
 .login-tabs {
     display: flex;
     background: var(--cm-bg);
-    border-radius: 9px;
+    border-radius: var(--cm-radius);
     padding: 3px;
 }
 .login-tabs .tab {
     flex: 1;
     height: 30px;
-    border-radius: 7px;
-    font-size: 13px;
+    border-radius: var(--cm-radius);
+    font-size: var(--type-body);
     color: var(--cm-text-2);
     transition: background 0.15s, color 0.15s;
 }
 .login-tabs .tab.on {
     background: #fff;
-    color: var(--cm-green);
+    color: var(--cm-accent-text);
     font-weight: 600;
     box-shadow: 0 1px 5px rgba(20, 30, 45, 0.1);
 }
@@ -281,7 +281,7 @@ onUnmounted(() => {
 .qr-box {
     width: 190px;
     height: 190px;
-    border-radius: 12px;
+    border-radius: var(--cm-radius-lg);
     background: var(--cm-bg);
     border: 1px solid var(--cm-line);
     display: grid;
@@ -299,7 +299,7 @@ onUnmounted(() => {
     height: 34px;
     padding: 0 18px;
     border-radius: 17px;
-    font-size: 13px;
+    font-size: var(--type-body);
     font-weight: 600;
     color: #fff;
     background: var(--cm-green);
@@ -308,18 +308,18 @@ onUnmounted(() => {
     background: var(--cm-green-hover);
 }
 .qr-tip {
-    font-size: 11.5px;
+    font-size: var(--type-subhead);
     color: var(--cm-text-3);
     margin-top: 6px;
     text-align: center;
     padding: 0 6px;
 }
 .qr-refresh {
-    font-size: 12px;
+    font-size: var(--type-callout);
     color: var(--cm-text-3);
 }
 .qr-refresh:hover {
-    color: var(--cm-green);
+    color: var(--cm-accent-text);
 }
 
 .phone-pane {
@@ -333,7 +333,7 @@ onUnmounted(() => {
     align-items: center;
     height: 40px;
     padding: 0 13px;
-    border-radius: 9px;
+    border-radius: var(--cm-radius);
     background: var(--cm-bg);
     border: 1px solid transparent;
     transition: border-color 0.15s, background 0.15s;
@@ -343,7 +343,7 @@ onUnmounted(() => {
     border-color: var(--cm-green-line);
 }
 .ph-prefix {
-    font-size: 13px;
+    font-size: var(--type-body);
     color: var(--cm-text-3);
     padding-right: 9px;
     margin-right: 9px;
@@ -354,7 +354,7 @@ onUnmounted(() => {
 .ph-input {
     flex: 1;
     min-width: 0;
-    font-size: 14px;
+    font-size: var(--type-headline);
     color: var(--cm-text);
 }
 .ph-input::placeholder {
@@ -362,8 +362,8 @@ onUnmounted(() => {
 }
 .ph-send {
     flex: 0 0 auto;
-    font-size: 12.5px;
-    color: var(--cm-green);
+    font-size: var(--type-callout);
+    color: var(--cm-accent-text);
     padding: 2px 4px;
 }
 .ph-send:hover:not(:disabled) {
@@ -374,19 +374,19 @@ onUnmounted(() => {
     cursor: default;
 }
 .ph-error {
-    font-size: 12px;
+    font-size: var(--type-callout);
     color: #e05454;
     padding-left: 2px;
 }
 .ph-tip {
-    font-size: 12px;
-    color: var(--cm-green);
+    font-size: var(--type-callout);
+    color: var(--cm-accent-text);
     padding-left: 2px;
 }
 .ph-login {
     height: 40px;
-    border-radius: 9px;
-    font-size: 14px;
+    border-radius: var(--cm-radius);
+    font-size: var(--type-headline);
     font-weight: 600;
     color: #fff;
     background: var(--cm-green);

@@ -21,10 +21,10 @@
         <!-- 前进后退移到右侧 -->
         <div class="tb-right">
             <div class="nav-arrows">
-                <button class="arrow" :disabled="!canBack" @click="back" title="后退">
+                <button class="arrow hit-32" :disabled="!canBack" @click="back" title="后退">
                     <svg viewBox="0 0 24 24" width="16" height="16"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </button>
-                <button class="arrow" :disabled="!canForward" @click="forward" title="前进">
+                <button class="arrow hit-32" :disabled="!canForward" @click="forward" title="前进">
                     <svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </button>
             </div>
@@ -97,7 +97,7 @@ const submit = () => {
 }
 .search-box input {
     flex: 1;
-    font-size: 14px;
+    font-size: var(--type-headline);
     color: var(--cm-text);
 }
 .search-box input::placeholder {
@@ -105,7 +105,7 @@ const submit = () => {
 }
 .s-clear {
     color: var(--cm-text-3);
-    font-size: 11px;
+    font-size: var(--type-footnote);
     padding: 2px 4px;
     border-radius: 50%;
 }

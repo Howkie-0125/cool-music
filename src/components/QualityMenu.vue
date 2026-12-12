@@ -67,11 +67,11 @@ onUnmounted(() => document.removeEventListener('click', onDocClick));
     display: flex;
     align-items: center;
     gap: 3px;
-    font-size: 10.5px;
+    font-size: var(--type-caption);
     font-weight: 600;
-    color: var(--cm-green);
+    color: var(--cm-accent-text);
     border: 1px solid var(--cm-green-line);
-    border-radius: 4px;
+    border-radius: var(--cm-radius-sm);
     padding: 2px 5px 2px 6px;
     transition: background 0.15s;
 }
@@ -93,13 +93,13 @@ onUnmounted(() => document.removeEventListener('click', onDocClick));
     width: 208px;
     background: #fff;
     border: 1px solid var(--cm-line);
-    border-radius: 10px;
+    border-radius: var(--cm-radius);
     box-shadow: var(--cm-shadow-lg);
     padding: 6px;
     z-index: 60;
 }
 .menu-title {
-    font-size: 10.5px;
+    font-size: var(--type-caption);
     color: var(--cm-text-3);
     padding: 5px 8px 6px;
 }
@@ -110,7 +110,7 @@ onUnmounted(() => document.removeEventListener('click', onDocClick));
     justify-content: space-between;
     gap: 8px;
     padding: 7px 8px;
-    border-radius: 7px;
+    border-radius: var(--cm-radius);
     text-align: left;
     transition: background 0.12s;
 }
@@ -127,19 +127,19 @@ onUnmounted(() => document.removeEventListener('click', onDocClick));
     min-width: 0;
 }
 .mi-name {
-    font-size: 12.5px;
+    font-size: var(--type-callout);
     font-weight: 550;
 }
 .menu-item.on .mi-name {
-    color: var(--cm-green);
+    color: var(--cm-accent-text);
 }
 .mi-desc {
-    font-size: 10.5px;
+    font-size: var(--type-caption);
     color: var(--cm-text-3);
 }
 .mi-tag {
     flex: 0 0 auto;
-    font-size: 9.5px;
+    font-size: var(--type-caption);
     font-weight: 600;
     padding: 1px 5px;
     border-radius: 3px;

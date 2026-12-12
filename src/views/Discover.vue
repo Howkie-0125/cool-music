@@ -263,14 +263,14 @@ onMounted(async () => {
 }
 .hero-text h1 {
     margin: 0 0 8px;
-    font-size: 30px;
+    font-size: var(--type-large-title);
     font-weight: 600;
     letter-spacing: -0.6px;
     color: var(--cm-text);
 }
 .hero-text p {
     margin: 0;
-    font-size: 14px;
+    font-size: var(--type-headline);
     color: var(--cm-text-2);
 }
 
@@ -305,7 +305,7 @@ onMounted(async () => {
     width: 52px;
     height: 52px;
     flex: 0 0 52px;
-    border-radius: 15px;
+    border-radius: var(--cm-radius-lg);
     display: grid;
     place-items: center;
 }
@@ -315,7 +315,7 @@ onMounted(async () => {
     box-shadow: 0 6px 16px rgba(255, 2, 208, 0.25);
 }
 .entry-card.daily .ec-icon {
-    color: var(--cm-green);
+    color: var(--cm-accent-text);
     background: var(--cm-green-soft);
 }
 .entry-card.ranking .ec-icon {
@@ -327,14 +327,14 @@ onMounted(async () => {
     min-width: 0;
 }
 .ec-title {
-    font-size: 16px;
+    font-size: var(--type-title3);
     font-weight: 600;
     color: var(--cm-text);
     margin-bottom: 4px;
     letter-spacing: -0.1px;
 }
 .ec-desc {
-    font-size: 13px;
+    font-size: var(--type-body);
     color: var(--cm-text-2);
     white-space: nowrap;
     overflow: hidden;
@@ -378,12 +378,12 @@ onMounted(async () => {
 }
 .block-head h2 {
     margin: 0;
-    font-size: 20px;
+    font-size: var(--type-title2);
     font-weight: 600;
     letter-spacing: -0.3px;
 }
 .sub {
-    font-size: 13px;
+    font-size: var(--type-body);
     color: var(--cm-text-3);
 }
 .head-play {
@@ -394,9 +394,9 @@ onMounted(async () => {
     height: 34px;
     padding: 0 18px;
     border-radius: var(--cm-radius-pill);
-    font-size: 13px;
+    font-size: var(--type-body);
     font-weight: 600;
-    color: var(--cm-green);
+    color: var(--cm-accent-text);
     background: var(--cm-green-soft);
     transition: background 0.18s, color 0.18s;
 }
@@ -416,7 +416,7 @@ onMounted(async () => {
     align-items: center;
     gap: 12px;
     padding: 9px 11px;
-    border-radius: 10px;
+    border-radius: var(--cm-radius);
     text-align: left;
     transition: background 0.12s;
 }
@@ -425,7 +425,7 @@ onMounted(async () => {
 }
 .dl-idx {
     width: 16px;
-    font-size: 11px;
+    font-size: var(--type-footnote);
     color: var(--cm-text-3);
     text-align: center;
     flex: 0 0 16px;
@@ -433,21 +433,21 @@ onMounted(async () => {
 .dl-cover {
     width: 38px;
     height: 38px;
-    border-radius: 8px;
+    border-radius: var(--cm-radius);
     object-fit: cover;
     flex: 0 0 32px;
 }
 .dl-name {
     flex: 1;
     min-width: 0;
-    font-size: 14px;
+    font-size: var(--type-headline);
     font-weight: 500;
     color: var(--cm-text);
 }
 .dl-artist {
     flex: 0 0 auto;
     max-width: 90px;
-    font-size: 11.5px;
+    font-size: var(--type-subhead);
     color: var(--cm-text-3);
 }
 
@@ -463,7 +463,7 @@ onMounted(async () => {
 .pl-cover {
     position: relative;
     aspect-ratio: 1;
-    border-radius: 15px;
+    border-radius: var(--cm-radius-lg);
     overflow: hidden;
     background: var(--cm-bg-active);
 }
@@ -502,13 +502,13 @@ onMounted(async () => {
 }
 .pl-name {
     margin-top: 10px;
-    font-size: 15px;
+    font-size: var(--type-title3);
     font-weight: 500;
     color: var(--cm-text);
 }
 .pl-meta {
     margin-top: 3px;
-    font-size: 13px;
+    font-size: var(--type-body);
     color: var(--cm-text-3);
 }
 

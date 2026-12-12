@@ -163,7 +163,7 @@ watch(() => props.visible, async (v) => {
 .fs-poster {
     width: min(340px, 100%);
     aspect-ratio: 1;
-    border-radius: 18px;
+    border-radius: var(--cm-radius-lg);
     overflow: hidden;
     box-shadow: 0 26px 60px rgba(0, 0, 0, 0.5);
     background: rgba(255, 255, 255, 0.08);
@@ -195,14 +195,14 @@ watch(() => props.visible, async (v) => {
 }
 .fs-name {
     margin: 0 0 6px;
-    font-size: 20px;
+    font-size: var(--type-title2);
     font-weight: 700;
     color: #fff;
     letter-spacing: -0.2px;
 }
 .fs-artist {
     margin: 0;
-    font-size: 12.5px;
+    font-size: var(--type-callout);
     color: rgba(255, 255, 255, 0.62);
 }
 
@@ -225,7 +225,7 @@ watch(() => props.visible, async (v) => {
     line-height: 1.55;
     font-weight: 500;
     color: rgba(255, 255, 255, 0.32);
-    border-radius: 8px;
+    border-radius: var(--cm-radius);
     cursor: pointer;
     transition: color 0.2s, transform 0.2s;
 }
@@ -243,7 +243,7 @@ watch(() => props.visible, async (v) => {
     margin: 0;
     padding: 40px 6px;
     color: rgba(255, 255, 255, 0.4);
-    font-size: 13px;
+    font-size: var(--type-body);
 }
 
 .fullscreen-enter-active,

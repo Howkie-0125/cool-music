@@ -226,7 +226,7 @@ onUnmounted(() => {
     width: 100%;
     height: 42px;
     padding: 0 14px;
-    border-radius: 10px;
+    border-radius: var(--cm-radius);
     background: var(--cm-bg);
     transition: background 0.15s;
 }
@@ -237,7 +237,7 @@ onUnmounted(() => {
     display: flex;
     align-items: center;
     gap: 9px;
-    font-size: 13.5px;
+    font-size: var(--type-body);
     color: var(--cm-text);
 }
 .ue-left svg {
@@ -249,11 +249,11 @@ onUnmounted(() => {
     gap: 8px;
 }
 .ue-badge {
-    font-size: 10.5px;
+    font-size: var(--type-caption);
     font-weight: 600;
     color: #fff;
     background: var(--cm-green);
-    border-radius: 9px;
+    border-radius: var(--cm-radius);
     padding: 2px 8px;
 }
 .ue-arrow {
@@ -273,7 +273,7 @@ onUnmounted(() => {
 .um-box {
     width: 420px;
     max-width: calc(100vw - 48px);
-    border-radius: 16px;
+    border-radius: var(--cm-radius-lg);
     background: #fff;
     box-shadow: 0 24px 64px rgba(10, 16, 26, 0.28);
     overflow: hidden;
@@ -290,7 +290,7 @@ onUnmounted(() => {
 }
 .um-head h3 {
     margin: 0;
-    font-size: 16px;
+    font-size: var(--type-title3);
     font-weight: 650;
     color: var(--cm-text);
 }
@@ -315,15 +315,15 @@ onUnmounted(() => {
     align-items: baseline;
     gap: 8px;
     padding: 10px 14px;
-    border-radius: 10px;
+    border-radius: var(--cm-radius);
     background: var(--cm-bg);
 }
 .um-label {
-    font-size: 12.5px;
+    font-size: var(--type-callout);
     color: var(--cm-text-3);
 }
 .um-ver {
-    font-size: 14px;
+    font-size: var(--type-headline);
     font-weight: 600;
     color: var(--cm-text);
     font-variant-numeric: tabular-nums;
@@ -335,13 +335,13 @@ onUnmounted(() => {
     gap: 8px;
     margin-top: 14px;
     padding: 12px 14px;
-    border-radius: 10px;
-    font-size: 13px;
+    border-radius: var(--cm-radius);
+    font-size: var(--type-body);
     color: var(--cm-text-2);
     background: var(--cm-bg);
 }
 .um-status.ok {
-    color: var(--cm-green);
+    color: var(--cm-accent-text);
     background: var(--cm-green-soft);
 }
 .um-status.err {
@@ -352,7 +352,7 @@ onUnmounted(() => {
     width: 13px;
     height: 13px;
     border: 2px solid var(--cm-line);
-    border-top-color: var(--cm-green);
+    border-top-color: var(--cm-accent-text);
     border-radius: 50%;
     animation: spin 0.8s linear infinite;
 }
@@ -363,7 +363,7 @@ onUnmounted(() => {
 .um-new {
     margin-top: 14px;
     padding: 14px;
-    border-radius: 10px;
+    border-radius: var(--cm-radius);
     background: var(--cm-green-soft);
     border: 1px solid var(--cm-green-line);
 }
@@ -373,17 +373,17 @@ onUnmounted(() => {
     gap: 10px;
 }
 .un-ver {
-    font-size: 14px;
+    font-size: var(--type-headline);
     font-weight: 650;
     color: var(--cm-text);
 }
 .un-size {
-    font-size: 11.5px;
+    font-size: var(--type-subhead);
     color: var(--cm-text-3);
 }
 .un-notes {
     margin: 8px 0 0;
-    font-size: 12.5px;
+    font-size: var(--type-callout);
     line-height: 1.65;
     color: var(--cm-text-2);
     max-height: 120px;
@@ -410,7 +410,7 @@ onUnmounted(() => {
     transition: width 0.2s;
 }
 .un-pct {
-    font-size: 11.5px;
+    font-size: var(--type-subhead);
     color: var(--cm-text-2);
     font-variant-numeric: tabular-nums;
     min-width: 34px;
@@ -427,7 +427,7 @@ onUnmounted(() => {
     height: 34px;
     padding: 0 18px;
     border-radius: var(--cm-radius-pill);
-    font-size: 13px;
+    font-size: var(--type-body);
     font-weight: 500;
     color: var(--cm-text-2);
     background: var(--cm-bg-hover);
@@ -457,7 +457,7 @@ onUnmounted(() => {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: 11.5px;
+    font-size: var(--type-subhead);
     color: var(--cm-text-3);
 }
 .us-toggle:hover {
@@ -479,29 +479,29 @@ onUnmounted(() => {
     display: inline-flex;
     align-self: flex-start;
     background: var(--cm-bg);
-    border-radius: 8px;
+    border-radius: var(--cm-radius);
     padding: 2px;
 }
 .seg-btn {
     height: 26px;
     padding: 0 13px;
-    border-radius: 6px;
-    font-size: 12px;
+    border-radius: var(--cm-radius-sm);
+    font-size: var(--type-callout);
     color: var(--cm-text-2);
 }
 .seg-btn.on {
     background: #fff;
-    color: var(--cm-green);
+    color: var(--cm-accent-text);
     font-weight: 600;
     box-shadow: 0 1px 4px rgba(20, 30, 45, 0.08);
 }
 .us-input {
     height: 32px;
     padding: 0 11px;
-    border-radius: 8px;
+    border-radius: var(--cm-radius);
     border: 1px solid var(--cm-line);
     background: var(--cm-bg);
-    font-size: 12px;
+    font-size: var(--type-callout);
     color: var(--cm-text);
 }
 .us-input:focus {

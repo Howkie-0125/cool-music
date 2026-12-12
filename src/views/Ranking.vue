@@ -189,11 +189,11 @@ watch(() => route.query.pl, async (id) => {
 }
 .rk-list-head h2 {
     margin: 0;
-    font-size: 16px;
+    font-size: var(--type-title3);
     font-weight: 700;
 }
 .sub {
-    font-size: 11.5px;
+    font-size: var(--type-subhead);
     color: var(--cm-text-3);
 }
 
@@ -202,7 +202,7 @@ watch(() => route.query.pl, async (id) => {
     align-items: center;
     gap: 12px;
     padding: 9px 10px;
-    border-radius: 12px;
+    border-radius: var(--cm-radius-lg);
     text-align: left;
     transition: background 0.15s;
 }
@@ -215,7 +215,7 @@ watch(() => route.query.pl, async (id) => {
 .rk-thumb {
     width: 48px;
     height: 48px;
-    border-radius: 10px;
+    border-radius: var(--cm-radius);
     object-fit: cover;
     flex: 0 0 44px;
     background: #eceff2;
@@ -224,15 +224,15 @@ watch(() => route.query.pl, async (id) => {
     min-width: 0;
 }
 .rk-name {
-    font-size: 13.5px;
+    font-size: var(--type-body);
     font-weight: 550;
     color: var(--cm-text);
 }
 .rk-item.active .rk-name {
-    color: var(--cm-green);
+    color: var(--cm-accent-text);
 }
 .rk-sub {
-    font-size: 12px;
+    font-size: var(--type-callout);
     color: var(--cm-text-3);
     margin-top: 2px;
 }
@@ -262,7 +262,7 @@ watch(() => route.query.pl, async (id) => {
 }
 .rk-head h2 {
     margin: 0;
-    font-size: 18px;
+    font-size: var(--type-title2);
     font-weight: 700;
 }
 .play-all {
@@ -271,8 +271,8 @@ watch(() => route.query.pl, async (id) => {
     gap: 6px;
     height: 30px;
     padding: 0 15px;
-    border-radius: 15px;
-    font-size: 12.5px;
+    border-radius: var(--cm-radius-lg);
+    font-size: var(--type-callout);
     font-weight: 600;
     color: #fff;
     background: var(--cm-green);
@@ -297,11 +297,11 @@ watch(() => route.query.pl, async (id) => {
     gap: 12px;
     padding: 0 12px;
     height: 50px;
-    border-radius: 10px;
+    border-radius: var(--cm-radius);
 }
 .st-head {
     height: 32px;
-    font-size: 11px;
+    font-size: var(--type-footnote);
     color: var(--cm-text-3);
     border-bottom: 1px solid var(--cm-line);
     border-radius: 0;
@@ -318,11 +318,11 @@ watch(() => route.query.pl, async (id) => {
     background: var(--cm-green-soft);
 }
 .st-row.playing .col-title {
-    color: var(--cm-green);
+    color: var(--cm-accent-text);
     font-weight: 600;
 }
 .col-idx {
-    font-size: 11.5px;
+    font-size: var(--type-subhead);
     color: var(--cm-text-3);
     font-variant-numeric: tabular-nums;
     padding-left: 6px;
@@ -332,22 +332,22 @@ watch(() => route.query.pl, async (id) => {
     align-items: center;
     gap: 9px;
     min-width: 0;
-    font-size: 13.5px;
+    font-size: var(--type-body);
     color: var(--cm-text);
 }
 .row-cover {
     width: 30px;
     height: 30px;
-    border-radius: 5px;
+    border-radius: var(--cm-radius-sm);
     object-fit: cover;
     flex: 0 0 30px;
 }
 .col-artist {
-    font-size: 13px;
+    font-size: var(--type-body);
     color: var(--cm-text-3);
 }
 .col-time {
-    font-size: 12.5px;
+    font-size: var(--type-callout);
     color: var(--cm-text-3);
     font-variant-numeric: tabular-nums;
 }
@@ -361,7 +361,7 @@ watch(() => route.query.pl, async (id) => {
     border-radius: 50%;
     display: grid;
     place-items: center;
-    color: var(--cm-green);
+    color: var(--cm-accent-text);
     opacity: 0;
     transition: opacity 0.15s;
 }
@@ -377,7 +377,7 @@ watch(() => route.query.pl, async (id) => {
 }
 .sk-row {
     height: 44px;
-    border-radius: 8px;
+    border-radius: var(--cm-radius);
     background: linear-gradient(100deg, #f0f2f4, #f7f8fa, #f0f2f4);
     background-size: 200% 100%;
     animation: shimmer 1.3s infinite;

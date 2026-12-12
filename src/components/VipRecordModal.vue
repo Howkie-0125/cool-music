@@ -159,7 +159,7 @@ const claim = async () => {
     max-height: calc(100vh - 120px);
     display: flex;
     flex-direction: column;
-    border-radius: 16px;
+    border-radius: var(--cm-radius-lg);
     background: #fff;
     box-shadow: 0 24px 64px rgba(10, 16, 26, 0.28);
     overflow: hidden;
@@ -184,7 +184,7 @@ const claim = async () => {
 }
 .rm-title p {
     margin: 0;
-    font-size: 12px;
+    font-size: var(--type-callout);
     color: var(--cm-text-3);
 }
 .rm-close {
@@ -207,7 +207,7 @@ const claim = async () => {
     gap: 20px;
     margin: 0 24px;
     padding: 14px 16px;
-    border-radius: 10px;
+    border-radius: var(--cm-radius);
     background: var(--cm-bg);
     flex-wrap: wrap;
 }
@@ -217,23 +217,23 @@ const claim = async () => {
     gap: 3px;
 }
 .rs-k {
-    font-size: 11px;
+    font-size: var(--type-footnote);
     color: var(--cm-text-3);
 }
 .rs-v {
-    font-size: 13px;
+    font-size: var(--type-body);
     font-weight: 600;
     color: var(--cm-text);
 }
 .rs-v.ok {
-    color: var(--cm-green);
+    color: var(--cm-accent-text);
 }
 .rs-claim {
     margin-left: auto;
     height: 30px;
     padding: 0 16px;
-    border-radius: 15px;
-    font-size: 12.5px;
+    border-radius: var(--cm-radius-lg);
+    font-size: var(--type-callout);
     font-weight: 600;
     color: #fff;
     background: var(--cm-green);
@@ -248,7 +248,7 @@ const claim = async () => {
 
 .rm-switches {
     margin: 12px 24px 0;
-    border-radius: 10px;
+    border-radius: var(--cm-radius);
     border: 1px solid var(--cm-line);
 }
 .rsw-item {
@@ -267,11 +267,11 @@ const claim = async () => {
     gap: 3px;
 }
 .rsw-label span {
-    font-size: 13px;
+    font-size: var(--type-body);
     color: var(--cm-text);
 }
 .rsw-label small {
-    font-size: 11.5px;
+    font-size: var(--type-subhead);
     color: var(--cm-text-3);
 }
 
@@ -286,7 +286,7 @@ const claim = async () => {
 .sw-track {
     width: 36px;
     height: 20px;
-    border-radius: 10px;
+    border-radius: var(--cm-radius);
     background: #dfe3e8;
     position: relative;
     transition: background 0.18s;
@@ -327,11 +327,11 @@ const claim = async () => {
 }
 .rm-empty p {
     margin: 0;
-    font-size: 13.5px;
+    font-size: var(--type-body);
     color: var(--cm-text-2);
 }
 .rm-empty span {
-    font-size: 11.5px;
+    font-size: var(--type-subhead);
 }
 
 .rm-list {
@@ -365,21 +365,21 @@ const claim = async () => {
     min-width: 0;
 }
 .rl-date {
-    font-size: 11.5px;
+    font-size: var(--type-subhead);
     color: var(--cm-text-3);
     font-variant-numeric: tabular-nums;
 }
 .rl-msg {
-    font-size: 13px;
+    font-size: var(--type-body);
     color: var(--cm-text);
     margin-top: 2px;
 }
 .rl-src {
     flex: 0 0 auto;
-    font-size: 10.5px;
+    font-size: var(--type-caption);
     color: var(--cm-text-3);
     background: var(--cm-bg);
-    border-radius: 10px;
+    border-radius: var(--cm-radius);
     padding: 2px 8px;
 }
 
