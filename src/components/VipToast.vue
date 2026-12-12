@@ -75,7 +75,7 @@ onUnmounted(() => {
     display: grid;
     place-items: center;
     font-size: var(--type-callout);
-    color: #fff;
+    color: var(--cm-accent-fg);
     background: var(--cm-green);
     flex: 0 0 20px;
     margin-top: 1px;

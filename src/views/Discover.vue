@@ -310,9 +310,9 @@ onMounted(async () => {
     place-items: center;
 }
 .entry-card.private .ec-icon {
-    color: #fff;
-    background: linear-gradient(135deg, #ff5cd9, var(--cm-green));
-    box-shadow: 0 6px 16px rgba(255, 2, 208, 0.25);
+    color: var(--cm-accent-fg);
+    background: linear-gradient(135deg, #4ade80, var(--cm-accent));
+    box-shadow: 0 6px 16px rgba(34, 197, 94, 0.25);
 }
 .entry-card.daily .ec-icon {
     color: var(--cm-accent-text);
@@ -358,7 +358,7 @@ onMounted(async () => {
     transition: background 0.18s, color 0.18s, transform 0.15s;
 }
 .entry-card:hover .ec-play:not(:disabled) {
-    color: #fff;
+    color: var(--cm-accent-fg);
     background: var(--cm-green);
 }
 .ec-play:disabled {
@@ -402,7 +402,7 @@ onMounted(async () => {
 }
 .head-play:hover {
     background: var(--cm-green);
-    color: #fff;
+    color: var(--cm-accent-fg);
 }
 
 /* 每日推荐列表 */
@@ -486,7 +486,7 @@ onMounted(async () => {
     border-radius: 50%;
     display: grid;
     place-items: center;
-    color: #fff;
+    color: var(--cm-accent-fg);
     background: var(--cm-green);
     box-shadow: 0 4px 14px rgba(33, 194, 107, 0.45);
     opacity: 0;

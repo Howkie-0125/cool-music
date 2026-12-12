@@ -135,7 +135,7 @@ const cancel = () => emit('cancel');
     background: var(--cm-bg-active);
 }
 .pm-btn.primary {
-    color: #fff;
+    color: var(--cm-accent-fg);
     background: var(--cm-green);
     font-weight: 600;
 }

@@ -251,7 +251,7 @@ onUnmounted(() => {
 .ue-badge {
     font-size: var(--type-caption);
     font-weight: 600;
-    color: #fff;
+    color: var(--cm-accent-fg);
     background: var(--cm-green);
     border-radius: var(--cm-radius);
     padding: 2px 8px;
@@ -438,7 +438,7 @@ onUnmounted(() => {
     color: var(--cm-text);
 }
 .um-btn.primary {
-    color: #fff;
+    color: var(--cm-accent-fg);
     background: var(--cm-green);
     font-weight: 600;
 }

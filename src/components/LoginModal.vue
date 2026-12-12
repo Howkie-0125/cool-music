@@ -301,7 +301,7 @@ onUnmounted(() => {
     border-radius: 17px;
     font-size: var(--type-body);
     font-weight: 600;
-    color: #fff;
+    color: var(--cm-accent-fg);
     background: var(--cm-green);
 }
 .qr-start:hover {
@@ -388,7 +388,7 @@ onUnmounted(() => {
     border-radius: var(--cm-radius);
     font-size: var(--type-headline);
     font-weight: 600;
-    color: #fff;
+    color: var(--cm-accent-fg);
     background: var(--cm-green);
     margin-top: 4px;
 }

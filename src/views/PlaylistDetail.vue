@@ -185,7 +185,7 @@ watch(() => route.fullPath, load);
     height: 100%;
     display: grid;
     place-items: center;
-    background: linear-gradient(135deg, #ff8aa6, #ef5b7b);
+    background: linear-gradient(135deg, #4ade80, #16a34a);
 }
 .pl-cover-ph {
     width: 100%;
@@ -229,7 +229,7 @@ watch(() => route.fullPath, load);
     border-radius: var(--cm-radius-lg);
     font-size: var(--type-callout);
     font-weight: 600;
-    color: #fff;
+    color: var(--cm-accent-fg);
     background: var(--cm-green);
 }
 .btn-primary:hover:not(:disabled) {

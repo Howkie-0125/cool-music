@@ -235,7 +235,7 @@ const claim = async () => {
     border-radius: var(--cm-radius-lg);
     font-size: var(--type-callout);
     font-weight: 600;
-    color: #fff;
+    color: var(--cm-accent-fg);
     background: var(--cm-green);
 }
 .rs-claim:hover:not(:disabled) {

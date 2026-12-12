@@ -56,7 +56,7 @@ const submit = () => {
     align-items: center;
     gap: 14px;
     padding: 0 30px;
-    background: var(--cm-bg);
+    background: var(--cm-bg-raw, rgba(248, 249, 250, 0.82));
     -webkit-app-region: drag;
 }
 

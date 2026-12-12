@@ -1,9 +1,9 @@
 {
-  "version": "1.4.6",
-  "notes": "按 Apple HIG 重构：对比度全部达标 4.5:1、字号收敛为 8 档阶梯、32px 命中区、系统字体栈",
+  "version": "1.4.7",
+  "notes": "UI 调整为 AlgerMusicPlayer 风格：Alger 绿 + 纯黑深色模式 + 毛玻璃材质",
   "publishedAt": "2026-12-12",
   "files": {
-    "darwin-arm64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.6/Cool%20Music-1.4.6-arm64.dmg",
-    "win32-x64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.6/Cool%20Music%20Setup%201.4.6.exe"
+    "darwin-arm64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.7/Cool%20Music-1.4.7-arm64.dmg",
+    "win32-x64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.7/Cool%20Music%20Setup%201.4.7.exe"
   }
 }

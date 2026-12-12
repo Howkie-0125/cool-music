@@ -244,7 +244,7 @@ onMounted(load);
     border-radius: var(--cm-radius-lg);
     font-size: var(--type-body);
     font-weight: 600;
-    color: #fff;
+    color: var(--cm-accent-fg);
     background: var(--cm-green);
 }
 .cl-btn:hover {

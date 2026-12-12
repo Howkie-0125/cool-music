@@ -168,7 +168,7 @@ onMounted(async () => {
     font-weight: 600;
 }
 .play-all {
-    color: #fff;
+    color: var(--cm-accent-fg);
     background: var(--cm-green);
     box-shadow: 0 4px 12px rgba(33, 194, 107, 0.3);
 }
@@ -181,7 +181,7 @@ onMounted(async () => {
 }
 .shuffle-all:hover:not(:disabled) {
     background: var(--cm-green);
-    color: #fff;
+    color: var(--cm-accent-fg);
 }
 .play-all:disabled,
 .shuffle-all:disabled {

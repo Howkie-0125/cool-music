@@ -222,7 +222,7 @@ const startVol = (e) => {
     align-items: center;
     gap: 20px;
     padding: 0 30px;
-    background: var(--cm-player-bg, #ffffff);
+    background: var(--cm-player-bg-raw, rgba(255, 255, 255, 0.82));
     transition: background 0.25s, border-color 0.25s;
     z-index: 120;
 }
@@ -457,9 +457,9 @@ const startVol = (e) => {
     border-radius: 50%;
     display: grid;
     place-items: center;
-    color: #fff;
+    color: var(--cm-accent-fg);
     background: var(--cm-green);
-    box-shadow: 0 8px 20px rgba(255, 2, 208, 0.28);
+    box-shadow: 0 8px 20px rgba(34, 197, 94, 0.28);
     transition: transform 0.14s, background 0.15s, box-shadow 0.18s;
 }
 .play-btn:hover {

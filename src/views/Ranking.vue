@@ -274,7 +274,7 @@ watch(() => route.query.pl, async (id) => {
     border-radius: var(--cm-radius-lg);
     font-size: var(--type-callout);
     font-weight: 600;
-    color: #fff;
+    color: var(--cm-accent-fg);
     background: var(--cm-green);
 }
 .play-all:hover:not(:disabled) {

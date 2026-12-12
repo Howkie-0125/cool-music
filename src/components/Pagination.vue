@@ -149,7 +149,7 @@ watch(totalPages, (tp) => {
     background: var(--cm-bg-hover);
 }
 .pg-num.on {
-    color: #fff;
+    color: var(--cm-accent-fg);
     background: var(--cm-green);
     font-weight: 600;
 }
