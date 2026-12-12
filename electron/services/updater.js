@@ -1,7 +1,7 @@
 // electron/services/updater.js —— 在线升级
 //
 // 支持两种来源：
-//   1. GitHub Releases（通过 GitHub API 查最新 tag，再拼出对应平台的安装包地址）
+//   1. Gitee 仓库（读 release/manifest.json 或 package.json 的 version）
 //   2. 自建 JSON 清单（可控、可在内网分发）：
 //      { "version": "1.3.5", "notes": "...", "files": { "darwin-arm64": "https://.../Cool Music-1.3.5-arm64.dmg", "win32-x64": "https://.../Cool Music Setup 1.3.5.exe" } }
 //
@@ -78,59 +78,103 @@ const checkManifest = async (url) => {
 };
 
 /**
- * 检查 electron-updater（GitHub Releases）更新
+ * 检查 Gitee 仓库更新
+ *
+ * Gitee 的 raw 文件会 302 到 CDN，fetch 默认会跟随重定向。
+ * 支持两种方式：
+ *   1. release/manifest.json —— 普通 JSON，files 里配置各平台安装包地址（推荐）
+ *   2. 直接读 package.json 的 version 做版本比对，安装包走 release 页面手动下载
  */
-const checkGithub = async () => {
-    const cfg = store.get('update') || {};
-    const owner = cfg.owner || 'howkie';
-    const repo = cfg.repo || 'cool-music';
-    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/releases/latest`, {
-        headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'cool-music' }
-    });
-    if (!res.ok) throw new Error(`GitHub 请求失败: ${res.status}`);
-    const data = await res.json();
+const GITEE_OWNER = 'Howkie';
+const GITEE_REPO = 'cool-music';
+const RAW_BASE = `https://gitee.com/${GITEE_OWNER}/${GITEE_REPO}/raw/master`;
 
+const fetchRaw = async (pathname) => {
+    const url = `${RAW_BASE}/${pathname}?t=${Date.now()}`;
+    const res = await fetch(url, {
+        redirect: 'follow',
+        headers: { 'User-Agent': 'cool-music', 'Cache-Control': 'no-cache' }
+    });
+    if (!res.ok) throw new Error(`Gitee 请求失败: ${res.status}`);
+    return res;
+};
+
+const checkGitee = async () => {
     const current = app.getVersion();
-    const latest = String(data.tag_name || '').replace(/^v/, '');
-    if (!latest) throw new Error('未找到版本号');
+
+    // 优先读专门的更新清单
+    let manifest = null;
+    try {
+        const res = await fetchRaw('update/manifest.json');
+        manifest = await res.json();
+    } catch {
+        manifest = null;
+    }
+
+    // 没有清单就退化为读 package.json 的版本号
+    if (!manifest) {
+        const res = await fetchRaw('package.json');
+        const pkg = await res.json();
+        const latest = String(pkg.version || '').replace(/^v/, '');
+        if (!latest) throw new Error('未找到版本号');
+
+        if (compareVersion(latest, current) <= 0) {
+            emit({ status: 'up-to-date', info: null, progress: 0 });
+            return { available: false, current, latest };
+        }
+        emit({
+            status: 'available',
+            info: {
+                version: latest,
+                current,
+                notes: '请前往 Gitee Releases 页面下载新版本',
+                url: `https://gitee.com/${GITEE_OWNER}/${GITEE_REPO}/releases`,
+                size: 0,
+                external: true
+            },
+            progress: 0
+        });
+        return { available: true, current, latest, external: true };
+    }
+
+    const latest = String(manifest.version || '').replace(/^v/, '');
+    if (!latest) throw new Error('清单缺少 version 字段');
+
     if (compareVersion(latest, current) <= 0) {
         emit({ status: 'up-to-date', info: null, progress: 0 });
         return { available: false, current, latest };
     }
 
-    // 从 assets 里挑当前平台的文件
-    const plat = process.platform === 'darwin' ? 'dmg'
-        : process.platform === 'win32' ? 'exe' : 'AppImage';
-    const asset = (data.assets || []).find((a) => a.name.endsWith(plat) &&
-        (process.arch === 'arm64' ? (a.name.includes('arm64') || !a.name.includes('x64')) : !a.name.includes('arm64')));
-
+    const key = platformKey();
+    const fileUrl = manifest.files?.[key] || '';
     emit({
         status: 'available',
         info: {
             version: latest,
             current,
-            notes: data.body || '',
-            url: asset?.browser_download_url || '',
-            size: asset?.size || 0,
-            publishedAt: data.published_at || ''
+            notes: manifest.notes || '',
+            url: fileUrl,
+            size: fileUrl ? (manifest.size || 0) : 0,
+            publishedAt: manifest.publishedAt || '',
+            external: !fileUrl || fileUrl === ''   // 没配直链就引导去 releases 页
         },
         progress: 0
     });
-    return { available: true, current, latest, url: asset?.browser_download_url || '' };
+    return { available: true, current, latest, url: fileUrl };
 };
 
 /**
  * 对外：检查更新
- * @param {{ source?: 'manifest'|'github', manifestUrl?: string }} opts
+ * @param {{ source?: 'gitee'|'manifest', manifestUrl?: string }} opts
  */
 export const checkUpdate = async (opts = {}) => {
     emit({ status: 'checking', progress: 0, error: '' });
     try {
         const cfg = store.get('update') || {};
         const source = opts.source || cfg.source || 'manifest';
-        if (source === 'github') {
-            const r = await checkGithub();
-            log('github 检查结果', r);
+        if (source === 'gitee') {
+            const r = await checkGitee();
+            log('gitee 检查结果', r);
             return r;
         }
         const url = opts.manifestUrl || cfg.manifestUrl || '';
@@ -244,7 +288,7 @@ export const setupUpdater = (mainWindow, ipcMain) => {
     ipcMain.handle('update:getConfig', () => store.get('update') || {});
 
     // 启动后延迟检查一次（不打扰用户，静默检查）
-    setTimeout(() => { checkUpdate({ source: store.get('update')?.source || 'manifest' }); }, 8000);
+    setTimeout(() => { checkUpdate({ source: store.get('update')?.source || 'gitee' }); }, 8000);
 };
 
 export default { setupUpdater, checkUpdate, downloadUpdate, installUpdate, getUpdateState, getAppVersion };

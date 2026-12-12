@@ -34,10 +34,8 @@ const defaults = () => ({
     preferQuality: '320',
     volume: 0.66,
     update: {
-        source: 'manifest',      // manifest | github
-        manifestUrl: '',         // 自定义更新清单地址
-        owner: 'howkie',
-        repo: 'cool-music',
+        source: 'gitee',         // gitee | manifest
+        manifestUrl: '',         // 自定义更新清单地址（source=manifest 时用）
         lastDownload: null
     }
 });

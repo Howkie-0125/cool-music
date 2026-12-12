@@ -26,12 +26,19 @@
 
             <div class="uc-actions">
                 <button
-                    v-if="state.status === 'available'"
+                    v-if="state.status === 'available' && !state.info?.external"
                     class="upd-btn primary"
                     :disabled="!state.info?.url"
                     @click="download"
                 >
                     立即下载
+                </button>
+                <button
+                    v-else-if="state.status === 'available' && state.info?.external"
+                    class="upd-btn primary"
+                    @click="openReleases"
+                >
+                    前往下载页
                 </button>
                 <button
                     v-else-if="state.status === 'downloaded'"
@@ -58,8 +65,8 @@
         <div class="upd-src">
             <span class="us-label">更新源</span>
             <div class="seg">
+                <button class="seg-btn" :class="{ on: source === 'gitee' }" @click="setSource('gitee')">Gitee</button>
                 <button class="seg-btn" :class="{ on: source === 'manifest' }" @click="setSource('manifest')">自定义清单</button>
-                <button class="seg-btn" :class="{ on: source === 'github' }" @click="setSource('github')">GitHub</button>
             </div>
         </div>
         <input
@@ -77,7 +84,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 const version = ref('—');
 const state = ref({ status: 'idle', info: null, progress: 0, error: '' });
-const source = ref('manifest');
+const source = ref('gitee');
 const manifestUrl = ref('');
 let offState = null;
 
@@ -102,6 +109,11 @@ const download = async () => {
 
 const install = async () => {
     await window.cool?.update.install();
+};
+
+const openReleases = async () => {
+    const url = state.value.info?.url || 'https://gitee.com/Howkie/cool-music/releases';
+    await window.cool?.openExternal(url);
 };
 
 const setSource = async (s) => {
