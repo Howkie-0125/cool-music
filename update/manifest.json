@@ -1,7 +1,6 @@
 {
-  "version": "1.4.0",
-  "notes": "首次通过 Gitee 发布",
-  "size": 0,
+  "version": "1.4.1",
+  "notes": "桌面歌词字体渲染优化：修复 Windows 上的毛边与发虚，KTV 逐字进度修正",
   "publishedAt": "2026-12-12",
   "files": {}
 }

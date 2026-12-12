@@ -29,6 +29,8 @@
 | 1.3.9 | 移除整个会员卡区块 | 修订 |
 | 1.3.10 | 推荐歌单交互修正（详情页 + 直接播放） | 修订 |
 | 1.3.11 | macOS 签名修复 + 首次安装引导 | 修订 |
+| 1.4.0 | 媒体键、KTV 逐字歌词、每日推荐详情页 | 次版本 |
+| 1.4.1 | 桌面歌词字体渲染优化 | 修订 |
 | 1.4.0 | 桌面歌词 KTV 逐字两行 + 每日推荐详情页 + 私人推荐无限连播 + 媒体键与关闭收后台 | 功能升级 |
 
 
@@ -135,6 +137,29 @@ cool-music/
 - 音频与封面全部走本地代理（`/__proxy`、`/__img`），规避渲染进程的跨域限制。
 - 部分歌曲需要会员才能取流，未登录时会降级试听或提示无版权。
 - 本项目仅用于个人学习与本地使用，音乐版权归各版权方所有。
+
+## 1.4.1 · 桌面歌词字体渲染优化
+
+### 问题
+
+桌面歌词文字"粗糙"，在 Windows 上尤其明显（毛边、发虚）。
+
+### 三个根因
+
+| 问题 | 原因 | 修法 |
+|---|---|---|
+| **毛边锯齿** | `-webkit-text-stroke` 沿字形轮廓外扩，Windows 的 DirectWrite 在透明窗上无法做 ClearType 拟合 | 移除描边，改用**三层 text-shadow** 叠出柔和伪描边 |
+| **整体发虚** | `filter: drop-shadow` 触发额外离屏合成，缩放后模糊 | 移除 filter，阴影全部走 text-shadow |
+| **KTV 进度不动** | `background-attachment: fixed` 让所有字共享同一套渐变坐标，每个字自己的 `--p` 失效 | 去掉 fixed，改为 `background-size: 100% 100%` 每字独立裁剪 |
+
+### 其他优化
+
+- 字体栈改为平台原生：`PingFang SC` / `Microsoft YaHei UI` / `Segoe UI`
+- 开 `-webkit-font-smoothing: antialiased`（透明窗上亚像素渲染会出彩边）
+- 进度量化到 1% 再写样式，减少重绘抖动（`if (c.last === q) continue`）
+- 空格字符单独标记，不做渐变裁剪（避免断字）
+- Windows 专项：锁定 `zoomFactor=1`、`setVisualZoomLevelLimits(1,1)`、注入 `text-rendering: geometricPrecision`
+- 白色主色时阴影强度提到 0.95（浅色壁纸上仍可读）
 
 ## 1.3.11 · macOS 签名与首次安装
 

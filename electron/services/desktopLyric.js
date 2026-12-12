@@ -70,7 +70,11 @@ export const createDesktopLyric = () => {
         show: false,
         // macOS：不显示在 Dock，也不抢焦点
         acceptFirstMouse: true,
+        // Windows：透明窗默认会带白底闪烁，需要显式指定
+        ...(process.platform === 'win32' ? { thickFrame: false, roundedCorners: false } : {}),
         webPreferences: {
+            // Windows 上 DPI 缩放会让歌词发虚，强制 1:1 渲染
+            zoomFactor: 1,
             preload: path.join(__dirname, '../desktop-lyric-preload.cjs'),
             contextIsolation: true,
             nodeIntegration: false,
@@ -88,6 +92,19 @@ export const createDesktopLyric = () => {
     win.loadFile(path.join(__dirname, '../desktop-lyric.html'));
     win.once('ready-to-show', () => {
         win.showInactive(); // 不抢焦点
+
+        // Windows：透明窗 + 系统缩放下文字容易糊，
+        // 锁定缩放比例为 1，并关掉子像素抗锯齿（透明背景上会出彩边）
+        if (process.platform === 'win32') {
+            win.webContents.setZoomFactor(1);
+            win.webContents.setVisualZoomLevelLimits(1, 1).catch(() => {});
+            win.webContents.insertCSS(`
+                :root {
+                    text-rendering: geometricPrecision;
+                    font-synthesis: none;
+                }
+            `).catch(() => {});
+        }
         // 把字号与颜色推给窗口
         win.webContents.send('lyric:update', {
             current: '',
