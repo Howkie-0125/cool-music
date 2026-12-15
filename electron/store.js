@@ -34,7 +34,7 @@ const defaults = () => ({
     preferQuality: '320',
     volume: 0.66,
     update: {
-        source: 'gitee',         // gitee | manifest
+        source: 'gitee',         // gitee | github | manifest
         manifestUrl: '',         // 自定义更新清单地址（source=manifest 时用）
         lastDownload: null
     }

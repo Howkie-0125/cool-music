@@ -1,9 +1,9 @@
 {
-  "version": "1.4.7",
-  "notes": "UI 调整为 AlgerMusicPlayer 风格：Alger 绿 + 纯黑深色模式 + 毛玻璃材质",
-  "publishedAt": "2026-12-12",
+  "version": "1.4.8",
+  "notes": "更新源新增 GitHub 选项；修复打包配置的 electronDist 路径",
+  "publishedAt": "2026-12-15",
   "files": {
-    "darwin-arm64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.7/Cool%20Music-1.4.7-arm64.dmg",
-    "win32-x64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.7/Cool%20Music%20Setup%201.4.7.exe"
+    "darwin-arm64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.8/Cool%20Music-1.4.8-arm64.dmg",
+    "win32-x64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.8/Cool%20Music%20Setup%201.4.8.exe"
   }
 }

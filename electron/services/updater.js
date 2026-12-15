@@ -78,29 +78,75 @@ const checkManifest = async (url) => {
 };
 
 /**
- * 检查 Gitee 仓库更新
+ * 更新源站点配置
  *
- * Gitee 的 raw 文件会 302 到 CDN，fetch 默认会跟随重定向。
- * 支持两种方式：
- *   1. release/manifest.json —— 普通 JSON，files 里配置各平台安装包地址（推荐）
- *   2. 直接读 package.json 的 version 做版本比对，安装包走 release 页面手动下载
+ * 两个源都读仓库里的同一份 update/manifest.json：
+ *   - Gitee:  https://gitee.com/{owner}/{repo}/raw/master/<path>（302 到 CDN）
+ *   - GitHub: https://raw.githubusercontent.com/{owner}/{repo}/main/<path>
+ * 读不到清单时退化为读 package.json 的 version，只做版本提示。
  */
-const GITEE_OWNER = 'Howkie';
-const GITEE_REPO = 'cool-music';
-const RAW_BASE = `https://gitee.com/${GITEE_OWNER}/${GITEE_REPO}/raw/master`;
+const SITES = {
+    gitee: {
+        name: 'Gitee',
+        owner: 'Howkie',
+        repo: 'cool-music',
+        branch: 'master',
+        rawBase: () => 'https://gitee.com/Howkie/cool-music/raw/master',
+        releasesUrl: () => 'https://gitee.com/Howkie/cool-music/releases'
+    },
+    github: {
+        name: 'GitHub',
+        owner: 'Howkie-0125',
+        repo: 'cool-music',
+        branch: 'main',
+        rawBase: () => 'https://raw.githubusercontent.com/Howkie-0125/cool-music/main',
+        releasesUrl: () => 'https://github.com/Howkie-0125/cool-music/releases',
+        // raw.githubusercontent.com 在部分网络环境不可达，改用 GitHub API 读文件内容
+        // （api.github.com 通常能通；未认证有 60 次/小时的限额，足够启动检查）
+        apiBase: () => 'https://api.github.com/repos/Howkie-0125/cool-music/contents'
+    }
+};
 
-const fetchRaw = async (pathname) => {
-    const url = `${RAW_BASE}/${pathname}?t=${Date.now()}`;
+const fetchRawFrom = async (site, pathname) => {
+    const url = `${site.rawBase()}/${pathname}?t=${Date.now()}`;
     const res = await fetch(url, {
         redirect: 'follow',
         headers: { 'User-Agent': 'cool-music', 'Cache-Control': 'no-cache' }
     });
-    if (!res.ok) throw new Error(`Gitee 请求失败: ${res.status}`);
+    if (!res.ok) throw new Error(`${site.name} 请求失败: ${res.status}`);
     return res;
 };
 
-const checkGitee = async () => {
+// GitHub：raw 域名不可达时走 API（返回的 body 就是文件原文，配合 Accept 头）
+const fetchGithubApi = async (site, pathname) => {
+    const url = `${site.apiBase()}/${pathname}`;
+    const res = await fetch(url, {
+        headers: {
+            Accept: 'application/vnd.github.raw+json',
+            'User-Agent': 'cool-music'
+        }
+    });
+    if (!res.ok) throw new Error(`${site.name} 请求失败: ${res.status}`);
+    return res;
+};
+
+// 统一入口：github 先试 API（更稳），失败再回退 raw
+const fetchSiteFile = async (siteKey, site, pathname) => {
+    if (siteKey === 'github') {
+        try {
+            return await fetchGithubApi(site, pathname);
+        } catch (e) {
+            log('github api 读取失败，回退 raw:', e.message);
+        }
+    }
+    return fetchRawFrom(site, pathname);
+};
+
+const checkSite = async (siteKey) => {
     const current = app.getVersion();
+    const site = SITES[siteKey];
+    if (!site) throw new Error(`未知更新源: ${siteKey}`);
+    const fetchRaw = (p) => fetchSiteFile(siteKey, site, p);
 
     // 优先读专门的更新清单
     let manifest = null;
@@ -127,8 +173,8 @@ const checkGitee = async () => {
             info: {
                 version: latest,
                 current,
-                notes: '请前往 Gitee Releases 页面下载新版本',
-                url: `https://gitee.com/${GITEE_OWNER}/${GITEE_REPO}/releases`,
+                notes: `请前往 ${site.name} Releases 页面下载新版本`,
+                url: site.releasesUrl(),
                 size: 0,
                 external: true
             },
@@ -165,16 +211,16 @@ const checkGitee = async () => {
 
 /**
  * 对外：检查更新
- * @param {{ source?: 'gitee'|'manifest', manifestUrl?: string }} opts
+ * @param {{ source?: 'gitee'|'github'|'manifest', manifestUrl?: string }} opts
  */
 export const checkUpdate = async (opts = {}) => {
     emit({ status: 'checking', progress: 0, error: '' });
     try {
         const cfg = store.get('update') || {};
-        const source = opts.source || cfg.source || 'manifest';
-        if (source === 'gitee') {
-            const r = await checkGitee();
-            log('gitee 检查结果', r);
+        const source = opts.source || cfg.source || 'gitee';
+        if (source === 'gitee' || source === 'github') {
+            const r = await checkSite(source);
+            log(`${source} 检查结果`, r);
             return r;
         }
         const url = opts.manifestUrl || cfg.manifestUrl || '';

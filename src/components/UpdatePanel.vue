@@ -108,7 +108,7 @@
                         <!-- 更新源（收在弹窗底部，折叠） -->
                         <div class="um-src">
                             <button class="us-toggle" @click="showSrc = !showSrc">
-                                更新源：{{ source === 'gitee' ? 'Gitee' : '自定义清单' }}
+                                更新源：{{ sourceName }}
                                 <svg :class="{ open: showSrc }" viewBox="0 0 24 24" width="11" height="11">
                                     <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                                 </svg>
@@ -116,6 +116,7 @@
                             <div v-if="showSrc" class="us-body">
                                 <div class="seg">
                                     <button class="seg-btn" :class="{ on: source === 'gitee' }" @click="setSource('gitee')">Gitee</button>
+                                    <button class="seg-btn" :class="{ on: source === 'github' }" @click="setSource('github')">GitHub</button>
                                     <button class="seg-btn" :class="{ on: source === 'manifest' }" @click="setSource('manifest')">自定义</button>
                                 </div>
                                 <input
@@ -146,6 +147,11 @@ const showSrc = ref(false);
 let offState = null;
 
 const busy = computed(() => ['checking', 'downloading'].includes(state.value.status));
+const sourceName = computed(() => ({
+    gitee: 'Gitee',
+    github: 'GitHub',
+    manifest: '自定义清单'
+}[source.value] || source.value));
 
 const fmtSize = (n) => {
     if (!n) return '';
