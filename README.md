@@ -25,7 +25,9 @@
 | macOS (Apple Silicon) | [Cool Music-arm64.dmg](https://gitee.com/Howkie/cool-music/releases) |
 | Windows (x64) | [Cool Music Setup.exe](https://gitee.com/Howkie/cool-music/releases) |
 
-全部版本见 [Releases](https://gitee.com/Howkie/cool-music/releases)。
+全部版本见 [Gitee Releases](https://gitee.com/Howkie/cool-music/releases) / [GitHub Releases](https://github.com/Howkie-0125/cool-music/releases)。
+
+代码仓库：[Gitee](https://gitee.com/Howkie/cool-music) · [GitHub](https://github.com/Howkie-0125/cool-music)
 
 **macOS 首次打开被拦截**属正常现象（无 Apple 开发者证书），三选一：
 
@@ -69,7 +71,7 @@
 - 音乐云盘查看与播放
 - 媒体键支持、关闭收后台、托盘菜单、窗口状态记忆
 - 浅色 / 深色双主题，跟随 Apple HIG 的对比度与命中区规范
-- **在线升级**：走 Gitee Releases，应用内检查 → 下载 → 安装
+- **在线升级**：应用内检查 → 下载 → 安装；更新源可选 **Gitee / GitHub / 自定义清单**
 
 ---
 
@@ -89,6 +91,16 @@ npm run build:mac    # 打 macOS 安装包
 ```
 
 打包后的安装包需手动上传到 [Gitee Releases](https://gitee.com/Howkie/cool-music/releases/new)，再把下载地址填进 `update/manifest.json`。详见 [docs/gitee-release.md](docs/gitee-release.md)。
+
+### 更新源
+
+设置 → 关于 → 检查更新 → 展开「更新源」可选：
+
+| 源 | 读取地址 | 说明 |
+|---|---|---|
+| Gitee（默认） | `gitee.com/Howkie/cool-music/raw/master/...` | 国内访问稳定 |
+| GitHub | `api.github.com/repos/Howkie-0125/cool-music/contents/...` | 优先走 API（raw.githubusercontent 常不可达），失败回退 raw |
+| 自定义 | 自己填的清单 URL | 内网分发用 |
 
 ---
 

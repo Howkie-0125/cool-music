@@ -6,6 +6,28 @@ Cool Music 的版本变更记录。每个版本记录了改了什么、为什么
 
 ---
 
+## 1.4.8 · 更新源新增 GitHub
+
+### 三个更新源
+
+设置 → 关于 → 检查更新 → 展开「更新源」，现在可选：
+
+| 选项 | 读取地址 |
+|---|---|
+| Gitee（默认） | `gitee.com/Howkie/cool-music/raw/master/...` |
+| **GitHub** | `api.github.com/repos/Howkie-0125/cool-music/contents/...` |
+| 自定义 | 自己填的清单 URL |
+
+### GitHub 源为什么要走 API
+
+`raw.githubusercontent.com` 在部分网络下完全不可达（实测 HTTP 000 超时），而 `api.github.com` 通常能通（HTTP 200）。所以 GitHub 源优先用 Contents API 读文件（`Accept: application/vnd.github.raw+json` 直接拿原文），失败再回退 raw。未认证的 API 有 60 次/小时限额，对启动检查来说够用。
+
+### 修复打包配置
+
+打包时出现 `corrupted Electron dist`：`electronDist` 指向 `/tmp/edist`，而 `/tmp` 会被系统清理，`Electron.app` 只剩空壳。改为直接使用 `node_modules/electron/dist`，并把 `electronVersion` 对齐本地实际安装的版本（不再写死 31.7.7）。
+
+---
+
 ## 1.4.7 · UI 调整为 AlgerMusicPlayer 风格
 
 界面风格调整为 [AlgerMusicPlayer](https://github.com/algerkong/AlgerMusicPlayer)。设计值直接取自其 `tailwind.config.js`。
