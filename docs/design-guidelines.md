@@ -123,6 +123,22 @@
   收起态仅显示右箭头图标，文字淡出并左移，悬停给出「展开」提示。
 - **空状态**：列表为空时给一句引导文案。
 
+## 动画与玻璃效果
+
+对齐目标站设置项，由 `data-advanced-animations` / `data-liquid-glass` 两个属性控制：
+
+| 开关 | 默认 | 效果 |
+|---|---|---|
+| 启用高级动画 | 开 | 关闭时（`data-advanced-animations="false"`）全局 `transition-duration: 0s`、`animation-duration: .01ms`、`animation-iteration-count: 1` |
+| 液态玻璃 | 关 | 开启时（`data-liquid-glass="true"`）侧栏、播放栏、搜索框、弹窗与菜单使用 `blur(46–48px) saturate(2.2)` 玻璃材质、玻璃着色与 1px 高光描边 |
+
+开启液态玻璃时的材质变量：
+
+| Token | 浅色 | 深色 |
+|---|---|---|
+| `--cm-glass-tint` | rgba(255,255,255,.42) | rgba(18,18,20,.16) |
+| `--cm-glass-filter` | blur(46px) saturate(2.2) contrast(1.06) brightness(1.04) | blur(48px) saturate(2.2) brightness(1.1) contrast(.95) |
+
 ## 校验方法
 
 改动颜色后复核对比度：

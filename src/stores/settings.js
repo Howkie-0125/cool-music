@@ -5,6 +5,8 @@ const DEFAULTS = {
     // 界面
     theme: 'dark',               // light | dark（默认深色：对齐飞牛音乐界面）
     themeAccent: 'red',          // red | pink | purple | blue | green（对齐目标站主题色）
+    advancedAnimations: 'on',    // on | off（对齐目标站「启用高级动画」，默认开）
+    liquidGlass: 'off',          // on | off（对齐目标站「液态玻璃」，默认关）
     language: 'zh-CN',
     navigationMode: 'side',      // side | top（本应用固定侧栏，保留字段便于对齐）
     playerBarLayout: 'full',     // full | content
@@ -103,6 +105,18 @@ export const useSettingsStore = defineStore('settings', {
                     document.body.dataset.themeAccent = value;
                     break;
                 }
+                case 'advancedAnimations': {
+                    const on = value === 'on';
+                    root.setAttribute('data-advanced-animations', String(on));
+                    document.body.setAttribute('data-advanced-animations', String(on));
+                    break;
+                }
+                case 'liquidGlass': {
+                    const on = value === 'on';
+                    root.setAttribute('data-liquid-glass', String(on));
+                    document.body.setAttribute('data-liquid-glass', String(on));
+                    break;
+                }
                 case 'lyricsFontSize':
                     root.dataset.lyricSize = value;
                     break;
@@ -127,6 +141,8 @@ export const useSettingsStore = defineStore('settings', {
         initTheme() {
             this.apply('theme', this.values.theme);
             this.apply('themeAccent', this.values.themeAccent || 'red');
+            this.apply('advancedAnimations', this.values.advancedAnimations || 'on');
+            this.apply('liquidGlass', this.values.liquidGlass === 'on' ? 'on' : 'off');
             this.apply('lyricsFontSize', this.values.lyricsFontSize);
         },
 

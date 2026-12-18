@@ -1,9 +1,9 @@
 {
-  "version": "1.4.11",
-  "notes": "侧栏展开/收起按钮对齐飞牛音乐（图标 + 文字）",
+  "version": "1.4.12",
+  "notes": "设置新增「启用高级动画」与「液态玻璃」开关（对齐飞牛音乐外观设置）",
   "publishedAt": "2026-12-18",
   "files": {
-    "darwin-arm64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.11/Cool%20Music-1.4.11-arm64.dmg",
-    "win32-x64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.11/Cool%20Music%20Setup%201.4.11.exe"
+    "darwin-arm64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.12/Cool%20Music-1.4.12-arm64.dmg",
+    "win32-x64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.12/Cool%20Music%20Setup%201.4.12.exe"
   }
 }

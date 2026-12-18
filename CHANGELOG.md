@@ -6,6 +6,25 @@ Cool Music 的版本变更记录。每个版本记录了改了什么、为什么
 
 ---
 
+## 1.4.12 · 设置里的动画效果：高级动画 + 液态玻璃
+
+对齐飞牛音乐外观设置，在「设置 → 界面」新增两个开关：
+
+- **启用高级动画**（默认开）：页面切换、悬停、展开收起等过渡动画正常播放；关闭后在 `html` 上写
+  `data-advanced-animations="false"`，按目标站规则全局禁用过渡与动画
+  （`transition-duration: 0s`、`animation-duration: .01ms`、`animation-iteration-count: 1`）。
+- **液态玻璃**（默认关）：开启后侧栏、播放栏、搜索框、弹窗与菜单切换到液态玻璃材质
+  （`blur(46–48px)` + `saturate(2.2)` + brightness/contrast 调整、玻璃着色、1px 高光描边）。
+
+实现说明：
+
+- 存储键为 `cm.settings.advancedAnimations` / `liquidGlass`（`on | off`），启动时写入
+  `data-advanced-animations` 与 `data-liquid-glass`。
+- 目标站的液态玻璃实际通过 SVG `feDisplacementMap` + `backdrop-filter: url(#glass)` 实现；
+  本版本用 CSS 模糊/饱和/亮度 + 高光描边做近似，保证在 Electron Chromium 下可用。
+
+---
+
 ## 1.4.11 · 展开 / 收起按钮对齐飞牛音乐
 
 - 侧栏底部按钮由纯图标改为「图标 + 文字」：展开时显示左箭头 + `收起`，收起后显示右箭头 + `展开`。

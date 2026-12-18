@@ -37,6 +37,28 @@
 
             <div class="row">
                 <div class="row-label">
+                    <span>启用高级动画</span>
+                    <small>页面切换、悬停与展开动画；关闭后全部即时响应</small>
+                </div>
+                <label class="sw">
+                    <input type="checkbox" :checked="s('advancedAnimations') === 'on'" @change="set('advancedAnimations', $event.target.checked ? 'on' : 'off')" />
+                    <span class="sw-track"><span class="sw-thumb"></span></span>
+                </label>
+            </div>
+
+            <div class="row">
+                <div class="row-label">
+                    <span>液态玻璃</span>
+                    <small>侧栏、播放栏、搜索框与弹窗使用更强的折射玻璃质感</small>
+                </div>
+                <label class="sw">
+                    <input type="checkbox" :checked="s('liquidGlass') === 'on'" @change="set('liquidGlass', $event.target.checked ? 'on' : 'off')" />
+                    <span class="sw-track"><span class="sw-thumb"></span></span>
+                </label>
+            </div>
+
+            <div class="row">
+                <div class="row-label">
                     <span>启动页</span>
                     <small>打开应用时进入的页面</small>
                 </div>
