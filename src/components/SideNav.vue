@@ -465,8 +465,9 @@ onUnmounted(() => {
     display: flex;
     flex-direction: column;
     background: var(--cm-bg-side);
-    backdrop-filter: blur(44px) saturate(1.8);
-    -webkit-backdrop-filter: blur(44px) saturate(1.8);
+    /* 对齐目标站：backdrop-blur-[44px]，不做额外饱和度增强 */
+    backdrop-filter: blur(44px);
+    -webkit-backdrop-filter: blur(44px);
     box-shadow: inset 0 0 0 1px var(--cm-side-border);
     border-radius: 22px;
     padding: 0 12px 12px;

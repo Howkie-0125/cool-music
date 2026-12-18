@@ -1,9 +1,9 @@
 {
-  "version": "1.4.13",
-  "notes": "侧栏 VIP/领取按钮移到名字下方；顶栏滚动穿透；设置分类两栏布局；随机播放改用飞牛音乐图标",
+  "version": "1.4.14",
+  "notes": "顶栏背景与页面完全一致并支持滚动穿透；侧栏背景按飞牛音乐 Semi token 对齐",
   "publishedAt": "2026-12-18",
   "files": {
-    "darwin-arm64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.13/Cool%20Music-1.4.13-arm64.dmg",
-    "win32-x64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.13/Cool%20Music%20Setup%201.4.13.exe"
+    "darwin-arm64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.14/Cool%20Music-1.4.14-arm64.dmg",
+    "win32-x64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.14/Cool%20Music%20Setup%201.4.14.exe"
   }
 }

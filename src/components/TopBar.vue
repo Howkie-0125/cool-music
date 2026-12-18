@@ -76,9 +76,10 @@ const submit = () => {
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background: linear-gradient(to bottom, var(--cm-bg-raw) 0%, transparent 100%);
-    backdrop-filter: blur(22px) saturate(1.6);
-    -webkit-backdrop-filter: blur(22px) saturate(1.6);
+    /* 不叠加任何底色/饱和度，颜色与页面背景完全一致；只做内容穿透时的模糊 */
+    background: transparent;
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
     -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, transparent 100%);
     mask-image: linear-gradient(to bottom, #000 0%, #000 52%, transparent 100%);
 }

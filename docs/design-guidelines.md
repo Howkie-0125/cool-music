@@ -70,7 +70,7 @@
 | `--cm-layout-bg` | `linear-gradient(#FFFFFF → #F5F4F9)` | `linear-gradient(#2D293A → #14121B)` |
 | `--cm-settings-bg` | `#F5F4F9 → #FFFFFF` | `#14121B → #2E2B39` |
 | `--cm-bg` | `#FFFFFF` | `#16161A` |
-| `--cm-bg-side` | rgba(255,255,255,.72) | rgba(0,0,0,.10) |
+| `--cm-bg-side` | rgba(243,242,245,.90)（目标站 `#f3f2f5e6`） | rgba(0,0,0,.10)（目标站 `#0000001a`） |
 | `--cm-bg-card` | `#FFFFFF` | rgba(255,255,255,.045) |
 | `--cm-bg-hover` | `#F5F4F9` | rgba(255,255,255,.08) |
 | `--cm-bg-active` | `#ECEAF2` | rgba(255,255,255,.12) |
@@ -100,7 +100,7 @@
 |---|---|
 | 侧栏（展开） | 229px，外边距 16px，圆角 22px，`backdrop-filter: blur(44px)`，内描边 1px |
 | 侧栏（收起） | 64px |
-| 顶栏 | 76px（`--cm-toolbar-h`），绝对定位浮层（z-index 60），渐变毛玻璃 + 底部渐隐；搜索框 44px 高胶囊；内容从下方穿透 |
+| 顶栏 | 76px（`--cm-toolbar-h`），绝对定位浮层（z-index 60），透明背景 + `blur(22px)` + 底部 mask 渐隐；搜索框 44px 高胶囊；内容从下方穿透 |
 | 播放栏 | 72px（`--cm-player-h`），底部 16px 浮动胶囊，圆角 44px，毛玻璃 |
 | 内容区 | 顶部 76px（顶栏浮层高度），左右 40px，底部 112px（给浮动播放栏留位） |
 | macOS 标题栏留白 | 顶部 28px（`--cm-titlebar-inset`，目标站 `--desktop-window-titlebar-inset`），侧栏从 44px 开始，预留区可拖动 |
@@ -109,7 +109,7 @@
 
 ### 毛玻璃
 
-- 侧栏：`background: var(--cm-bg-side); backdrop-filter: blur(44px) saturate(1.8);`
+- 侧栏：`background: var(--cm-bg-side); backdrop-filter: blur(44px);`；浅色内描边 `#ffffff`，深色 `rgba(255,255,255,.12)`（对齐目标站 `sidebar-bg` / `sidebar-border`）
 - 播放栏：`background: var(--cm-player-bg-raw); backdrop-filter: blur(28px);`
 - 菜单 / 弹窗：`background: var(--cm-menu-bg); backdrop-filter: blur(28px);`
 
@@ -123,7 +123,7 @@
   收起态仅显示右箭头图标，文字淡出并左移，悬停给出「展开」提示。
 - **侧栏个人信息**：昵称在上，VIP 徽标 + 领取按钮横排在名字下方（`.pf-tags`）。
 - **设置页**：左栏分类导航（界面 / 声音 / 歌词 / 系统 / 关于），右栏只展示当前分类的 Panel。
-- **顶栏滚动穿透**：`.topbar` 浮层 + `::before` 渐变毛玻璃（底部 mask 渐隐），滚动内容从顶栏下方透出。
+- **顶栏滚动穿透**：`.topbar` 浮层 + `::before` 纯透明 `backdrop-filter: blur(22px)`（底部 mask 渐隐），颜色与页面背景完全一致，滚动内容从顶栏下方透出。
 - **空状态**：列表为空时给一句引导文案。
 
 ## 动画与玻璃效果

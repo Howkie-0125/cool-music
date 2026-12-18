@@ -60,8 +60,9 @@
 
     /* ===== 浅色主题 ===== */
     --cm-bg: #ffffff;
-    --cm-bg-side: rgba(255, 255, 255, 0.72);
-    --cm-side-border: rgba(22, 22, 26, 0.08);
+    /* 目标站浅色侧栏：#f3f2f5e6 + 白色内描边 */
+    --cm-bg-side: rgba(243, 242, 245, 0.90);
+    --cm-side-border: #ffffff;
     --cm-bg-card: #ffffff;
     --cm-bg-hover: #f5f4f9;
     --cm-bg-active: #eceaf2;
