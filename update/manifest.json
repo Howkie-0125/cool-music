@@ -1,9 +1,9 @@
 {
-  "version": "1.4.10",
-  "notes": "主题色 5 套配色（红/粉/紫/蓝/绿）；会员到期时间移入我的音乐；macOS 顶部预留红绿灯区域",
+  "version": "1.4.11",
+  "notes": "侧栏展开/收起按钮对齐飞牛音乐（图标 + 文字）",
   "publishedAt": "2026-12-18",
   "files": {
-    "darwin-arm64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.10/Cool%20Music-1.4.10-arm64.dmg",
-    "win32-x64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.10/Cool%20Music%20Setup%201.4.10.exe"
+    "darwin-arm64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.11/Cool%20Music-1.4.11-arm64.dmg",
+    "win32-x64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.11/Cool%20Music%20Setup%201.4.11.exe"
   }
 }

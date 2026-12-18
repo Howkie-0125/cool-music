@@ -153,17 +153,24 @@
             @cancel="prompt.visible = false"
         />
 
-        <!-- 底部：收起按钮（设置移到顶栏右侧，与目标界面一致） -->
-        <div class="side-bottom" :class="{ stacked: collapsed }">
-            <button class="bottom-btn collapse-btn hit-32" :title="collapsed ? '展开侧栏' : '收起侧栏'" @click="toggleCollapse">
-                <svg v-if="!collapsed" viewBox="0 0 24 24" width="17" height="17">
-                    <path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M19 5v14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
-                </svg>
-                <svg v-else viewBox="0 0 24 24" width="17" height="17">
-                    <path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M5 5v14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
-                </svg>
+        <!-- 底部：展开 / 收起按钮（图标 + 文字，样式对齐飞牛音乐） -->
+        <div class="side-bottom">
+            <button
+                class="collapse-btn side-toggle"
+                :title="collapsed ? '展开' : '收起'"
+                :aria-label="collapsed ? '展开' : '收起'"
+                @click="toggleCollapse"
+            >
+                <span class="st-icon">
+                    <!-- 收起后显示右箭头（展开），展开时显示左箭头（收起） -->
+                    <svg v-if="collapsed" viewBox="0 0 24 24" width="16" height="16">
+                        <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M15.457 11.543a1 1 0 010 1.414l-5.5 5.5a1 1 0 01-1.414-1.414l4.793-4.793-4.793-4.793a1 1 0 011.414-1.414l5.5 5.5z"/>
+                    </svg>
+                    <svg v-else viewBox="0 0 24 24" width="16" height="16">
+                        <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M8.293 13.207a1 1 0 010-1.414l5.5-5.5a1 1 0 111.414 1.414L10.414 12.5l4.793 4.793a1 1 0 01-1.414 1.414l-5.5-5.5z"/>
+                    </svg>
+                </span>
+                <span class="st-label">{{ collapsed ? '展开' : '收起' }}</span>
             </button>
         </div>
     </aside>
@@ -804,31 +811,50 @@ html[data-platform='linux'] .traffic-space {
 /* 底部按钮组 */
 .side-bottom {
     margin-top: auto;
+    flex: 0 0 auto;
+    padding: 10px 0 0;
+}
+/* 对齐目标站 _A 按钮：高 40、圆角 12、图标 36/40 宽 + 14px 文字 */
+.side-toggle {
+    width: 100%;
+    height: 40px;
     display: flex;
     align-items: center;
-    gap: 4px;
-    padding-top: 10px;
-    border-top: 1px solid var(--cm-line);
+    border-radius: 12px;
+    color: var(--cm-text-2);
+    overflow: hidden;
+    transition: color 0.2s ease, background-color 0.2s ease;
 }
-.side-bottom.stacked {
-    flex-direction: column;
-}
-.bottom-btn {
-    width: 34px;
-    height: 34px;
-    border-radius: var(--cm-radius);
-    display: grid;
-    place-items: center;
-    color: var(--cm-text-3);
-    transition: background 0.15s, color 0.15s;
-}
-.bottom-btn:hover {
-    background: var(--cm-bg-hover);
+.side-toggle:hover {
     color: var(--cm-text);
+    background: var(--cm-bg-hover);
 }
-.bottom-btn.active {
-    color: var(--cm-accent-text);
-    background: var(--cm-green-soft);
+.st-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 36px;
+    height: 40px;
+}
+.st-label {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+    white-space: nowrap;
+    transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sidenav.collapsed .side-bottom {
+    padding-left: 4px;
+    padding-right: 4px;
+}
+.sidenav.collapsed .st-icon {
+    width: 100%;
+}
+.sidenav.collapsed .st-label {
+    opacity: 0;
+    transform: translateX(-6px);
+    pointer-events: none;
 }
 
 /* ===== 歌单右键菜单 ===== */
