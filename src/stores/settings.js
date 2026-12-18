@@ -4,6 +4,7 @@ import { defineStore } from 'pinia';
 const DEFAULTS = {
     // 界面
     theme: 'dark',               // light | dark（默认深色：对齐飞牛音乐界面）
+    themeAccent: 'red',          // red | pink | purple | blue | green（对齐目标站主题色）
     language: 'zh-CN',
     navigationMode: 'side',      // side | top（本应用固定侧栏，保留字段便于对齐）
     playerBarLayout: 'full',     // full | content
@@ -94,6 +95,12 @@ export const useSettingsStore = defineStore('settings', {
             switch (key) {
                 case 'theme': {
                     root.dataset.theme = value === 'dark' ? 'dark' : 'light';
+                    root.style.colorScheme = value === 'dark' ? 'dark' : 'light';
+                    break;
+                }
+                case 'themeAccent': {
+                    root.dataset.themeAccent = value;
+                    document.body.dataset.themeAccent = value;
                     break;
                 }
                 case 'lyricsFontSize':
@@ -119,6 +126,7 @@ export const useSettingsStore = defineStore('settings', {
         // 启动时把已保存的主题类生效
         initTheme() {
             this.apply('theme', this.values.theme);
+            this.apply('themeAccent', this.values.themeAccent || 'red');
             this.apply('lyricsFontSize', this.values.lyricsFontSize);
         },
 

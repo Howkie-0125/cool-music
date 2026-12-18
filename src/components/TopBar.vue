@@ -92,7 +92,7 @@ const submit = () => {
     height: 44px;
     padding: 0 18px;
     border-radius: 22px;
-    background: var(--cm-bg-card);
+    background: var(--cm-search-bg);
     border: 1px solid var(--cm-line);
     color: var(--cm-text-3);
     transition: border-color 0.18s, box-shadow 0.18s, background 0.18s;

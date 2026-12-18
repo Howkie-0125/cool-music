@@ -2,7 +2,8 @@
  *
  * 视觉规范来自飞牛音乐（fnMusic）音乐界面：
  *   - 深色为默认：紫黑暗色渐变底 (#2d293a → #14121b)
- *   - 主色：飞牛红 #f93d63 / #fa637d
+ *   - 配色：Semi Design 语义 token + 5 套主题色（red / pink / purple / blue / green）
+ *     取值同目标站：主色 = palette 4，hover = palette 5，active = palette 6
  *   - 侧栏 / 播放栏：半透明毛玻璃圆角浮层（Floating-bg + 细描边）
  *   - 字体：Montserrat（拉丁）+ 系统中文回退
  *   - 圆角：10 / 24 / 32 三档（对应 Semi Design 的 small / medium / large）
@@ -34,14 +35,23 @@
 }
 
 :root {
-    /* ===== 品牌色（飞牛音乐 red accent）===== */
-    --cm-accent: #f93d63;          /* 主填充色 */
-    --cm-accent-hover: #fa637d;
-    --cm-accent-active: #d52e55;
-    --cm-accent-text: #c9264b;     /* 浅底上的强调文字 [Computed 5.5:1 on #fff] */
-    --cm-accent-fg: #16161a;       /* 主色底上的文字（红底深字 5.0:1） */
-    --cm-accent-soft: rgba(249, 61, 99, 0.10);
-    --cm-accent-line: rgba(249, 61, 99, 0.35);
+    /* ===== 主题色板（取飞牛音乐 Semi palette 4/5/6）===== */
+    /* 默认 red */
+    --cm-accent-4: #fa637d;
+    --cm-accent-5: #f93d63;
+    --cm-accent-6: #d52e55;
+    --cm-accent-fg-4: #16161a;        /* 主色底上的文字（5.0–6.1:1） */
+    --cm-accent-text-dark: #fa637d;   /* 深色底上的强调文字 6.1:1 */
+    --cm-accent-text-light: #d52e55;  /* 浅色底上的强调文字 4.8:1 */
+
+    /* ===== 品牌色（由当前 data-theme-accent 派生）===== */
+    --cm-accent: var(--cm-accent-4);
+    --cm-accent-hover: var(--cm-accent-5);
+    --cm-accent-active: var(--cm-accent-6);
+    --cm-accent-text: var(--cm-accent-text-light);
+    --cm-accent-fg: var(--cm-accent-fg-4);
+    --cm-accent-soft: color-mix(in srgb, var(--cm-accent) 12%, transparent);
+    --cm-accent-line: color-mix(in srgb, var(--cm-accent) 35%, transparent);
     /* 兼容旧变量名（大量组件在用 --cm-green） */
     --cm-green: var(--cm-accent);
     --cm-green-hover: var(--cm-accent-hover);
@@ -59,6 +69,7 @@
     --cm-bg-raw: rgba(255, 255, 255, 0.78);
     --cm-player-bg-raw: rgba(255, 255, 255, 0.76);
     --cm-menu-bg: rgba(255, 255, 255, 0.92);
+    --cm-search-bg: #ffffff;
     /* 页面背景渐变（飞牛音乐版式） */
     --cm-layout-bg: linear-gradient(to bottom, #ffffff 0%, #f5f4f9 100%);
     --cm-settings-bg: linear-gradient(180deg, #f5f4f9 0%, #ffffff 100%);
@@ -77,6 +88,8 @@
     --cm-player-h: 72px;
     --cm-side-w: 229px;
     --cm-toolbar-h: 76px;
+    /* macOS 左侧红绿灯预留高度（目标站 --desktop-window-titlebar-inset = 28px） */
+    --cm-titlebar-inset: 0px;
 
     /* ===== 阴影 ===== */
     --cm-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.04);
@@ -117,6 +130,48 @@
     --type-caption: 10px;
 
     --cm-lyric-size: 17px;
+}
+
+/* ===== 主题色（与目标站一致：red / pink / purple / blue / green）=====
+ * 主色取 palette 4，hover 取 palette 5，active 取 palette 6（dark 模式）。
+ * 每个主题色都挑好了与主色填充对比度 ≥4.5:1 的前景色。
+ */
+html[data-theme-accent='pink'] {
+    --cm-accent-4: #f05672;
+    --cm-accent-5: #ec2f58;
+    --cm-accent-6: #c8224c;
+    --cm-accent-fg-4: #16161a;
+    --cm-accent-text-dark: #f05672;
+    --cm-accent-text-light: #c8224c;
+}
+html[data-theme-accent='purple'] {
+    --cm-accent-4: #ac34b6;
+    --cm-accent-5: #c054c5;
+    --cm-accent-6: #d279d3;
+    --cm-accent-fg-4: #ffffff;
+    --cm-accent-text-dark: #c054c5;
+    --cm-accent-text-light: #7e208d;
+}
+html[data-theme-accent='blue'] {
+    --cm-accent-4: #147dfd;
+    --cm-accent-5: #439afd;
+    --cm-accent-6: #72b5fe;
+    --cm-accent-fg-4: #16161a;
+    --cm-accent-text-dark: #439afd;
+    --cm-accent-text-light: #0b64d9;
+}
+html[data-theme-accent='green'] {
+    --cm-accent-4: #46b65a;
+    --cm-accent-5: #64c573;
+    --cm-accent-6: #85d391;
+    --cm-accent-fg-4: #16161a;
+    --cm-accent-text-dark: #46b65a;
+    --cm-accent-text-light: #2c793d;
+}
+
+/* macOS 窗口：为关闭/最小化/最大化三个红绿灯预留 28px */
+html[data-platform='darwin'] {
+    --cm-titlebar-inset: 28px;
 }
 
 * {
@@ -289,6 +344,7 @@ button.hit-32::after {
     --cm-bg-raw: rgba(22, 22, 26, 0.62);
     --cm-player-bg-raw: rgba(0, 0, 0, 0.22);
     --cm-menu-bg: rgba(18, 18, 22, 0.86);
+    --cm-search-bg: rgba(255, 255, 255, 0.08);
     --cm-layout-bg: linear-gradient(to bottom, #2d293a 0%, #14121b 100%);
     --cm-settings-bg: linear-gradient(180deg, #14121b 0%, #2e2b39 100%);
 
@@ -298,14 +354,14 @@ button.hit-32::after {
     --cm-line: rgba(255, 255, 255, 0.08);
     --cm-line-strong: rgba(255, 255, 255, 0.14);
 
-    /* 深色下提亮的红 */
-    --cm-accent: #f93d63;
-    --cm-accent-hover: #fa637d;
-    --cm-accent-active: #d52e55;
-    --cm-accent-text: #fa637d;
-    --cm-accent-fg: #16161a;
-    --cm-accent-soft: rgba(250, 99, 125, 0.16);
-    --cm-accent-line: rgba(250, 99, 125, 0.4);
+    /* 深色下：主色 = palette 4、hover = 5、active = 6（对齐目标站 dark token） */
+    --cm-accent: var(--cm-accent-4);
+    --cm-accent-hover: var(--cm-accent-5);
+    --cm-accent-active: var(--cm-accent-6);
+    --cm-accent-text: var(--cm-accent-text-dark);
+    --cm-accent-fg: var(--cm-accent-fg-4);
+    --cm-accent-soft: color-mix(in srgb, var(--cm-accent) 16%, transparent);
+    --cm-accent-line: color-mix(in srgb, var(--cm-accent) 40%, transparent);
     --cm-green: var(--cm-accent);
     --cm-green-hover: var(--cm-accent-hover);
     --cm-green-soft: var(--cm-accent-soft);

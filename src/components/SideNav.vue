@@ -26,8 +26,7 @@
 
             <div v-if="!collapsed" class="pf-meta">
                 <div class="pf-name ellipsis">{{ auth.isLogin ? auth.user?.nickname : '点击登录' }}</div>
-                <!-- 有会员显示到期日期，无会员显示未领取会员 -->
-                <div class="pf-sub ellipsis" :class="{ 'has-vip': hasVip }">{{ vipSubText }}</div>
+                <!-- 会员到期时间已移到「我的音乐」页面，侧栏不再显示 -->
             </div>
 
             <!-- 右侧竖排：VIP 标识 + 领取按钮（两者同高） -->
@@ -203,26 +202,6 @@ const avatar = computed(() => proxyImage(auth.user?.avatar || ''));
 const hasVip = computed(() => {
     if (!auth.isLogin) return false;
     return Number(auth.user?.vipType || 0) > 0 || !!auth.vip?.claimedToday;
-});
-
-// 会员到期日期
-const vipEndDate = computed(() => {
-    const end = auth.vip?.endTime || auth.user?.vipEndTime;
-    if (!end) return '';
-    // 已是 ISO 串（含 T）直接解析；「2026-12-11 13:50:13」这种要先把 - 换成 /
-    const raw = String(end);
-    const d = raw.includes('T') ? new Date(raw) : new Date(raw.replace(/-/g, '/'));
-    if (isNaN(d.getTime())) return '';
-    const p = (n) => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-});
-
-// 名称下方文字：有会员显示到期日，无会员显示未领取会员
-const vipSubText = computed(() => {
-    if (!auth.isLogin) return '登录后每天领会员';
-    if (hasVip.value && vipEndDate.value) return `VIP ${vipEndDate.value} 到期`;
-    if (hasVip.value) return 'VIP 会员';
-    return '未领取会员';
 });
 
 const vipDone = computed(() => !!auth.vip?.claimedToday);
@@ -476,7 +455,7 @@ onUnmounted(() => {
     position: relative;
     width: var(--cm-side-w);
     flex: 0 0 var(--cm-side-w);
-    height: calc(100vh - 32px);
+    height: calc(100vh - 32px - var(--cm-titlebar-inset));
     margin: 16px 0 16px 16px;
     display: flex;
     flex-direction: column;
@@ -511,6 +490,10 @@ html[data-platform='win32'] .side-drag,
 html[data-platform='linux'] .side-drag {
     height: 8px;
     flex-basis: 8px;
+}
+/* macOS 的红绿灯已在窗口顶部预留 28px，侧栏里不再需要占位区 */
+html[data-platform='darwin'] .side-drag {
+    display: none;
 }
 .sidenav.collapsed .side-drag {
     justify-content: center;
@@ -601,17 +584,6 @@ html[data-platform='linux'] .traffic-space {
     color: var(--cm-text);
     line-height: 1.3;
 }
-.pf-sub {
-    font-size: 10.5px;
-    color: var(--cm-text-3);
-    margin-top: 1px;
-    /* 到期日期较长，压缩字距避免被省略号截断 */
-    letter-spacing: -0.2px;
-}
-.pf-sub.has-vip {
-    color: #c9911f;
-}
-
 /* 个人信息右侧：VIP 标识 + 领取按钮竖排，两者同宽同高 */
 .pf-right {
     display: flex;

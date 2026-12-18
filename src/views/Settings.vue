@@ -18,6 +18,25 @@
 
             <div class="row">
                 <div class="row-label">
+                    <span>主题色</span>
+                    <small>与飞牛音乐一致的 5 套配色</small>
+                </div>
+                <div class="accent-list">
+                    <button
+                        v-for="a in accentOptions"
+                        :key="a.value"
+                        class="accent-dot"
+                        :class="{ on: s('themeAccent') === a.value }"
+                        :style="{ background: a.color }"
+                        :title="a.label"
+                        :aria-label="a.label"
+                        @click="set('themeAccent', a.value)"
+                    ></button>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="row-label">
                     <span>启动页</span>
                     <small>打开应用时进入的页面</small>
                 </div>
@@ -228,6 +247,13 @@ const themeOptions = [
     { value: 'light', label: '浅色' },
     { value: 'dark', label: '深色' }
 ];
+const accentOptions = [
+    { value: 'red', label: '红色', color: '#f93d63' },
+    { value: 'pink', label: '粉色', color: '#ec2f58' },
+    { value: 'purple', label: '紫色', color: '#c054c5' },
+    { value: 'blue', label: '蓝色', color: '#439afd' },
+    { value: 'green', label: '绿色', color: '#64c573' }
+];
 const startOptions = [
     { value: 'discover', label: '发现音乐' },
     { value: 'library', label: '我的音乐' }
@@ -407,6 +433,29 @@ onUnmounted(() => {
     color: var(--cm-accent-text);
     font-weight: 600;
     box-shadow: 0 1px 4px rgba(20, 30, 45, 0.08);
+}
+
+/* 主题色选择：5 个圆点，选中时外圈显示当前主色（对齐目标站） */
+.accent-list {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 4px 2px;
+    flex: 0 0 auto;
+}
+.accent-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    transition: box-shadow 0.18s ease, transform 0.12s ease;
+}
+.accent-dot:hover {
+    transform: scale(1.08);
+}
+.accent-dot.on {
+    box-shadow: 0 0 0 3px var(--cm-bg), 0 0 0 5px var(--cm-accent);
 }
 
 .lyric-colors {

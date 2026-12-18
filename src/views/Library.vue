@@ -10,6 +10,12 @@
                 <div class="uc-meta">
                     <div class="uc-name">{{ auth.user?.nickname }}</div>
                     <div class="uc-sub">ID {{ auth.user?.userid }}</div>
+                    <div class="uc-vip" :class="{ active: hasVip }">
+                        <svg viewBox="0 0 24 24" width="11" height="11">
+                            <path d="M4 8l4 3 4-5 4 5 4-3-2 10H6z" :fill="hasVip ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                        </svg>
+                        <span>{{ vipText }}</span>
+                    </div>
                 </div>
             </div>
             <div class="uc-actions">
@@ -129,6 +135,25 @@ const showRecord = ref(false);
 
 const avatar = computed(() => proxyImage(auth.user?.avatar || ''));
 
+// 会员状态（到期时间从左侧栏移到这里展示）
+const hasVip = computed(() => {
+    if (!auth.isLogin) return false;
+    return Number(auth.user?.vipType || 0) > 0 || !!auth.vip?.claimedToday;
+});
+const vipEndDate = computed(() => {
+    const end = auth.vip?.endTime || auth.user?.vipEndTime;
+    if (!end) return '';
+    const raw = String(end);
+    const d = raw.includes('T') ? new Date(raw) : new Date(raw.replace(/-/g, '/'));
+    if (isNaN(d.getTime())) return '';
+    const p = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+});
+const vipText = computed(() => {
+    if (hasVip.value) return vipEndDate.value ? `VIP 会员 · ${vipEndDate.value} 到期` : 'VIP 会员';
+    return '未开通会员';
+});
+
 const manualClaim = async () => {
     const r = await auth.claimVip('manual');
     window.dispatchEvent(new CustomEvent('cool:vip-result', { detail: r }));
@@ -198,6 +223,23 @@ onMounted(() => auth.refreshVip());
     color: var(--cm-text-3);
     margin-top: 2px;
 }
+.uc-vip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 5px;
+    font-size: var(--type-callout);
+    color: var(--cm-text-3);
+}
+.uc-vip.active {
+    color: #8a5a00;
+}
+[data-theme='dark'] .uc-vip.active {
+    color: #f4c657;
+}
+.uc-vip svg {
+    flex: 0 0 auto;
+}
 .uc-actions {
     display: flex;
     align-items: center;
@@ -210,9 +252,9 @@ onMounted(() => auth.refreshVip());
     border-radius: var(--cm-radius-lg);
     font-size: var(--type-callout);
     font-weight: 600;
-    color: #fff;
-    background: var(--cm-gradient-red);
-    box-shadow: 0 4px 12px rgba(249, 61, 99, 0.28);
+    color: var(--cm-accent-fg);
+    background: var(--cm-accent);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--cm-accent) 35%, transparent);
     transition: transform 0.12s, opacity 0.15s;
 }
 .uc-claim:hover:not(:disabled) {

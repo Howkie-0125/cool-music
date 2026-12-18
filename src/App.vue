@@ -1,5 +1,8 @@
 <template>
     <div class="app-shell" :class="{ 'side-collapsed': sideCollapsed, 'is-fullscreen': fullscreen }">
+        <!-- macOS 顶部：为左上角红绿灯预留 28px，同目标站 desktop-window-titlebar-inset -->
+        <div class="window-drag-strip" aria-hidden="true"></div>
+
         <!-- 侧栏通顶通底：占满整个窗口高度 -->
         <SideNav />
 
@@ -267,12 +270,25 @@ onUnmounted(() => {
 
 <style scoped>
 .app-shell {
+    position: relative;
     display: flex;
     /* 横向：左侧栏通高 + 右侧一列 */
     flex-direction: row;
     height: 100vh;
+    padding-top: var(--cm-titlebar-inset);
     overflow: hidden;
     background: var(--cm-layout-bg);
+}
+
+/* macOS 红绿灯预留条：仅占顶部 28px，同时是可拖动区域 */
+.window-drag-strip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--cm-titlebar-inset);
+    z-index: 5;
+    -webkit-app-region: drag;
 }
 
 /* 全屏播放：隐藏侧栏，让全屏层铺满整个窗口 */

@@ -36,18 +36,32 @@
 
 ## 颜色
 
-### 主色
+### 主题色（5 套，对齐目标站）
 
-| Token | 用途 | 浅色 | 深色 |
-|---|---|---|---|
-| `--cm-accent` | 主填充（播放键、进度条、开关） | `#F93D63` | `#F93D63` |
-| `--cm-accent-hover` | 悬停 | `#FA637D` | `#FA637D` |
-| `--cm-accent-active` | 按下 | `#D52E55` | `#D52E55` |
-| `--cm-accent-text` | 强调文字 / 图标 | `#C9264B`（5.44:1） | `#FA637D`（6.14:1） |
-| `--cm-accent-fg` | 主色底上的文字/图标 | `#16161A`（5.05:1） | `#16161A` |
-| `--cm-accent-soft` | 浅色填充底 | rgba(249,61,99,.10) | rgba(250,99,125,.16) |
+设置里可切换，写在 `html[data-theme-accent]` 上，默认 `red`。
+取值来自目标站的 Semi Design 色板：深色下主色 = palette 4、hover = palette 5、active = palette 6。
 
-> 主色 `#F93D63` 配白字只有 3.57:1，因此主色底上统一用深色文字 `#16161A`（5.05:1）。
+| 主题色 | palette 4（主色） | palette 5（hover） | palette 6（active） | 主色底文字 | 对比度 |
+|---|---|---|---|---|---|
+| 红色 red | `#FA637D` | `#F93D63` | `#D52E55` | `#16161A` | 6.14:1 |
+| 粉色 pink | `#F05672` | `#EC2F58` | `#C8224C` | `#16161A` | 5.40:1 |
+| 紫色 purple | `#AC34B6` | `#C054C5` | `#D279D3` | `#FFFFFF` | 5.36:1 |
+| 蓝色 blue | `#147DFD` | `#439AFD` | `#72B5FE` | `#16161A` | 4.62:1 |
+| 绿色 green | `#46B65A` | `#64C573` | `#85D391` | `#16161A` | 6.96:1 |
+
+派生 token：
+
+| Token | 浅色 | 深色 |
+|---|---|---|
+| `--cm-accent` | palette 4 | palette 4 |
+| `--cm-accent-hover` | palette 5 | palette 5 |
+| `--cm-accent-active` | palette 6 | palette 6 |
+| `--cm-accent-text` | palette 6（深底色阶，≥4.8:1） | 各主题色提亮版（≥4.5:1） |
+| `--cm-accent-fg` | 见上表 | 见上表 |
+| `--cm-accent-soft` | `color-mix(accent 12%)` | `color-mix(accent 16%)` |
+| `--cm-accent-line` | `color-mix(accent 35%)` | `color-mix(accent 40%)` |
+
+> 主色底上不硬编码白色：红/粉/蓝/绿用深色文字 `#16161A`，紫色用白色，保证 ≥4.5:1。
 
 ### 页面底色
 
@@ -89,6 +103,7 @@
 | 顶栏 | 76px（`--cm-toolbar-h`），透明；搜索框 44px 高胶囊 |
 | 播放栏 | 72px（`--cm-player-h`），底部 16px 浮动胶囊，圆角 44px，毛玻璃 |
 | 内容区 | 左右 40px，底部 112px（给浮动播放栏留位） |
+| macOS 标题栏留白 | 顶部 28px（`--cm-titlebar-inset`，目标站 `--desktop-window-titlebar-inset`），侧栏从 44px 开始，预留区可拖动 |
 | 间距阶梯 | 4 / 8 / 12 / 16 / 20 / 24 / 32 |
 | 圆角 | 8 / 12 / 16 / 24 / pill（`--cm-radius-sm/--cm-radius/--cm-radius-lg/--cm-radius-xl`） |
 

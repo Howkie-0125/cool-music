@@ -1,9 +1,9 @@
 {
-  "version": "1.4.9",
-  "notes": "界面按飞牛音乐重做：深色渐变背景、飞牛红主色、毛玻璃侧栏与浮动播放栏、Montserrat 字体",
+  "version": "1.4.10",
+  "notes": "主题色 5 套配色（红/粉/紫/蓝/绿）；会员到期时间移入我的音乐；macOS 顶部预留红绿灯区域",
   "publishedAt": "2026-12-18",
   "files": {
-    "darwin-arm64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.9/Cool%20Music-1.4.9-arm64.dmg",
-    "win32-x64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.9/Cool%20Music%20Setup%201.4.9.exe"
+    "darwin-arm64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.10/Cool%20Music-1.4.10-arm64.dmg",
+    "win32-x64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.10/Cool%20Music%20Setup%201.4.10.exe"
   }
 }
