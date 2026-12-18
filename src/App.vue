@@ -316,7 +316,7 @@ onUnmounted(() => {
     overflow-y: auto;
     overflow-x: hidden;
     background: transparent;
-    padding: 0 40px 112px;
+    padding: 76px 40px 112px;
 }
 
 /* 播放栏浮在内容之上：底部 16px 的毛玻璃胶囊 */

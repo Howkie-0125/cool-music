@@ -12,7 +12,7 @@
             <span v-if="!collapsed" class="sb-name">Cool Music</span>
         </div>
 
-        <!-- 个人信息：头像 + 昵称/VIP到期 + VIP标识 + 领取按钮 -->
+        <!-- 个人信息：头像 + 昵称 + 名字下方的 VIP 标识与领取按钮 -->
         <div class="profile" @click="onProfileClick">
             <div class="pf-avatar-wrap hit-32">
                 <img v-if="avatar" :src="avatar" class="pf-avatar" alt="" />
@@ -26,32 +26,30 @@
 
             <div v-if="!collapsed" class="pf-meta">
                 <div class="pf-name ellipsis">{{ auth.isLogin ? auth.user?.nickname : '点击登录' }}</div>
-                <!-- 会员到期时间已移到「我的音乐」页面，侧栏不再显示 -->
-            </div>
+                <!-- VIP 标识 + 领取按钮：放在名字下面 -->
+                <div class="pf-tags">
+                    <span class="vip-tag" :class="{ active: hasVip }" :title="hasVip ? 'VIP 会员' : '未开通会员'">
+                        <svg viewBox="0 0 24 24" width="10" height="10"><path d="M4 8l4 3 4-5 4 5 4-3-2 10H6z" :fill="hasVip ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+                        <span>VIP</span>
+                    </span>
 
-            <!-- 右侧竖排：VIP 标识 + 领取按钮（两者同高） -->
-            <div v-if="!collapsed" class="pf-right">
-            <span class="vip-tag" :class="{ active: hasVip }" :title="hasVip ? 'VIP 会员' : '未开通会员'">
-                <svg viewBox="0 0 24 24" width="11" height="11"><path d="M4 8l4 3 4-5 4 5 4-3-2 10H6z" :fill="hasVip ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-                <span>VIP</span>
-            </span>
-
-            <button
-                class="claim-mini"
-                :class="{ done: vipDone }"
-                :disabled="auth.claiming"
-                :title="vipLabel"
-                @click.stop="claim"
-            >
-                <svg v-if="auth.claiming" class="spin" viewBox="0 0 24 24" width="12" height="12">
-                    <path d="M12 3a9 9 0 1 0 9 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-                </svg>
-                <svg v-else viewBox="0 0 24 24" width="12" height="12">
-                    <rect x="3.5" y="9" width="17" height="11" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/>
-                    <path d="M3.5 12.6h17M12 9v11" stroke="currentColor" stroke-width="1.7"/>
-                    <path d="M12 9C10.4 9 8 8.2 8 6.4 8 5 9 4 10.3 4 11.6 4 12 6 12 9zm0 0c1.6 0 4-.8 4-2.6C16 5 15 4 13.7 4 12.4 4 12 6 12 9z" fill="none" stroke="currentColor" stroke-width="1.7"/>
-                </svg>
-            </button>
+                    <button
+                        class="claim-mini"
+                        :class="{ done: vipDone }"
+                        :disabled="auth.claiming"
+                        :title="vipLabel"
+                        @click.stop="claim"
+                    >
+                        <svg v-if="auth.claiming" class="spin" viewBox="0 0 24 24" width="11" height="11">
+                            <path d="M12 3a9 9 0 1 0 9 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                        </svg>
+                        <svg v-else viewBox="0 0 24 24" width="11" height="11">
+                            <rect x="3.5" y="9" width="17" height="11" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                            <path d="M3.5 12.6h17M12 9v11" stroke="currentColor" stroke-width="1.7"/>
+                            <path d="M12 9C10.4 9 8 8.2 8 6.4 8 5 9 4 10.3 4 11.6 4 12 6 12 9zm0 0c1.6 0 4-.8 4-2.6C16 5 15 4 13.7 4 12.4 4 12 6 12 9z" fill="none" stroke="currentColor" stroke-width="1.7"/>
+                        </svg>
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -591,26 +589,24 @@ html[data-platform='linux'] .traffic-space {
     color: var(--cm-text);
     line-height: 1.3;
 }
-/* 个人信息右侧：VIP 标识 + 领取按钮竖排，两者同宽同高 */
-.pf-right {
+/* 名字下面：VIP 标识 + 领取按钮横排 */
+.pf-tags {
     display: flex;
-    flex-direction: column;
-    gap: 3px;
-    flex: 0 0 auto;
+    align-items: center;
+    gap: 4px;
+    margin-top: 4px;
 }
 
 /* VIP 标识 */
 .vip-tag {
     display: inline-flex;
     align-items: center;
-    gap: 2px;
+    gap: 3px;
     flex: 0 0 auto;
-    height: 17px;
-    width: 100%;
-    justify-content: center;
-    padding: 0 4px 0 3px;
+    height: 18px;
+    padding: 0 5px 0 4px;
     border-radius: var(--cm-radius-sm);
-    font-size: var(--type-caption);
+    font-size: 10px;
     font-weight: 800;
     letter-spacing: 0.3px;
     color: var(--cm-text-3);
@@ -627,8 +623,8 @@ html[data-platform='linux'] .traffic-space {
 /* 领取按钮：与 VIP 标识同高（18px） */
 .claim-mini {
     flex: 0 0 auto;
-    height: 17px;
-    width: 100%;
+    width: 18px;
+    height: 18px;
     border-radius: var(--cm-radius-sm);
     display: grid;
     place-items: center;

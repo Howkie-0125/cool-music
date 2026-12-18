@@ -56,14 +56,31 @@ const submit = () => {
 
 <style scoped>
 .topbar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 60;
     height: 76px;
-    flex: 0 0 76px;
     display: flex;
     align-items: center;
     gap: 14px;
     padding: 0 40px;
     background: transparent;
     -webkit-app-region: drag;
+}
+/* 顶栏毛玻璃背景：底部渐隐，滚动时内容从下面穿透上来，不再与内容区割裂 */
+.topbar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(to bottom, var(--cm-bg-raw) 0%, transparent 100%);
+    backdrop-filter: blur(22px) saturate(1.6);
+    -webkit-backdrop-filter: blur(22px) saturate(1.6);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 52%, transparent 100%);
 }
 
 .topbar button,
@@ -127,6 +144,7 @@ const submit = () => {
     flex: 0 0 auto;
     min-width: 150px;
     justify-content: flex-end;
+    -webkit-app-region: no-drag;
 }
 
 .nav-arrows {

@@ -1,9 +1,9 @@
 {
-  "version": "1.4.12",
-  "notes": "设置新增「启用高级动画」与「液态玻璃」开关（对齐飞牛音乐外观设置）",
+  "version": "1.4.13",
+  "notes": "侧栏 VIP/领取按钮移到名字下方；顶栏滚动穿透；设置分类两栏布局；随机播放改用飞牛音乐图标",
   "publishedAt": "2026-12-18",
   "files": {
-    "darwin-arm64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.12/Cool%20Music-1.4.12-arm64.dmg",
-    "win32-x64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.12/Cool%20Music%20Setup%201.4.12.exe"
+    "darwin-arm64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.13/Cool%20Music-1.4.13-arm64.dmg",
+    "win32-x64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.13/Cool%20Music%20Setup%201.4.13.exe"
   }
 }

@@ -31,7 +31,10 @@
                 <button class="ctrl" :class="{ on: player.mode !== 'loop' }" @click="cycleMode" :title="modeLabel">
                     <svg v-if="player.mode === 'loop'" viewBox="0 0 24 24" width="17" height="17"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 20v-4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                     <svg v-else-if="player.mode === 'single'" viewBox="0 0 24 24" width="17" height="17"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><text x="12" y="16" font-size="8" text-anchor="middle" fill="currentColor" font-weight="700">1</text></svg>
-                    <svg v-else viewBox="0 0 24 24" width="17" height="17"><path d="M4 7h11l-2.5 2.5M20 17H9l2.5-2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M15 7l3 3M9 17l-3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    <!-- 随机播放图标：取飞牛音乐播放器的同款 SVG -->
+                    <svg v-else viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd" clip-rule="evenodd" d="M12.373 17.652c.33-.443.956-.536 1.4-.207.375.279.83.43 1.297.43h1.356c.028 0 .057.003.085.005h4.684a.4.4 0 01.217.735l-5.146 3.328a.626.626 0 01-.965-.525v-1.543h-.23c-.897 0-1.77-.29-2.49-.824a1 1 0 01-.208-1.399zm2.928-15.074c0-.495.549-.794.965-.525l5.146 3.328a.4.4 0 01-.217.735H19.06c-.044.006-.089.01-.134.01H18.3A5.875 5.875 0 0012.427 12c0 .028-.003.056-.005.083a7.872 7.872 0 01-7.871 7.792H3.8a1 1 0 010-2h.75a5.875 5.875 0 000-11.749H3.8a1 1 0 010-2h.75a7.87 7.87 0 016.875 4.036A7.902 7.902 0 0115.3 4.72v-2.14z"/>
+                    </svg>
                 </button>
 
                 <button class="ctrl" @click="player.prev()" title="上一首">
