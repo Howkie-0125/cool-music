@@ -138,8 +138,8 @@ onMounted(async () => {
     display: grid;
     place-items: center;
     color: #fff;
-    background: linear-gradient(135deg, #66d19e, #21c26b);
-    box-shadow: 0 10px 26px rgba(33, 194, 107, 0.28);
+    background: var(--cm-gradient-red);
+    box-shadow: 0 10px 26px rgba(249, 61, 99, 0.26);
 }
 .hero-meta h1 {
     margin: 0 0 6px;
@@ -170,7 +170,7 @@ onMounted(async () => {
 .play-all {
     color: var(--cm-accent-fg);
     background: var(--cm-green);
-    box-shadow: 0 4px 12px rgba(33, 194, 107, 0.3);
+    box-shadow: 0 4px 12px rgba(249, 61, 99, 0.3);
 }
 .play-all:hover:not(:disabled) {
     background: var(--cm-green-hover);

@@ -1,80 +1,125 @@
-# 设计规范（Apple HIG）
+# 设计规范（飞牛音乐视觉 + Apple HIG）
 
-本项目界面遵循 [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/)，
-参考资料来自 [apple-design-skill](https://github.com/dickwu/apple-design-skill)（123 页 HIG 原文 + 整理指南）。
+1.4.9 起，界面视觉参考 **飞牛音乐（fnMusic）** 的音乐界面：紫黑暗色渐变背景、飞牛红主色、
+圆角毛玻璃侧栏与浮动播放胶囊；交互与可访问性继续遵循
+[Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/)。
 
 ## 类型阶梯
 
-依据 `typography.md › Specifications`。桌面端在 HIG 尺寸上收一档，正文保持 macOS 默认 13pt。
-
-| Token | 值 | HIG 对应 |
+| Token | 值 | 说明 |
 |---|---|---|
-| `--type-large-title` | 28px | Large Title 34pt |
-| `--type-title1` | 22px | Title 1 28pt |
-| `--type-title2` | 17px | Title 2 22pt |
-| `--type-title3` | 15px | Title 3 20pt |
-| `--type-headline` | 14px | Headline 17pt |
-| `--type-body` | 13px | Body（macOS 默认） |
-| `--type-callout` | 12px | Callout 16pt |
-| `--type-subhead` | 11.5px | Subhead 15pt |
-| `--type-footnote` | 11px | Footnote 13pt |
-| `--type-caption` | 10px | Caption 12pt（macOS 最小 10pt） |
+| `--type-large-title` | 28px | 页面主标题 |
+| `--type-title1` | 22px | 一级标题 |
+| `--type-title2` | 17px | 二级标题 |
+| `--type-title3` | 15px | 三级标题 |
+| `--type-headline` | 14px | 强调正文 |
+| `--type-body` | 13px | 正文（macOS 默认 13pt） |
+| `--type-callout` | 12px | 辅助正文 |
+| `--type-subhead` | 11.5px | 次级信息 |
+| `--type-footnote` | 11px | 脚注 |
+| `--type-caption` | 10px | 最小字号（macOS 最小 10pt） |
 
 规则：不新增阶梯之外的字号；最小不低于 10px。
 
+## 字体
+
+```css
+--cm-font: 'Montserrat', 'Helvetica Neue', -apple-system, BlinkMacSystemFont,
+           'PingFang SC', 'Microsoft YaHei UI', 'Hiragino Sans GB',
+           'Segoe UI', sans-serif;
+```
+
+- 拉丁文字使用 **Montserrat**（Regular 400 / Medium 500 / SemiBold 600，随应用本地打包，
+  放在 `src/assets/fonts/`，不依赖网络）。
+- 中文回退到 PingFang SC / 微软雅黑。
+- 字体加载用 `@font-face` + `font-display: swap`。
+
 ## 颜色
 
-依据 `color.md`：语义化命名、明暗双套、禁用硬编码系统色。
+### 主色
 
-### 主色分两个 token
-
-| Token | 用途 | 值（浅色） | 对比度 |
+| Token | 用途 | 浅色 | 深色 |
 |---|---|---|---|
-| `--cm-accent` | 填充（按钮背景） | `#D600AF` | 配白字 4.69:1 |
-| `--cm-accent-text` | 文字/图标 | `#AB008C` | 在浅底上 5.93:1 |
+| `--cm-accent` | 主填充（播放键、进度条、开关） | `#F93D63` | `#F93D63` |
+| `--cm-accent-hover` | 悬停 | `#FA637D` | `#FA637D` |
+| `--cm-accent-active` | 按下 | `#D52E55` | `#D52E55` |
+| `--cm-accent-text` | 强调文字 / 图标 | `#C9264B`（5.44:1） | `#FA637D`（6.14:1） |
+| `--cm-accent-fg` | 主色底上的文字/图标 | `#16161A`（5.05:1） | `#16161A` |
+| `--cm-accent-soft` | 浅色填充底 | rgba(249,61,99,.10) | rgba(250,99,125,.16) |
 
-分开的原因：同一个色值用于填充和文字时对比度要求不同。原 `#FF02D0` 配白字仅 3.40:1，不达标。
+> 主色 `#F93D63` 配白字只有 3.57:1，因此主色底上统一用深色文字 `#16161A`（5.05:1）。
+
+### 页面底色
+
+| Token | 浅色 | 深色 |
+|---|---|---|
+| `--cm-layout-bg` | `linear-gradient(#FFFFFF → #F5F4F9)` | `linear-gradient(#2D293A → #14121B)` |
+| `--cm-settings-bg` | `#F5F4F9 → #FFFFFF` | `#14121B → #2E2B39` |
+| `--cm-bg` | `#FFFFFF` | `#16161A` |
+| `--cm-bg-side` | rgba(255,255,255,.72) | rgba(0,0,0,.10) |
+| `--cm-bg-card` | `#FFFFFF` | rgba(255,255,255,.045) |
+| `--cm-bg-hover` | `#F5F4F9` | rgba(255,255,255,.08) |
+| `--cm-bg-active` | `#ECEAF2` | rgba(255,255,255,.12) |
+| `--cm-menu-bg` | rgba(255,255,255,.92) | rgba(18,18,22,.86) |
 
 ### 文字三级
 
-| Token | 浅色 | 对比度 | 深色 | 对比度 |
+| Token | 浅色 | 对比度（白底） | 深色 | 对比度（#16161A 底） |
 |---|---|---|---|---|
-| `--cm-text` | `#1C1C1E` | 15.63:1 | `#FFFFFF` | 18.75:1 |
-| `--cm-text-2` | `#55606E` | 5.87:1 | `#A8B2C1` | 8.75:1 |
-| `--cm-text-3` | `#64707E` | 4.64:1 | `#93A0B0` | 5.77:1 |
+| `--cm-text` | `#16161A` | 18.0:1 | `#FFFFFF` | 18.0:1 |
+| `--cm-text-2` | `#4F5159` | 7.9:1 | rgba(255,255,255,.78) | 11.2:1 |
+| `--cm-text-3` | `#6B6F7A` | 5.0:1 | rgba(255,255,255,.56) | 6.3:1 |
 
-全部 ≥ 4.5:1（`accessibility.md › Vision`）。
+全部 ≥ 4.5:1。
 
-## 间距与圆角
+### 入口卡渐变（首页三卡）
 
-| 体系 | 值 |
+| 变量 | 值 | 白字对比度（最浅端） |
+|---|---|---|
+| `--cm-gradient-red` | `#D52E55 → #A81C3E` | 4.83:1 |
+| `--cm-gradient-purple` | `#6D4BD8 → #4A35C2` | 5.76:1 |
+| `--cm-gradient-blue` | `#2F6FD6 → #234FB0` | 4.81:1 |
+
+## 布局
+
+| 项目 | 值 |
 |---|---|
+| 侧栏（展开） | 229px，外边距 16px，圆角 22px，`backdrop-filter: blur(44px)`，内描边 1px |
+| 侧栏（收起） | 64px |
+| 顶栏 | 76px（`--cm-toolbar-h`），透明；搜索框 44px 高胶囊 |
+| 播放栏 | 72px（`--cm-player-h`），底部 16px 浮动胶囊，圆角 44px，毛玻璃 |
+| 内容区 | 左右 40px，底部 112px（给浮动播放栏留位） |
 | 间距阶梯 | 4 / 8 / 12 / 16 / 20 / 24 / 32 |
-| 圆角 | 6 / 10 / 14 / 22 / pill（同心圆角，外层更大） |
+| 圆角 | 8 / 12 / 16 / 24 / pill（`--cm-radius-sm/--cm-radius/--cm-radius-lg/--cm-radius-xl`） |
+
+### 毛玻璃
+
+- 侧栏：`background: var(--cm-bg-side); backdrop-filter: blur(44px) saturate(1.8);`
+- 播放栏：`background: var(--cm-player-bg-raw); backdrop-filter: blur(28px);`
+- 菜单 / 弹窗：`background: var(--cm-menu-bg); backdrop-filter: blur(28px);`
 
 ## 交互
 
-依据 `buttons.md › Best practices`：
-
-- **命中区**：图标按钮视觉 24px，用 `.hit-32` 类扩展到 32×32（HIG 最小 20pt）
-- **按下态**：所有按钮 `:active` 有 `scale(0.97)`，禁止无反馈
-- **焦点环**：`:focus-visible` 显示 2px 主色描边
+- **命中区**：图标按钮视觉 24px 时用 `.hit-32` 伪元素扩到 32×32。
+- **按下态**：所有按钮 `:active` 有 `scale(0.97)`。
+- **焦点环**：`:focus-visible` 2px 主色描边、offset 2px。
+- **右键菜单**：`.ctx-mask` 透明遮罩 + `.ctx-menu` 固定定位（`z-index: 340`）。
+- **空状态**：列表为空时给一句引导文案。
 
 ## 校验方法
 
-改动颜色后必须复核对比度：
+改动颜色后复核对比度：
 
 ```bash
 python3 - <<'PY'
-def lum(rgb):
-    r,g,b=[c/255 for c in rgb]
+def lum(h):
+    h=h.lstrip('#'); r,g,b=[int(h[i:i+2],16)/255 for i in (0,2,4)]
     f=lambda c: c/12.92 if c<=0.03928 else ((c+0.055)/1.055)**2.4
     return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b)
 def ratio(a,b):
     la,lb=lum(a),lum(b); hi,lo=max(la,lb),min(la,lb)
     return (hi+0.05)/(lo+0.05)
-print(ratio((171,0,140),(239,240,245)))  # 应 >= 4.5
+for fg,bg in [('#FFFFFF','#F93D63'),('#16161A','#F93D63'),('#6B6F7A','#FFFFFF')]:
+    print(fg,bg,round(ratio(fg,bg),2))
 PY
 ```
-
-也可以直接用 skill 自带的 `scripts/contrast.mjs`。

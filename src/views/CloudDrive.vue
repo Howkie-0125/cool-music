@@ -209,7 +209,7 @@ onMounted(load);
 .cs-fill {
     height: 100%;
     border-radius: 3px;
-    background: linear-gradient(90deg, #66d19e, var(--cm-green));
+    background: linear-gradient(90deg, var(--cm-accent-hover), var(--cm-accent));
     transition: width 0.3s;
 }
 .cs-text {

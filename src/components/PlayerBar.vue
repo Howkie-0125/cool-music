@@ -215,14 +215,18 @@ const startVol = (e) => {
 <style scoped>
 .player {
     position: relative;
-    flex: 0 0 var(--cm-player-h);
+    width: 100%;
+    max-width: 1040px;
     height: var(--cm-player-h);
     display: grid;
-    grid-template-columns: minmax(220px, 1fr) minmax(320px, 1.3fr) minmax(200px, 1fr);
+    grid-template-columns: minmax(210px, 1fr) minmax(320px, 1.4fr) minmax(220px, 1fr);
     align-items: center;
-    gap: 20px;
-    padding: 0 30px;
-    background: var(--cm-player-bg-raw, rgba(255, 255, 255, 0.82));
+    gap: 16px;
+    padding: 0 20px;
+    background: var(--cm-player-bg-raw);
+    border: 1px solid var(--cm-side-border);
+    border-radius: 44px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.26);
     transition: background 0.25s, border-color 0.25s;
     z-index: 120;
 }
@@ -233,7 +237,12 @@ const startVol = (e) => {
 */
 .player.fs-wide {
     /* 全屏时音乐功能区背景透明，直接压在全屏海报上 */
+    max-width: none;
+    height: 88px;
     background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
     backdrop-filter: none;
     border-top: 1px solid rgba(255, 255, 255, 0.06);
     grid-template-columns: minmax(260px, 0.9fr) minmax(520px, 2.6fr) minmax(220px, 0.9fr);
@@ -250,14 +259,14 @@ const startVol = (e) => {
     color: rgba(255, 255, 255, 0.6) !important;
 }
 .player.fs-wide .quality-btn {
-    color: #7ff0b0;
-    border-color: rgba(127, 240, 176, 0.5);
+    color: #ffb0c0;
+    border-color: rgba(255, 176, 192, 0.5);
 }
 .player.fs-wide .like-btn {
     color: rgba(255, 255, 255, 0.72);
 }
 .player.fs-wide .like-btn.liked {
-    color: #ff7f9e;
+    color: #ff8aa0;
 }
 .player.fs-wide .lyric-btn {
     color: rgba(255, 255, 255, 0.78);
@@ -268,9 +277,9 @@ const startVol = (e) => {
     background: rgba(255, 255, 255, 0.12);
 }
 .player.fs-wide .lyric-btn.on {
-    color: #7ff0b0;
-    border-color: rgba(127, 240, 176, 0.5);
-    background: rgba(127, 240, 176, 0.12);
+    color: #ffb0c0;
+    border-color: rgba(255, 176, 192, 0.5);
+    background: rgba(255, 176, 192, 0.12);
 }
 .player.fs-wide .ctrl {
     color: rgba(255, 255, 255, 0.72);
@@ -313,11 +322,11 @@ const startVol = (e) => {
 }
 .cover-wrap {
     position: relative;
-    width: 54px;
-    height: 54px;
-    border-radius: var(--cm-radius-lg);
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
     overflow: hidden;
-    flex: 0 0 54px;
+    flex: 0 0 42px;
     cursor: pointer;
     background: var(--cm-bg-active);
 }
@@ -357,14 +366,14 @@ const startVol = (e) => {
     flex: 1;
 }
 .p-name {
-    font-size: var(--type-title3);
+    font-size: 15px;
     font-weight: 600;
     margin-bottom: 3px;
     color: var(--cm-text);
     letter-spacing: -0.1px;
 }
 .p-artist {
-    font-size: var(--type-callout);
+    font-size: 11px;
     color: var(--cm-text-3);
 }
 
@@ -380,11 +389,11 @@ const startVol = (e) => {
 }
 .like-btn:hover:not(:disabled) {
     background: var(--cm-bg-hover);
-    color: #ef5b7b;
+    color: var(--cm-accent);
     transform: scale(1.08);
 }
 .like-btn.liked {
-    color: #ef5b7b;
+    color: var(--cm-accent);
 }
 .like-btn:disabled {
     opacity: 0.4;
@@ -459,7 +468,7 @@ const startVol = (e) => {
     place-items: center;
     color: var(--cm-accent-fg);
     background: var(--cm-green);
-    box-shadow: 0 8px 20px rgba(34, 197, 94, 0.28);
+    box-shadow: 0 8px 20px rgba(249, 61, 99, 0.32);
     transition: transform 0.14s, background 0.15s, box-shadow 0.18s;
 }
 .play-btn:hover {

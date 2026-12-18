@@ -1,9 +1,9 @@
 {
-  "version": "1.4.8",
-  "notes": "更新源新增 GitHub 选项；修复打包配置的 electronDist 路径",
-  "publishedAt": "2026-12-15",
+  "version": "1.4.9",
+  "notes": "界面按飞牛音乐重做：深色渐变背景、飞牛红主色、毛玻璃侧栏与浮动播放栏、Montserrat 字体",
+  "publishedAt": "2026-12-18",
   "files": {
-    "darwin-arm64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.8/Cool%20Music-1.4.8-arm64.dmg",
-    "win32-x64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.8/Cool%20Music%20Setup%201.4.8.exe"
+    "darwin-arm64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.9/Cool%20Music-1.4.9-arm64.dmg",
+    "win32-x64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.9/Cool%20Music%20Setup%201.4.9.exe"
   }
 }

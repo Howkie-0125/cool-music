@@ -28,6 +28,12 @@
                     <svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </button>
             </div>
+            <button class="tb-btn settings-btn hit-32" :class="{ active: $route.name === 'settings' }" title="设置" @click="router.push('/settings')">
+                <svg viewBox="0 0 24 24" width="17" height="17">
+                    <path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                    <path d="M19.1 13.4a7.4 7.4 0 0 0 0-2.8l1.6-1.2-1.8-3.1-1.9.8a7.5 7.5 0 0 0-2.4-1.4L14.3 3h-3.6l-.3 2.7a7.5 7.5 0 0 0-2.4 1.4l-1.9-.8-1.8 3.1 1.6 1.2a7.4 7.4 0 0 0 0 2.8L4.3 14.6l1.8 3.1 1.9-.8a7.5 7.5 0 0 0 2.4 1.4l.3 2.7h3.6l.3-2.7a7.5 7.5 0 0 0 2.4-1.4l1.9.8 1.8-3.1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                </svg>
+            </button>
         </div>
     </header>
 </template>
@@ -50,13 +56,13 @@ const submit = () => {
 
 <style scoped>
 .topbar {
-    height: 70px;
-    flex: 0 0 70px;
+    height: 76px;
+    flex: 0 0 76px;
     display: flex;
     align-items: center;
     gap: 14px;
-    padding: 0 30px;
-    background: var(--cm-bg-raw, rgba(248, 249, 250, 0.82));
+    padding: 0 40px;
+    background: transparent;
     -webkit-app-region: drag;
 }
 
@@ -82,12 +88,12 @@ const submit = () => {
     display: flex;
     align-items: center;
     gap: 10px;
-    width: min(440px, 100%);
-    height: 40px;
-    padding: 0 16px;
-    border-radius: var(--cm-radius-pill);
+    width: min(420px, 100%);
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 22px;
     background: var(--cm-bg-card);
-    border: 1px solid transparent;
+    border: 1px solid var(--cm-line);
     color: var(--cm-text-3);
     transition: border-color 0.18s, box-shadow 0.18s, background 0.18s;
 }
@@ -97,7 +103,7 @@ const submit = () => {
 }
 .search-box input {
     flex: 1;
-    font-size: var(--type-headline);
+    font-size: 14px;
     color: var(--cm-text);
 }
 .search-box input::placeholder {
@@ -117,7 +123,7 @@ const submit = () => {
 .tb-right {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     flex: 0 0 auto;
     min-width: 150px;
     justify-content: flex-end;
@@ -125,10 +131,11 @@ const submit = () => {
 
 .nav-arrows {
     display: flex;
-    gap: 4px;
+    gap: 2px;
 }
 
-.arrow {
+.arrow,
+.tb-btn {
     width: 32px;
     height: 32px;
     border-radius: 50%;
@@ -137,12 +144,18 @@ const submit = () => {
     color: var(--cm-text-2);
     transition: background 0.15s, color 0.15s;
 }
-.arrow:hover:not(:disabled) {
+.arrow:hover:not(:disabled),
+.tb-btn:hover {
     background: var(--cm-bg-hover);
     color: var(--cm-text);
 }
 .arrow:disabled {
-    color: #d3d8de;
+    color: var(--cm-text-3);
+    opacity: 0.35;
     cursor: default;
+}
+.tb-btn.active {
+    color: var(--cm-accent-text);
+    background: var(--cm-accent-soft);
 }
 </style>

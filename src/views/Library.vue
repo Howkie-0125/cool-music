@@ -211,15 +211,16 @@ onMounted(() => auth.refreshVip());
     font-size: var(--type-callout);
     font-weight: 600;
     color: #fff;
-    background: linear-gradient(135deg, #4ade80, var(--cm-accent));
-    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.28);
+    background: var(--cm-gradient-red);
+    box-shadow: 0 4px 12px rgba(249, 61, 99, 0.28);
     transition: transform 0.12s, opacity 0.15s;
 }
 .uc-claim:hover:not(:disabled) {
     transform: translateY(-1px);
 }
 .uc-claim:disabled {
-    background: #d9dde2;
+    background: var(--cm-bg-active);
+    color: var(--cm-text-3);
     box-shadow: none;
     cursor: default;
 }
@@ -287,13 +288,13 @@ onMounted(() => auth.refreshVip());
     border-radius: var(--cm-radius);
     display: grid;
     place-items: center;
-    background: linear-gradient(140deg, #eef6f1, #e3f1ea);
+    background: var(--cm-bg-hover);
     color: var(--cm-text-3);
     margin-bottom: 8px;
     overflow: hidden;
 }
 .mp-cover.like {
-    background: linear-gradient(135deg, #4ade80, #16a34a);
+    background: var(--cm-gradient-red);
     color: #fff;
 }
 .mp-name {

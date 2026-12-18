@@ -185,7 +185,7 @@ watch(() => route.fullPath, load);
     height: 100%;
     display: grid;
     place-items: center;
-    background: linear-gradient(135deg, #4ade80, #16a34a);
+    background: var(--cm-gradient-red);
 }
 .pl-cover-ph {
     width: 100%;

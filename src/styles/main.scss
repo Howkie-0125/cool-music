@@ -1,73 +1,96 @@
 /* src/styles/main.scss —— Cool Music 设计系统
  *
- * 依据 Apple Human Interface Guidelines（HIG）：
- *   - typography.md       类型阶梯与最小字号
- *   - color.md            语义色、禁用硬编码系统色、明暗双套
- *   - accessibility.md    4.5:1 对比度、44pt 命中区
- *   - layout.md           视觉层级、留白
- *   - designing-for-macos.md  大屏信息密度、窗口可调整
+ * 视觉规范来自飞牛音乐（fnMusic）音乐界面：
+ *   - 深色为默认：紫黑暗色渐变底 (#2d293a → #14121b)
+ *   - 主色：飞牛红 #f93d63 / #fa637d
+ *   - 侧栏 / 播放栏：半透明毛玻璃圆角浮层（Floating-bg + 细描边）
+ *   - 字体：Montserrat（拉丁）+ 系统中文回退
+ *   - 圆角：10 / 24 / 32 三档（对应 Semi Design 的 small / medium / large）
  *
- * 所有数值均标注来源类型：
- *   [Apple]    HIG 明文规定
- *   [Computed] 由本文件的值按 WCAG 公式算出
- *   [Sugg]     本项目的选择（Apple 未给具体值）
+ * 同时保留 Apple HIG 的可访问性约束：正文对比度 ≥4.5:1、键盘焦点可见、
+ * 图标按钮 32px 命中区。
  */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
+@font-face {
+    font-family: 'Montserrat';
+    src: url('../assets/fonts/Montserrat-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Montserrat';
+    src: url('../assets/fonts/Montserrat-Medium.ttf') format('truetype');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Montserrat';
+    src: url('../assets/fonts/Montserrat-SemiBold.ttf') format('truetype');
+    font-weight: 600 700;
+    font-style: normal;
+    font-display: swap;
+}
 
 :root {
-    /* ===== 品牌色 =====
-     * 原洋红 #FF02D0 配白字仅 3.40:1，低于 HIG 的 4.5:1 门槛。
-     * 加深到 #D600AF 后达到 4.69:1 [Computed]，视觉仍是同色系。
-     */
-    /* Alger 风格绿。注意：绿底配白字仅 2.28:1，Alger 自己用的是黑字（9.22:1）。
-       这里填充色配深色文字，文字场景用加深版 #15803D（5.02:1）。 */
-    --cm-accent: #22c55e;
-    --cm-accent-hover: #16a34a;
-    --cm-accent-text: #15803d;     /* 绿文字在白底 5.02:1 [Computed] */
-    --cm-accent-fg: #052e16;       /* 绿底上的文字色 [Computed 9.2:1] */
-    --cm-accent-soft: rgba(34, 197, 94, 0.12);
-    --cm-accent-line: rgba(34, 197, 94, 0.30);
+    /* ===== 品牌色（飞牛音乐 red accent）===== */
+    --cm-accent: #f93d63;          /* 主填充色 */
+    --cm-accent-hover: #fa637d;
+    --cm-accent-active: #d52e55;
+    --cm-accent-text: #c9264b;     /* 浅底上的强调文字 [Computed 5.5:1 on #fff] */
+    --cm-accent-fg: #16161a;       /* 主色底上的文字（红底深字 5.0:1） */
+    --cm-accent-soft: rgba(249, 61, 99, 0.10);
+    --cm-accent-line: rgba(249, 61, 99, 0.35);
     /* 兼容旧变量名（大量组件在用 --cm-green） */
     --cm-green: var(--cm-accent);
     --cm-green-hover: var(--cm-accent-hover);
     --cm-green-soft: var(--cm-accent-soft);
     --cm-green-line: var(--cm-accent-line);
 
-    /* ===== 浅色主题（语义化命名，对应 HIG 的 label / separator / background）===== */
-    /* Alger light 色阶：fff / f8f9fa / e9ecef / dee2e6 */
-    --cm-bg: #f8f9fa;
-    --cm-bg-side: #ffffff;
+    /* ===== 浅色主题 ===== */
+    --cm-bg: #ffffff;
+    --cm-bg-side: rgba(255, 255, 255, 0.72);
+    --cm-side-border: rgba(22, 22, 26, 0.08);
     --cm-bg-card: #ffffff;
-    --cm-bg-hover: #f1f3f5;
-    --cm-bg-active: #e9ecef;
+    --cm-bg-hover: #f5f4f9;
+    --cm-bg-active: #eceaf2;
     --cm-player-bg: #ffffff;
-    /* 毛玻璃用的半透明底（Alger 风格：内容透出，制造层次）*/
-    --cm-bg-raw: rgba(248, 249, 250, 0.80);
-    --cm-player-bg-raw: rgba(255, 255, 255, 0.82);
+    --cm-bg-raw: rgba(255, 255, 255, 0.78);
+    --cm-player-bg-raw: rgba(255, 255, 255, 0.76);
+    --cm-menu-bg: rgba(255, 255, 255, 0.92);
+    /* 页面背景渐变（飞牛音乐版式） */
+    --cm-layout-bg: linear-gradient(to bottom, #ffffff 0%, #f5f4f9 100%);
+    --cm-settings-bg: linear-gradient(180deg, #f5f4f9 0%, #ffffff 100%);
+    /* 首页三张入口卡的渐变 */
+    --cm-gradient-red: linear-gradient(135deg, #d52e55 0%, #a81c3e 100%);
+    --cm-gradient-purple: linear-gradient(135deg, #6d4bd8 0%, #4a35c2 100%);
+    --cm-gradient-blue: linear-gradient(135deg, #2f6fd6 0%, #234fb0 100%);
 
-    /* Zinc 色阶（Alger 深色也走中性灰）*/
-    --cm-text: #18181b;            /* 17.72:1 [Computed] */
-    --cm-text-2: #52525b;          /* 7.73:1 [Computed] */
-    --cm-text-3: #71717a;          /* 4.83:1 [Computed] */
-    --cm-line: #e4e4e7;
+    --cm-text: #16161a;
+    --cm-text-2: #4f5159;
+    --cm-text-3: #6b6f7a;
+    --cm-line: rgba(22, 22, 26, 0.08);
+    --cm-line-strong: rgba(22, 22, 26, 0.14);
 
     /* ===== 布局 ===== */
-    --cm-player-h: 88px;
-    --cm-side-w: 240px;
+    --cm-player-h: 72px;
+    --cm-side-w: 229px;
+    --cm-toolbar-h: 76px;
 
-    /* ===== 阴影（HIG 建议克制，靠层级而非重阴影）===== */
+    /* ===== 阴影 ===== */
     --cm-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.04);
     --cm-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.04);
     --cm-shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.12);
 
-    /* ===== 圆角（HIG 同心圆角：外 22 / 内 14 / 小 10）[Sugg] ===== */
-    --cm-radius-sm: 6px;
-    --cm-radius: 10px;
-    --cm-radius-lg: 14px;
-    --cm-radius-xl: 22px;
+    /* ===== 圆角（10 / 16 / 24 三档，贴近 Semi medium=24）===== */
+    --cm-radius-sm: 8px;
+    --cm-radius: 12px;
+    --cm-radius-lg: 16px;
+    --cm-radius-xl: 24px;
     --cm-radius-pill: 999px;
 
-    /* ===== 间距阶梯（4 的倍数）[Sugg] ===== */
+    /* ===== 间距阶梯（4 的倍数）===== */
     --sp-1: 4px;
     --sp-2: 8px;
     --sp-3: 12px;
@@ -76,25 +99,22 @@
     --sp-6: 24px;
     --sp-8: 32px;
 
-    /* ===== 字体 =====
-     * HIG typography.md：不要内嵌系统字体，web 用系统字体栈。
-     * macOS 默认 13pt，最小 10pt。
-     */
-    --cm-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter',
+    /* ===== 字体（飞牛音乐：Montserrat + 系统回退）===== */
+    --cm-font: 'Montserrat', 'Helvetica Neue', -apple-system, BlinkMacSystemFont,
                'PingFang SC', 'Microsoft YaHei UI', 'Hiragino Sans GB',
                'Segoe UI', sans-serif;
 
-    /* ===== 类型阶梯（对应 HIG Type Scale，单位 pt→px 1:1）===== */
-    --type-large-title: 28px;      /* HIG Large Title 34pt，桌面端收一档 [Sugg] */
-    --type-title1: 22px;           /* Title 1 28pt */
-    --type-title2: 17px;           /* Title 2 22pt，桌面收一档 */
-    --type-title3: 15px;           /* Title 3 20pt */
-    --type-headline: 14px;         /* Headline 17pt */
-    --type-body: 13px;             /* Body：macOS 默认 13pt [Apple] */
-    --type-callout: 12px;          /* Callout 16pt */
-    --type-subhead: 11.5px;        /* Subhead 15pt */
-    --type-footnote: 11px;         /* Footnote 13pt */
-    --type-caption: 10px;          /* Caption 12pt，不低于 macOS 最小 10pt [Apple] */
+    /* ===== 类型阶梯 ===== */
+    --type-large-title: 28px;
+    --type-title1: 22px;
+    --type-title2: 17px;
+    --type-title3: 15px;
+    --type-headline: 14px;
+    --type-body: 13px;
+    --type-callout: 12px;
+    --type-subhead: 11.5px;
+    --type-footnote: 11px;
+    --type-caption: 10px;
 
     --cm-lyric-size: 17px;
 }
@@ -132,7 +152,6 @@ button {
     cursor: pointer;
     padding: 0;
     outline: none;
-    /* HIG buttons.md：自定义按钮必须有按下态 */
     transition: transform 0.08s ease, background-color 0.15s ease, opacity 0.15s ease;
 }
 
@@ -152,40 +171,41 @@ input {
     color: inherit;
 }
 
+input::placeholder {
+    color: var(--cm-text-3);
+}
+
 a {
     color: inherit;
     text-decoration: none;
 }
 
-/* ===== Alger 风格的毛玻璃材质 =====
- * 参考 AlgerMusicPlayer：播放栏、顶栏、弹窗都用 backdrop-filter 制造层次，
- * 让内容在滚动时"穿过"半透明表面，比纯色块更有空间感。
+/* ===== 毛玻璃材质（飞牛音乐风格）=====
+ * 侧栏 backdrop-blur 44px、顶栏/播放栏/弹窗半透明 + 模糊。
  */
 .glass {
-    background: rgba(255, 255, 255, 0.72);
-    backdrop-filter: blur(20px) saturate(1.8);
-    -webkit-backdrop-filter: blur(20px) saturate(1.8);
-}
-[data-theme='dark'] .glass {
-    background: rgba(10, 10, 10, 0.72);
+    background: var(--cm-bg-raw);
+    backdrop-filter: blur(44px) saturate(1.8);
+    -webkit-backdrop-filter: blur(44px) saturate(1.8);
 }
 
 /* 顶栏与播放栏统一毛玻璃 */
 .topbar,
 .player:not(.fs-wide) {
-    backdrop-filter: blur(20px) saturate(1.8);
-    -webkit-backdrop-filter: blur(20px) saturate(1.8);
+    backdrop-filter: blur(28px) saturate(1.8);
+    -webkit-backdrop-filter: blur(28px) saturate(1.8);
 }
 
-/* 浮层（菜单、弹窗）用更强的模糊 + 细描边，Alger 的典型做法 */
+/* 浮层（菜单、弹窗）用更强的模糊 + 细描边 */
 .popover,
 .menu,
 .ctx-menu,
 .um-box,
 .pm-box,
 .rm-box {
-    backdrop-filter: blur(24px) saturate(1.8);
-    -webkit-backdrop-filter: blur(24px) saturate(1.8);
+    background: var(--cm-menu-bg);
+    backdrop-filter: blur(28px) saturate(1.8);
+    -webkit-backdrop-filter: blur(28px) saturate(1.8);
     box-shadow:
         0 8px 32px rgba(0, 0, 0, 0.12),
         0 0 0 1px rgba(0, 0, 0, 0.04);
@@ -197,15 +217,11 @@ a {
 [data-theme='dark'] .pm-box,
 [data-theme='dark'] .rm-box {
     box-shadow:
-        0 8px 32px rgba(0, 0, 0, 0.6),
+        0 8px 32px rgba(0, 0, 0, 0.55),
         0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 
-/* HIG accessibility.md / buttons.md：
- * macOS 命中区理想 28×28pt、最小 20×20pt。
- * 很多图标按钮视觉上只有 24px，这里用伪元素把可点击范围扩到 32×32，
- * 不改变视觉大小，但更容易点中（HIG 的「enough space around a button」）。
- */
+/* 图标按钮 32px 命中区（HIG） */
 button.hit-32 {
     position: relative;
 }
@@ -220,7 +236,7 @@ button.hit-32::after {
     border-radius: inherit;
 }
 
-/* HIG accessibility.md：键盘可达，焦点可见 */
+/* 键盘可达，焦点可见 */
 :focus-visible {
     outline: 2px solid var(--cm-accent);
     outline-offset: 2px;
@@ -261,38 +277,43 @@ button.hit-32::after {
     opacity: 0;
 }
 
-/* ===== 深色主题（HIG color.md：明暗两套，均需达标）===== */
+/* ===== 深色主题（飞牛音乐 dark palette）===== */
 [data-theme='dark'] {
-    /* Alger dark 色阶：000 / 161616 / 2d2d2d / 3d3d3d */
-    --cm-bg: #000000;
-    --cm-bg-side: #000000;
-    --cm-bg-card: #161616;
-    --cm-bg-hover: #1f1f1f;
-    --cm-bg-active: #2d2d2d;
-    --cm-player-bg: #0a0a0a;
-    --cm-bg-raw: rgba(0, 0, 0, 0.78);
-    --cm-player-bg-raw: rgba(10, 10, 10, 0.82);
+    --cm-bg: #16161a;
+    --cm-bg-side: rgba(0, 0, 0, 0.10);
+    --cm-side-border: rgba(255, 255, 255, 0.12);
+    --cm-bg-card: rgba(255, 255, 255, 0.045);
+    --cm-bg-hover: rgba(255, 255, 255, 0.08);
+    --cm-bg-active: rgba(255, 255, 255, 0.12);
+    --cm-player-bg: #14121b;
+    --cm-bg-raw: rgba(22, 22, 26, 0.62);
+    --cm-player-bg-raw: rgba(0, 0, 0, 0.22);
+    --cm-menu-bg: rgba(18, 18, 22, 0.86);
+    --cm-layout-bg: linear-gradient(to bottom, #2d293a 0%, #14121b 100%);
+    --cm-settings-bg: linear-gradient(180deg, #14121b 0%, #2e2b39 100%);
 
-    --cm-text: #ffffff;            /* 21:1 [Computed] */
-    --cm-text-2: #a1a1aa;          /* 8.19:1 [Computed] */
-    --cm-text-3: #8b8b94;          /* 6.22:1 底 / 5.36:1 卡片 [Computed] */
-    --cm-line: #2d2d2d;
+    --cm-text: #ffffff;
+    --cm-text-2: rgba(255, 255, 255, 0.78);
+    --cm-text-3: rgba(255, 255, 255, 0.56);
+    --cm-line: rgba(255, 255, 255, 0.08);
+    --cm-line-strong: rgba(255, 255, 255, 0.14);
 
-    /* 深色下绿色提亮（纯黑上 9.22:1，非常清晰）*/
-    --cm-accent: #22c55e;
-    --cm-accent-hover: #2ee06a;
-    --cm-accent-text: #4ade80;     /* 深色底上更亮的绿 */
-    --cm-accent-fg: #052e16;
-    --cm-accent-soft: rgba(34, 197, 94, 0.15);
-    --cm-accent-line: rgba(34, 197, 94, 0.35);
+    /* 深色下提亮的红 */
+    --cm-accent: #f93d63;
+    --cm-accent-hover: #fa637d;
+    --cm-accent-active: #d52e55;
+    --cm-accent-text: #fa637d;
+    --cm-accent-fg: #16161a;
+    --cm-accent-soft: rgba(250, 99, 125, 0.16);
+    --cm-accent-line: rgba(250, 99, 125, 0.4);
     --cm-green: var(--cm-accent);
     --cm-green-hover: var(--cm-accent-hover);
     --cm-green-soft: var(--cm-accent-soft);
     --cm-green-line: var(--cm-accent-line);
 
-    --cm-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.4);
-    --cm-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.4);
-    --cm-shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.6);
+    --cm-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.3);
+    --cm-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.3);
+    --cm-shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.55);
 }
 
 [data-theme='dark'] body {
@@ -306,13 +327,9 @@ button.hit-32::after {
 [data-theme='dark'] .queue-block,
 [data-theme='dark'] .login-card,
 [data-theme='dark'] .my-playlists,
-[data-theme='dark'] .entry-card,
 [data-theme='dark'] .cl-storage,
 [data-theme='dark'] .panel,
-[data-theme='dark'] .menu,
 [data-theme='dark'] .ap-profile,
-[data-theme='dark'] .pm-box,
-[data-theme='dark'] .rm-box,
 [data-theme='dark'] .lm-box {
     background: var(--cm-bg-card);
     border-color: var(--cm-line);
@@ -323,13 +340,13 @@ button.hit-32::after {
 }
 [data-theme='dark'] .bar-bg,
 [data-theme='dark'] .vol-bg {
-    background: #3d3d3d;
+    background: rgba(255, 255, 255, 0.14);
 }
 [data-theme='dark'] .seg {
-    background: #1f1f1f;
+    background: rgba(255, 255, 255, 0.06);
 }
 [data-theme='dark'] .seg-btn.on {
-    background: #2d2d2d;
+    background: rgba(255, 255, 255, 0.12);
 }
 [data-theme='dark'] .chip {
     background: var(--cm-bg-card);
@@ -337,32 +354,32 @@ button.hit-32::after {
 }
 [data-theme='dark'] .sk-row,
 [data-theme='dark'] .sk-card {
-    background: linear-gradient(100deg, #161616, #242424, #161616);
+    background: linear-gradient(100deg, #1c1c22, #2a2a33, #1c1c22);
     background-size: 200% 100%;
 }
 [data-theme='dark'] .qr-box,
 [data-theme='dark'] .mp-cover {
-    background: #1f1f1f;
+    background: rgba(255, 255, 255, 0.06);
     border-color: var(--cm-line);
 }
 [data-theme='dark'] .pg-input,
 [data-theme='dark'] .ctx-menu,
 [data-theme='dark'] .um-box {
-    background: var(--cm-bg-card);
+    background: var(--cm-menu-bg);
 }
 [data-theme='dark'] .uc-record,
 [data-theme='dark'] .upd-btn,
 [data-theme='dark'] .pg-btn,
 [data-theme='dark'] .pg-go,
 [data-theme='dark'] .ap-logout {
-    border-color: var(--cm-line);
+    border-color: var(--cm-line-strong);
 }
 
 /* 歌词字号档位 */
 [data-lyric-size='small'] { --cm-lyric-size: 14px; }
 [data-lyric-size='large'] { --cm-lyric-size: 21px; }
 
-/* 页面标题层级统一（HIG typography.md：层级清晰、少字体族） */
+/* 页面标题层级统一 */
 .page-title,
 .block-head h2,
 .mp-head h2,

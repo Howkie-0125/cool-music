@@ -13,7 +13,9 @@
                     </transition>
                 </router-view>
             </main>
-            <PlayerBar :fullscreen="fullscreen" @fullscreen="toggleFullscreen" />
+            <div class="player-dock" :class="{ 'is-fs': fullscreen }">
+                <PlayerBar :fullscreen="fullscreen" @fullscreen="toggleFullscreen" />
+            </div>
         </div>
 
         <!-- 全屏播放：铺满整个窗口（隐藏侧栏与内容区），底部控制条展开为整宽 -->
@@ -270,7 +272,7 @@ onUnmounted(() => {
     flex-direction: row;
     height: 100vh;
     overflow: hidden;
-    background: var(--cm-bg);
+    background: var(--cm-layout-bg);
 }
 
 /* 全屏播放：隐藏侧栏，让全屏层铺满整个窗口 */
@@ -284,6 +286,7 @@ onUnmounted(() => {
 
 /* 右侧容器：顶栏 + 内容 + 播放栏 */
 .app-right {
+    position: relative;
     flex: 1;
     min-width: 0;
     display: flex;
@@ -296,8 +299,29 @@ onUnmounted(() => {
     min-width: 0;
     overflow-y: auto;
     overflow-x: hidden;
-    background: var(--cm-bg);
-    padding: 0 24px 24px;
+    background: transparent;
+    padding: 0 40px 112px;
+}
+
+/* 播放栏浮在内容之上：底部 16px 的毛玻璃胶囊 */
+.player-dock {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 16px;
+    z-index: 120;
+    display: flex;
+    justify-content: center;
+    padding: 0 24px;
+    pointer-events: none;
+}
+.player-dock > * {
+    pointer-events: auto;
+}
+/* 全屏模式：胶囊铺满整宽，由 PlayerBar.fs-wide 透明化 */
+.player-dock.is-fs {
+    bottom: 0;
+    padding: 0;
 }
 
 </style>

@@ -87,8 +87,6 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { usePlaylistStore } from '@/stores/playlist';
-import { useSettingsStore } from '@/stores/settings';
-import logoBlack from '@/assets/mark-dark.svg';
 import logoWhite from '@/assets/mark-white.svg';
 
 const props = defineProps({ visible: { type: Boolean, default: false } });
@@ -96,13 +94,13 @@ const emit = defineEmits(['close', 'logged-in']);
 
 const auth = useAuthStore();
 const playlistStore = usePlaylistStore();
-const settings = useSettingsStore();
 
 const mode = ref('qr');
 const phoneMobile = ref('');
 const phoneCode = ref('');
 
-const logoSrc = computed(() => (settings.isDark ? logoWhite : logoBlack));
+// 左侧品牌面板固定深色（对齐飞牛音乐登录页），因此始终用白色 logo
+const logoSrc = computed(() => logoWhite);
 
 const codeBtnText = computed(() => {
     if (auth.phone.sending) return '发送中';
@@ -179,7 +177,7 @@ onUnmounted(() => {
     max-width: calc(100vw - 64px);
     display: flex;
     border-radius: var(--cm-radius-lg);
-    background: #fff;
+    background: var(--cm-menu-bg);
     box-shadow: 0 24px 64px rgba(10, 16, 26, 0.28);
     overflow: hidden;
     animation: pop 0.18s ease;
@@ -210,7 +208,7 @@ onUnmounted(() => {
     width: 280px;
     flex: 0 0 280px;
     padding: 34px 28px;
-    background: linear-gradient(160deg, #f3fbf7, #eaf6f0);
+    background: linear-gradient(160deg, #241f36 0%, #14121b 100%);
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -225,18 +223,18 @@ onUnmounted(() => {
     margin: 0 0 6px;
     font-size: var(--type-title2);
     font-weight: 700;
-    color: var(--cm-text);
+    color: #fff;
 }
 .lm-side p {
     margin: 0 0 18px;
     font-size: var(--type-callout);
-    color: var(--cm-text-2);
+    color: rgba(255, 255, 255, 0.72);
 }
 .lm-list {
     margin: 0;
     padding-left: 16px;
     font-size: var(--type-callout);
-    color: var(--cm-text-2);
+    color: rgba(255, 255, 255, 0.72);
     line-height: 2;
 }
 
@@ -265,7 +263,7 @@ onUnmounted(() => {
     transition: background 0.15s, color 0.15s;
 }
 .login-tabs .tab.on {
-    background: #fff;
+    background: var(--cm-bg-card);
     color: var(--cm-accent-text);
     font-weight: 600;
     box-shadow: 0 1px 5px rgba(20, 30, 45, 0.1);
@@ -339,7 +337,7 @@ onUnmounted(() => {
     transition: border-color 0.15s, background 0.15s;
 }
 .ph-field:focus-within {
-    background: #fff;
+    background: var(--cm-bg-card);
     border-color: var(--cm-green-line);
 }
 .ph-prefix {

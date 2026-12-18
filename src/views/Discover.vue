@@ -259,10 +259,10 @@ onMounted(async () => {
 }
 
 .hero {
-    padding: 8px 4px 20px;
+    padding: 10px 4px 22px;
 }
 .hero-text h1 {
-    margin: 0 0 8px;
+    margin: 0 0 9px;
     font-size: var(--type-large-title);
     font-weight: 600;
     letter-spacing: -0.6px;
@@ -278,16 +278,17 @@ onMounted(async () => {
 .entry-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 14px;
-    margin-bottom: 30px;
+    gap: 16px;
+    margin-bottom: 34px;
 }
 .entry-card {
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 20px 22px;
-    border-radius: var(--cm-radius-lg);
+    gap: 15px;
+    padding: 19px 21px;
+    border-radius: var(--cm-radius-xl);
     background: var(--cm-bg-card);
+    border: 1px solid var(--cm-line);
     box-shadow: var(--cm-shadow-card);
     text-align: left;
     cursor: pointer;
@@ -295,32 +296,52 @@ onMounted(async () => {
 }
 .entry-card:hover {
     transform: translateY(-2px);
-    box-shadow: var(--cm-shadow-lg);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.24);
 }
 .entry-card.busy {
     opacity: 0.6;
     cursor: default;
 }
+
+/* 三张入口卡使用飞牛音乐的渐变配色：红 / 紫 / 蓝 */
+.entry-card.private {
+    background: var(--cm-gradient-red);
+    border-color: transparent;
+    box-shadow: 0 12px 32px rgba(249, 61, 99, 0.24);
+}
+.entry-card.daily {
+    background: var(--cm-gradient-purple);
+    border-color: transparent;
+    box-shadow: 0 12px 32px rgba(91, 63, 224, 0.22);
+}
+.entry-card.ranking {
+    background: var(--cm-gradient-blue);
+    border-color: transparent;
+    box-shadow: 0 12px 32px rgba(43, 95, 217, 0.22);
+}
+.entry-card.private .ec-title,
+.entry-card.daily .ec-title,
+.entry-card.ranking .ec-title {
+    color: #fff;
+}
+.entry-card.private .ec-desc,
+.entry-card.daily .ec-desc,
+.entry-card.ranking .ec-desc {
+    color: rgba(255, 255, 255, 0.82);
+}
+
 .ec-icon {
     width: 52px;
     height: 52px;
     flex: 0 0 52px;
-    border-radius: var(--cm-radius-lg);
+    border-radius: 16px;
     display: grid;
     place-items: center;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.18);
 }
 .entry-card.private .ec-icon {
-    color: var(--cm-accent-fg);
-    background: linear-gradient(135deg, #4ade80, var(--cm-accent));
-    box-shadow: 0 6px 16px rgba(34, 197, 94, 0.25);
-}
-.entry-card.daily .ec-icon {
-    color: var(--cm-accent-text);
-    background: var(--cm-green-soft);
-}
-.entry-card.ranking .ec-icon {
-    color: var(--cm-text-2);
-    background: var(--cm-bg-hover);
+    background: rgba(255, 255, 255, 0.20);
 }
 .ec-body {
     flex: 1;
@@ -353,13 +374,13 @@ onMounted(async () => {
     border-radius: 50%;
     display: grid;
     place-items: center;
-    color: var(--cm-text-3);
-    background: var(--cm-bg);
+    color: #fff;
+    background: rgba(255, 255, 255, 0.18);
     transition: background 0.18s, color 0.18s, transform 0.15s;
 }
 .entry-card:hover .ec-play:not(:disabled) {
-    color: var(--cm-accent-fg);
-    background: var(--cm-green);
+    color: var(--cm-accent);
+    background: rgba(255, 255, 255, 0.92);
 }
 .ec-play:disabled {
     opacity: 0.45;
@@ -374,11 +395,11 @@ onMounted(async () => {
     display: flex;
     align-items: baseline;
     gap: 10px;
-    padding: 0 4px 12px;
+    padding: 0 4px 14px;
 }
 .block-head h2 {
     margin: 0;
-    font-size: var(--type-title2);
+    font-size: 19px;
     font-weight: 600;
     letter-spacing: -0.3px;
 }
@@ -455,7 +476,7 @@ onMounted(async () => {
 .playlist-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
-    gap: 16px;
+    gap: 18px;
 }
 .pl-card {
     cursor: pointer;
@@ -466,6 +487,7 @@ onMounted(async () => {
     border-radius: var(--cm-radius-lg);
     overflow: hidden;
     background: var(--cm-bg-active);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
 }
 .pl-cover img {
     width: 100%;
@@ -488,7 +510,7 @@ onMounted(async () => {
     place-items: center;
     color: var(--cm-accent-fg);
     background: var(--cm-green);
-    box-shadow: 0 4px 14px rgba(33, 194, 107, 0.45);
+    box-shadow: 0 4px 14px rgba(249, 61, 99, 0.42);
     opacity: 0;
     transform: translateY(4px);
     transition: opacity 0.18s, transform 0.18s;
@@ -502,20 +524,13 @@ onMounted(async () => {
 }
 .pl-name {
     margin-top: 10px;
-    font-size: var(--type-title3);
-    font-weight: 500;
+    font-size: 14px;
+    font-weight: 600;
     color: var(--cm-text);
 }
 .pl-meta {
     margin-top: 3px;
-    font-size: var(--type-body);
+    font-size: 12px;
     color: var(--cm-text-3);
-}
-
-[data-theme='dark'] .entry-card {
-    background: var(--cm-bg-card);
-}
-[data-theme='dark'] .ec-play {
-    background: var(--cm-bg-hover);
 }
 </style>

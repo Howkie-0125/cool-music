@@ -101,7 +101,7 @@
             <div class="row">
                 <div class="row-label">
                     <span>桌面歌词</span>
-                    <small>右键播放栏「歌词」按钮开关；可拖动 / 缩放 / 鼠标穿透</small>
+                    <small>点击播放栏「歌词」按钮开关；可拖动 / 缩放 / 鼠标穿透</small>
                 </div>
                 <label class="sw">
                     <input type="checkbox" :checked="desktopLyricOn" @change="toggleDesktopLyric($event)" />

@@ -3,7 +3,7 @@ import { defineStore } from 'pinia';
 // 与 MoeKoeMusic 对齐的设置项（本地持久化，部分项通过 IPC 真正生效）
 const DEFAULTS = {
     // 界面
-    theme: 'light',              // light | dark（主色固定为 UI Kit 洋红）
+    theme: 'dark',               // light | dark（默认深色：对齐飞牛音乐界面）
     language: 'zh-CN',
     navigationMode: 'side',      // side | top（本应用固定侧栏，保留字段便于对齐）
     playerBarLayout: 'full',     // full | content
@@ -37,6 +37,27 @@ const DEFAULTS = {
 };
 
 const STORAGE_KEY = 'cm.settings';
+const STYLE_KEY = 'cm.styleVersion';
+const STYLE_VER = 'fnmusic-1';
+
+// 一次性迁移：界面改版为「飞牛音乐」风格后，老用户首次启动默认深色 + 展开侧栏。
+// 之后用户自己切换的主题/侧栏状态会被正常保留。
+try {
+    if (localStorage.getItem(STYLE_KEY) !== STYLE_VER) {
+        localStorage.setItem(STYLE_KEY, STYLE_VER);
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+            const saved = JSON.parse(raw);
+            if (saved.theme !== 'dark') {
+                saved.theme = 'dark';
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+            }
+        }
+        localStorage.setItem('cm.sideCollapsed', '0');
+    }
+} catch {
+    /* localStorage 不可用时忽略 */
+}
 
 const readSettings = () => {
     try {

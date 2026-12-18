@@ -6,6 +6,12 @@
             <div class="traffic-space"></div>
         </div>
 
+        <!-- 品牌区：飞牛音乐式「logo + 名称」 -->
+        <div class="side-brand" :class="{ mini: collapsed }">
+            <img class="sb-logo" :src="brandMark" alt="" />
+            <span v-if="!collapsed" class="sb-name">Cool Music</span>
+        </div>
+
         <!-- 个人信息：头像 + 昵称/VIP到期 + VIP标识 + 领取按钮 -->
         <div class="profile" @click="onProfileClick">
             <div class="pf-avatar-wrap hit-32">
@@ -148,7 +154,7 @@
             @cancel="prompt.visible = false"
         />
 
-        <!-- 底部：收起按钮 + 设置按钮 -->
+        <!-- 底部：收起按钮（设置移到顶栏右侧，与目标界面一致） -->
         <div class="side-bottom" :class="{ stacked: collapsed }">
             <button class="bottom-btn collapse-btn hit-32" :title="collapsed ? '展开侧栏' : '收起侧栏'" @click="toggleCollapse">
                 <svg v-if="!collapsed" viewBox="0 0 24 24" width="17" height="17">
@@ -158,14 +164,6 @@
                 <svg v-else viewBox="0 0 24 24" width="17" height="17">
                     <path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
                     <path d="M5 5v14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
-                </svg>
-            </button>
-
-            <!-- 设置按钮：齿轮圆角方框样式 -->
-            <button class="bottom-btn settings-btn hit-32" :class="{ active: $route.name === 'settings' }" title="设置" @click="$router.push('/settings')">
-                <svg viewBox="0 0 24 24" width="17" height="17">
-                    <path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z" fill="none" stroke="currentColor" stroke-width="1.8"/>
-                    <path d="M19.1 13.4a7.4 7.4 0 0 0 0-2.8l1.6-1.2-1.8-3.1-1.9.8a7.5 7.5 0 0 0-2.4-1.4L14.3 3h-3.6l-.3 2.7a7.5 7.5 0 0 0-2.4 1.4l-1.9-.8-1.8 3.1 1.6 1.2a7.4 7.4 0 0 0 0 2.8L4.3 14.6l1.8 3.1 1.9-.8a7.5 7.5 0 0 0 2.4 1.4l.3 2.7h3.6l.3-2.7a7.5 7.5 0 0 0 2.4-1.4l1.9.8 1.8-3.1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
                 </svg>
             </button>
         </div>
@@ -183,6 +181,8 @@ import api from '@/utils/api';
 import { normalize, fromPlaylist } from '@/utils/song';
 import PromptModal from '@/components/PromptModal.vue';
 import { useSettingsStore } from '@/stores/settings';
+import markWhite from '@/assets/mark-white.svg';
+import markDark from '@/assets/mark-dark.svg';
 
 const route = useRoute();
 const router = useRouter();
@@ -192,6 +192,9 @@ const playlistStore = usePlaylistStore();
 const settings = useSettingsStore();
 
 const collapsed = ref(localStorage.getItem('cm.sideCollapsed') === '1');
+
+// 深色底用白色 logo，浅色底用黑色 logo
+const brandMark = computed(() => (settings.isDark ? markWhite : markDark));
 
 
 const avatar = computed(() => proxyImage(auth.user?.avatar || ''));
@@ -273,7 +276,7 @@ const isPlaylistActive = (pl) => route.name === 'playlist' && String(route.query
 const applyCollapsed = (val) => {
     if (collapsed.value === val) return;
     collapsed.value = val;
-    document.documentElement.style.setProperty('--cm-side-w', val ? '60px' : '232px');
+    document.documentElement.style.setProperty('--cm-side-w', val ? '64px' : '229px');
     window.dispatchEvent(new CustomEvent('cool:side-collapsed', { detail: val }));
 };
 
@@ -283,7 +286,7 @@ const toggleCollapse = () => {
     collapsed.value = !collapsed.value;
     localStorage.setItem('cm.sideCollapsed', collapsed.value ? '1' : '0');
     // 同步 CSS 变量，全屏层据此避让侧栏
-    document.documentElement.style.setProperty('--cm-side-w', collapsed.value ? '60px' : '232px');
+    document.documentElement.style.setProperty('--cm-side-w', collapsed.value ? '64px' : '229px');
     window.dispatchEvent(new CustomEvent('cool:side-collapsed', { detail: collapsed.value }));
 };
 
@@ -452,7 +455,7 @@ watch(() => auth.isLogin, refresh);
 const onLikeChanged = () => { refresh(); };
 
 onMounted(async () => {
-    document.documentElement.style.setProperty('--cm-side-w', collapsed.value ? '60px' : '232px');
+    document.documentElement.style.setProperty('--cm-side-w', collapsed.value ? '64px' : '229px');
     if (collapsed.value) window.dispatchEvent(new CustomEvent('cool:side-collapsed', { detail: true }));
     await refresh();
     window.addEventListener('cool:like-changed', onLikeChanged);
@@ -469,24 +472,28 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-/* 侧栏通顶通底 */
 .sidenav {
     position: relative;
     width: var(--cm-side-w);
     flex: 0 0 var(--cm-side-w);
+    height: calc(100vh - 32px);
+    margin: 16px 0 16px 16px;
     display: flex;
     flex-direction: column;
     background: var(--cm-bg-side);
-    padding: 0 18px 14px;
+    backdrop-filter: blur(44px) saturate(1.8);
+    -webkit-backdrop-filter: blur(44px) saturate(1.8);
+    box-shadow: inset 0 0 0 1px var(--cm-side-border);
+    border-radius: 22px;
+    padding: 0 12px 12px;
     transition: width 0.18s ease, flex-basis 0.18s ease;
     overflow: hidden;
-    height: 100%;
-    /* UI Kit 里侧栏没有边框，靠背景色区分 */
+    z-index: 20;
 }
 .sidenav.collapsed {
-    width: 60px;
-    flex: 0 0 60px;
-    padding: 0 7px 10px;
+    width: 64px;
+    flex: 0 0 64px;
+    padding: 0 8px 10px;
 }
 
 /* 顶部：红绿灯占位，整体可拖动窗口 */
@@ -523,14 +530,42 @@ html[data-platform='linux'] .traffic-space {
     display: none;
 }
 
+/* 品牌区 */
+.side-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 40px;
+    flex: 0 0 40px;
+    padding: 0 8px;
+    margin-bottom: 4px;
+    -webkit-app-region: drag;
+}
+.side-brand.mini {
+    justify-content: center;
+    padding: 0;
+}
+.sb-logo {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+    object-fit: contain;
+}
+.sb-name {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    color: var(--cm-text);
+    white-space: nowrap;
+}
+
 /* 个人信息 */
 .profile {
     display: flex;
     align-items: center;
     gap: 7px;
-    /* 与上方 logo 之间留出呼吸间隙（约 12px） */
     margin-top: 2px;
-    padding: 7px 4px 10px;
+    padding: 8px 6px 10px;
     border-radius: var(--cm-radius);
     cursor: pointer;
     -webkit-app-region: no-drag;
@@ -544,8 +579,8 @@ html[data-platform='linux'] .traffic-space {
     padding: 6px 0 10px;
 }
 .pf-avatar {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
     object-fit: cover;
     display: block;
@@ -561,13 +596,13 @@ html[data-platform='linux'] .traffic-space {
     flex: 1;
 }
 .pf-name {
-    font-size: var(--type-title3);
-    font-weight: 650;
+    font-size: 14px;
+    font-weight: 600;
     color: var(--cm-text);
     line-height: 1.3;
 }
 .pf-sub {
-    font-size: var(--type-footnote);
+    font-size: 10.5px;
     color: var(--cm-text-3);
     margin-top: 1px;
     /* 到期日期较长，压缩字距避免被省略号截断 */
@@ -599,9 +634,9 @@ html[data-platform='linux'] .traffic-space {
     font-size: var(--type-caption);
     font-weight: 800;
     letter-spacing: 0.3px;
-    color: #b9bfc7;
-    background: #f0f2f4;
-    border: 1px solid #e2e6ea;
+    color: var(--cm-text-3);
+    background: var(--cm-bg-hover);
+    border: 1px solid var(--cm-line);
 }
 .vip-tag.active {
     color: #fff;
@@ -636,6 +671,20 @@ html[data-platform='linux'] .traffic-space {
 .claim-mini:disabled {
     opacity: 0.6;
     cursor: default;
+}
+[data-theme='dark'] .claim-mini {
+    color: #f4c657;
+    background: rgba(244, 198, 87, 0.14);
+    border-color: rgba(244, 198, 87, 0.32);
+}
+[data-theme='dark'] .claim-mini.done {
+    color: #7ee08f;
+    background: rgba(70, 182, 90, 0.16);
+    border-color: rgba(70, 182, 90, 0.34);
+}
+[data-theme='dark'] .vip-tag.active {
+    color: #2c2100;
+    background: linear-gradient(135deg, #f4c657, #e0a12c);
 }
 .spin {
     animation: spin 0.9s linear infinite;
@@ -688,11 +737,11 @@ html[data-platform='linux'] .traffic-space {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 14px 12px 8px;
-    font-size: var(--type-body);
-    font-weight: 500;
+    padding: 16px 10px 6px;
+    font-size: var(--type-callout);
+    font-weight: 600;
     color: var(--cm-text-3);
-    letter-spacing: 0.1px;
+    letter-spacing: 0.2px;
 }
 .add-btn {
     color: var(--cm-text-3);
@@ -711,14 +760,13 @@ html[data-platform='linux'] .traffic-space {
     width: 100%;
     display: flex;
     align-items: center;
-    gap: 12px;
-    height: 38px;
-    padding: 0 12px;
-    border-radius: var(--cm-radius);
-    /* UI Kit：14px Medium */
-    font-size: var(--type-headline);
-    font-weight: 500;
-    color: var(--cm-text);
+    gap: 10px;
+    height: 40px;
+    padding: 0 10px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--cm-text-2);
     text-align: left;
     transition: background 0.15s, color 0.15s, transform 0.12s;
 }
@@ -727,37 +775,26 @@ html[data-platform='linux'] .traffic-space {
     color: var(--cm-text);
 }
 .nav-item.active {
-    color: var(--cm-accent-text);
+    color: var(--cm-text);
     font-weight: 600;
-    position: relative;
+    background: var(--cm-bg-active);
 }
-/* UI Kit 的激活指示：右侧竖条（贴近侧栏右缘） */
+/* 目标界面没有右侧竖条，激活态靠背景高亮 */
 .nav-item.active::after {
-    content: '';
-    position: absolute;
-    right: -18px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 3px;
-    height: 20px;
-    border-radius: 2px 0 0 2px;
-    background: var(--cm-green);
-}
-.sidenav {
-    overflow: visible;
+    display: none;
 }
 
 .nav-item:hover:not(.active) {
     background: var(--cm-bg-hover);
 }
-/* 「我的喜欢」激活时图标保持红色，文字用主色 */
+/* 「我的喜欢」图标保持飞牛红 */
 .like-item.active .ni-icon.heart,
 .like-item.active .ni-icon.heart svg {
-    color: #ef5b7b;
-    fill: #ef5b7b;
+    color: var(--cm-accent);
+    fill: var(--cm-accent);
 }
 .nav-item {
-    color: var(--cm-text);
+    color: var(--cm-text-2);
 }
 .sidenav.collapsed .nav-item {
     justify-content: center;
@@ -766,11 +803,11 @@ html[data-platform='linux'] .traffic-space {
 .ni-icon {
     display: grid;
     place-items: center;
-    width: 17px;
-    flex: 0 0 17px;
+    width: 18px;
+    flex: 0 0 18px;
 }
 .ni-icon.heart {
-    color: #ef5b7b;
+    color: var(--cm-accent);
 }
 .ni-text {
     flex: 1;
@@ -783,6 +820,7 @@ html[data-platform='linux'] .traffic-space {
     font-size: var(--type-footnote);
     color: var(--cm-text-3);
     flex: 0 0 auto;
+    font-weight: 500;
 }
 .empty-tip {
     padding: 14px 9px;
@@ -797,15 +835,15 @@ html[data-platform='linux'] .traffic-space {
     display: flex;
     align-items: center;
     gap: 4px;
-    padding-top: 9px;
+    padding-top: 10px;
     border-top: 1px solid var(--cm-line);
 }
 .side-bottom.stacked {
     flex-direction: column;
 }
 .bottom-btn {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     border-radius: var(--cm-radius);
     display: grid;
     place-items: center;
@@ -832,7 +870,7 @@ html[data-platform='linux'] .traffic-space {
     width: 150px;
     padding: 5px;
     border-radius: var(--cm-radius);
-    background: #fff;
+    background: var(--cm-menu-bg);
     border: 1px solid var(--cm-line);
     box-shadow: 0 12px 32px rgba(10, 16, 26, 0.22);
     animation: ctxIn 0.12s ease;
@@ -878,7 +916,4 @@ html[data-platform='linux'] .traffic-space {
     background: var(--cm-line);
 }
 
-[data-theme='dark'] .ctx-menu {
-    background: var(--cm-bg-card);
-}
 </style>

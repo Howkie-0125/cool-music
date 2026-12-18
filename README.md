@@ -1,6 +1,6 @@
 # Cool Music
 
-一个干净、克制的桌面音乐播放器。后台基于 [MoeKoeMusic](https://github.com/MoeKoeMusic/MoeKoeMusic) 的 `kugoumusicapi`，界面参考 [AlgerMusicPlayer](https://github.com/algerkong/AlgerMusicPlayer) 的设计语言，交互规范遵循 [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/)。
+一个干净、克制的桌面音乐播放器。后台基于 [MoeKoeMusic](https://github.com/MoeKoeMusic/MoeKoeMusic) 的 `kugoumusicapi`，界面参考 **飞牛音乐（fnMusic）** 的视觉语言，交互规范遵循 [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/)。
 
 ![主界面](docs/screenshot-main.png)
 
@@ -137,17 +137,18 @@ cool-music/
 
 ## 设计规范
 
-配色与尺寸遵循 Apple HIG，并针对桌面场景调整。完整规范见 **[docs/design-guidelines.md](docs/design-guidelines.md)**。
+配色与尺寸参考飞牛音乐界面，并保留 Apple HIG 的可访问性约束。完整规范见 **[docs/design-guidelines.md](docs/design-guidelines.md)**。
 
 | 项目 | 值 |
 |---|---|
-| 主色 | `#22C55E`（Alger 绿），绿底用深色文字 `#052E16` |
-| 浅色底 | `#F8F9FA`，卡片 `#FFFFFF` |
-| 深色底 | `#000000`，卡片 `#161616` |
-| 文字三级 | `#18181B` / `#52525B` / `#71717A`（深色对应提亮） |
-| 字体 | 系统字体栈，正文 13px = macOS 默认 13pt |
+| 主色 | `#F93D63`（飞牛红），红底用深色文字 `#16161A`（5.05:1） |
+| 浅色底 | `#FFFFFF`，页面渐变 `#FFFFFF → #F5F4F9` |
+| 深色底 | `#16161A`，页面渐变 `#2D293A → #14121B`，卡片 `rgba(255,255,255,.045)` |
+| 文字三级 | `#16161A` / `#4F5159` / `#6B6F7A`（深色 `#FFFFFF` / rgba(255,255,255,.78) / rgba(255,255,255,.56)） |
+| 字体 | Montserrat（本地打包）+ 系统中文回退，正文 13px = macOS 默认 13pt |
 | 字号阶梯 | 8 档，最小 10px |
-| 圆角 | 6 / 10 / 14 / 22 / pill |
+| 圆角 | 8 / 12 / 16 / 24 / pill |
+| 布局 | 侧栏 229px 浮动毛玻璃 · 顶栏 76px · 播放栏 72px 底部浮动胶囊 |
 | 对比度 | 全部文字 ≥ 4.5:1（HIG `accessibility.md`） |
 
 ---
@@ -168,6 +169,8 @@ cool-music/
 
 | 版本 | 内容 |
 |---|---|
+| 1.4.9 | 界面按飞牛音乐重做（深色渐变 + 飞牛红 + 毛玻璃侧栏/浮动播放栏 + Montserrat） |
+| 1.4.8 | 更新源新增 GitHub 选项；修复打包配置 |
 | 1.4.7 | UI 调整为 AlgerMusicPlayer 风格（Alger 绿 + 纯黑深色 + 毛玻璃） |
 | 1.4.6 | 按 Apple HIG 重构设计系统（对比度全部达标、字号收敛为 8 档） |
 | 1.4.5 | 修复前进 / 后退按钮无效 |
