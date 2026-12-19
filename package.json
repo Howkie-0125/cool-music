@@ -1,7 +1,7 @@
 {
   "name": "cool-music",
   "productName": "Cool Music",
-  "version": "1.4.14",
+  "version": "1.4.15",
   "description": "Cool Music - 简洁干净的桌面音乐播放器（MoeKoe 后台 + QQ音乐风格界面）",
   "main": "electron/main.js",
   "type": "module",

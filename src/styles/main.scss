@@ -248,8 +248,7 @@ a {
     -webkit-backdrop-filter: blur(44px) saturate(1.8);
 }
 
-/* 顶栏与播放栏统一毛玻璃 */
-.topbar,
+/* 播放栏毛玻璃（顶栏不模糊：搜索栏区域完全透明，内容原样穿透） */
 .player:not(.fs-wide) {
     backdrop-filter: blur(28px) saturate(1.8);
     -webkit-backdrop-filter: blur(28px) saturate(1.8);

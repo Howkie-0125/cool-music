@@ -69,20 +69,7 @@ const submit = () => {
     background: transparent;
     -webkit-app-region: drag;
 }
-/* 顶栏毛玻璃背景：底部渐隐，滚动时内容从下面穿透上来，不再与内容区割裂 */
-.topbar::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    /* 不叠加任何底色/饱和度，颜色与页面背景完全一致；只做内容穿透时的模糊 */
-    background: transparent;
-    backdrop-filter: blur(22px);
-    -webkit-backdrop-filter: blur(22px);
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 0%, #000 52%, transparent 100%);
-}
+/* 顶栏背景完全透明：不叠加底色、不做背景模糊，滚动内容原样从搜索栏下方穿过 */
 
 .topbar button,
 .topbar input,
