@@ -217,7 +217,9 @@ export const checkUpdate = async (opts = {}) => {
     emit({ status: 'checking', progress: 0, error: '' });
     try {
         const cfg = store.get('update') || {};
-        const source = opts.source || cfg.source || 'gitee';
+        const raw = opts.source || cfg.source || 'gitee';
+        // 更新源只保留两个：国内 = Gitee，海外 = GitHub；旧版本的自定义清单源统一回落到国内
+        const source = raw === 'github' ? 'github' : 'gitee';
         if (source === 'gitee' || source === 'github') {
             const r = await checkSite(source);
             log(`${source} 检查结果`, r);

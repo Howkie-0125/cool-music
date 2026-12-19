@@ -371,7 +371,10 @@ const menuPlay = async () => {
     try {
         const raw = await api.playlistTracksAll(pl.gid);
         const songs = normalize(raw, fromPlaylist);
-        if (songs.length) player.playSong(songs[0], songs);
+        if (songs.length) {
+            player.setEndless(null);
+            player.playSong(songs[0], songs);
+        }
     } catch {
         /* 静默 */
     }
@@ -436,21 +439,16 @@ const refresh = async () => {
 
 watch(() => auth.isLogin, refresh);
 
-const onLikeChanged = () => { refresh(); };
-
 onMounted(async () => {
     document.documentElement.style.setProperty('--cm-side-w', collapsed.value ? '64px' : '229px');
     if (collapsed.value) window.dispatchEvent(new CustomEvent('cool:side-collapsed', { detail: true }));
     await refresh();
-    window.addEventListener('cool:like-changed', onLikeChanged);
     // App 里窗口状态变化后回传，保证按钮高亮一致
 
     document.addEventListener('cool:set-side-collapsed', onSetSideCollapsed);
 });
 
 onUnmounted(() => {
-    window.removeEventListener('cool:like-changed', onLikeChanged);
-
     document.removeEventListener('cool:set-side-collapsed', onSetSideCollapsed);
 });
 </script>

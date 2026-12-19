@@ -25,14 +25,17 @@
                     <!-- 右：登录方式 -->
                     <div class="lm-main">
                         <div class="login-tabs">
-                            <button class="tab" :class="{ on: mode === 'qr' }" @click="switchMode('qr')">扫码登录</button>
                             <button class="tab" :class="{ on: mode === 'phone' }" @click="switchMode('phone')">手机号登录</button>
+                            <button class="tab" :class="{ on: mode === 'qr' }" @click="switchMode('qr')">扫码登录</button>
                         </div>
 
                         <!-- 扫码 -->
                         <div v-if="mode === 'qr'" class="qr-pane">
                             <div class="qr-box">
                                 <img v-if="auth.qr.image" :src="auth.qr.image" class="qr-img" alt="扫码登录" />
+                                <div v-else-if="auth.qr.loading" class="qr-empty">
+                                    <span class="qr-loading">二维码加载中…</span>
+                                </div>
                                 <div v-else class="qr-empty">
                                     <button class="qr-start" @click="startQr">获取二维码</button>
                                 </div>
@@ -46,6 +49,7 @@
                             <div class="ph-field">
                                 <span class="ph-prefix">+86</span>
                                 <input
+                                    ref="phoneInput"
                                     v-model="phoneMobile"
                                     class="ph-input"
                                     type="tel"
@@ -84,7 +88,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { usePlaylistStore } from '@/stores/playlist';
 import logoWhite from '@/assets/mark-white.svg';
@@ -95,9 +99,10 @@ const emit = defineEmits(['close', 'logged-in']);
 const auth = useAuthStore();
 const playlistStore = usePlaylistStore();
 
-const mode = ref('qr');
+const mode = ref('phone');
 const phoneMobile = ref('');
 const phoneCode = ref('');
+const phoneInput = ref(null);
 
 // 左侧品牌面板固定深色（对齐飞牛音乐登录页），因此始终用白色 logo
 const logoSrc = computed(() => logoWhite);
@@ -114,7 +119,8 @@ const switchMode = (m) => {
     mode.value = m;
     if (m === 'qr') {
         auth.resetPhone();
-        if (!auth.qr.image) startQr();
+        // 首次点二维码页签自动加载；只在失败/超时或过期后才需要手动点「获取二维码」
+        if (!auth.qr.image && !auth.qr.loading) startQr();
     } else {
         auth.stopQr();
     }
@@ -151,6 +157,16 @@ watch(() => auth.isLogin, async (v) => {
 const onKey = (e) => {
     if (e.key === 'Escape' && props.visible) close();
 };
+
+// 每次打开登录弹窗都先回到手机号输入，避免残留上次的扫码页
+watch(() => props.visible, (v) => {
+    if (v) {
+        mode.value = 'phone';
+        auth.resetPhone();
+        auth.stopQr();
+        nextTick(() => phoneInput.value?.focus());
+    }
+});
 
 onMounted(() => window.addEventListener('keydown', onKey));
 onUnmounted(() => {
@@ -292,6 +308,10 @@ onUnmounted(() => {
 }
 .qr-empty {
     text-align: center;
+}
+.qr-loading {
+    font-size: var(--type-callout);
+    color: var(--cm-text-3);
 }
 .qr-start {
     height: 34px;

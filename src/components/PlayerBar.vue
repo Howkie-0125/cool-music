@@ -135,16 +135,24 @@ const pct = computed(() => {
 
 const modeLabel = computed(() => ({ loop: '列表循环', single: '单曲循环', shuffle: '随机播放' }[player.mode]));
 
-const isLiked = computed(() => playlistStore.isLiked(player.current?.hash));
+const isLiked = computed(() => playlistStore.isSongLiked(player.current));
 
 const toggleLike = async () => {
     const song = player.current;
     if (!song) return;
-    const r = isLiked.value ? await playlistStore.removeLike(song) : await playlistStore.addLike(song);
-    // 通知侧栏刷新「我的喜欢」数量
-    window.dispatchEvent(new CustomEvent('cool:like-changed'));
+    const wasLiked = isLiked.value;
+    const r = wasLiked ? await playlistStore.removeLike(song) : await playlistStore.addLike(song);
+    const ok = r.ok !== false;
+    // 通知侧栏/我的喜欢页刷新（仅作广播，不覆盖本地红心状态）
+    window.dispatchEvent(new CustomEvent('cool:like-changed', { detail: { liked: !wasLiked, ok } }));
     window.dispatchEvent(new CustomEvent('cool:vip-result', {
-        detail: { ok: r.ok !== false, message: r.message, already: true }
+        detail: {
+            ok,
+            kind: ok ? 'ok' : 'warn',
+            title: ok ? (wasLiked ? '已取消喜欢' : '已添加到我喜欢') : '喜欢操作失败',
+            message: ok ? (song.name || '') : (r.message || '请稍后重试'),
+            already: false
+        }
     }));
 };
 

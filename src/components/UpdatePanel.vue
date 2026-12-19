@@ -115,17 +115,9 @@
                             </button>
                             <div v-if="showSrc" class="us-body">
                                 <div class="seg">
-                                    <button class="seg-btn" :class="{ on: source === 'gitee' }" @click="setSource('gitee')">Gitee</button>
-                                    <button class="seg-btn" :class="{ on: source === 'github' }" @click="setSource('github')">GitHub</button>
-                                    <button class="seg-btn" :class="{ on: source === 'manifest' }" @click="setSource('manifest')">自定义</button>
+                                    <button class="seg-btn" :class="{ on: source === 'gitee' }" @click="setSource('gitee')">国内（Gitee）</button>
+                                    <button class="seg-btn" :class="{ on: source === 'github' }" @click="setSource('github')">海外（GitHub）</button>
                                 </div>
-                                <input
-                                    v-if="source === 'manifest'"
-                                    v-model="manifestUrl"
-                                    class="us-input"
-                                    placeholder="更新清单 URL"
-                                    @change="saveManifest"
-                                />
                             </div>
                         </div>
                     </div>
@@ -141,16 +133,14 @@ import { computed, onMounted, onUnmounted, ref } from 'vue';
 const version = ref('—');
 const state = ref({ status: 'idle', info: null, progress: 0, error: '' });
 const source = ref('gitee');
-const manifestUrl = ref('');
 const visible = ref(false);
 const showSrc = ref(false);
 let offState = null;
 
 const busy = computed(() => ['checking', 'downloading'].includes(state.value.status));
 const sourceName = computed(() => ({
-    gitee: 'Gitee',
-    github: 'GitHub',
-    manifest: '自定义清单'
+    gitee: '国内（Gitee）',
+    github: '海外（GitHub）'
 }[source.value] || source.value));
 
 const fmtSize = (n) => {
@@ -172,7 +162,7 @@ const open = async () => {
 const close = () => { visible.value = false; showSrc.value = false; };
 
 const check = async () => {
-    await window.cool?.update.check({ source: source.value, manifestUrl: manifestUrl.value });
+    await window.cool?.update.check({ source: source.value });
 };
 
 const download = async () => {
@@ -184,17 +174,17 @@ const install = async () => {
 };
 
 const openReleases = async () => {
-    const url = state.value.info?.url || 'https://gitee.com/Howkie/cool-music/releases';
+    const url = state.value.info?.url || (source.value === 'github'
+        ? 'https://github.com/Howkie-0125/cool-music/releases'
+        : 'https://gitee.com/Howkie/cool-music/releases');
     await window.cool?.openExternal(url);
 };
 
 const setSource = async (s) => {
     source.value = s;
     await window.cool?.update.setConfig({ source: s });
-};
-
-const saveManifest = async () => {
-    await window.cool?.update.setConfig({ manifestUrl: manifestUrl.value.trim() });
+    // 切换源后立刻用新源重新检查，避免继续显示旧源的结果
+    await check();
 };
 
 const onKey = (e) => { if (e.key === 'Escape' && visible.value) close(); };
@@ -205,8 +195,9 @@ onMounted(async () => {
     state.value = await window.cool.update.state();
 
     const cfg = await window.cool.update.getConfig();
-    if (cfg?.source) source.value = cfg.source;
-    if (cfg?.manifestUrl) manifestUrl.value = cfg.manifestUrl;
+    // 只保留国内 / 海外两个源；旧版本的自定义清单统一回落到国内
+    if (cfg?.source === 'github') source.value = 'github';
+    else source.value = 'gitee';
 
     offState = window.cool.update.onState((s) => { state.value = s; });
     window.addEventListener('keydown', onKey);
@@ -496,7 +487,7 @@ onUnmounted(() => {
     color: var(--cm-text-2);
 }
 .seg-btn.on {
-    background: #fff;
+    background: var(--cm-green-soft);
     color: var(--cm-accent-text);
     font-weight: 600;
     box-shadow: 0 1px 4px rgba(20, 30, 45, 0.08);

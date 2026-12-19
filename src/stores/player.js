@@ -39,7 +39,9 @@ export const usePlayerStore = defineStore('player', {
     getters: {
         current: (s) => (s.index >= 0 ? s.queue[s.index] : null),
         hasNext: (s) => s.queue.length > 0,
-        progress: (s) => (s.duration ? s.currentTime / s.duration : 0)
+        progress: (s) => (s.duration ? s.currentTime / s.duration : 0),
+        // 当前队列是否由私人推荐（无限连播）驱动
+        isPrivateMode: (s) => typeof s.endlessLoader === 'function'
     },
     actions: {
         ensureAudio() {
@@ -310,12 +312,14 @@ export const usePlayerStore = defineStore('player', {
         clearQueue() {
             this.queue = [];
             this.index = -1;
+            this.endlessLoader = null;
             this.pause();
         },
 
         removeAt(i) {
             this.queue.splice(i, 1);
             if (this.index >= this.queue.length) this.index = this.queue.length - 1;
+            if (!this.queue.length) this.endlessLoader = null;
         }
     }
 });

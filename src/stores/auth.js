@@ -2,6 +2,8 @@ import { defineStore } from 'pinia';
 import api from '@/utils/api';
 
 const bridge = typeof window !== 'undefined' ? window.cool : null;
+// 扫码请求序号：关闭弹窗/切回手机号后，让仍在途中的二维码请求结果作废
+let qrSeq = 0;
 
 // 后端错误字段可能是 string / object / array，统一转成可读文案，避免出现 [object Object]
 const pickError = (payload, fallback = '操作失败') => {
@@ -64,7 +66,7 @@ export const useAuthStore = defineStore('auth', {
         dfid: '',
         vip: null,         // { claimedToday, lastResult, nextRunLocal, ... }
         claiming: false,
-        qr: { key: '', image: '', status: 0, tip: '' },
+        qr: { key: '', image: '', status: 0, tip: '', loading: false },
         qrTimer: null,
         // 手机号登录
         phone: { mobile: '', code: '', sending: false, countdown: 0, tip: '', error: '', loading: false },
@@ -194,12 +196,36 @@ export const useAuthStore = defineStore('auth', {
 
         // 扫码登录
         async startQrLogin() {
-            const keyRes = await api.qrKey();
-            if (keyRes?.status !== 1) throw new Error('二维码获取失败');
-            this.qr.key = keyRes.data.qrcode;
-            const created = await api.qrCreate(this.qr.key);
-            this.qr.image = created?.data?.base64 || '';
-            this.pollQr();
+            clearInterval(this.qrTimer);
+            const seq = ++qrSeq;
+            this.qr = { key: '', image: '', status: 0, tip: '', loading: true };
+            const timeout = (ms) => new Promise((_, reject) => {
+                setTimeout(() => reject(new Error('timeout')), ms);
+            });
+            try {
+                const [keyRes, created] = await Promise.race([
+                    (async () => {
+                        const k = await api.qrKey();
+                        if (k?.status !== 1) throw new Error(pickError(k, '二维码获取失败'));
+                        const c = await api.qrCreate(k.data.qrcode);
+                        return [k, c];
+                    })(),
+                    timeout(12000)
+                ]);
+                const key = keyRes?.data?.qrcode || '';
+                const image = created?.data?.base64 || '';
+                if (!key || !image) throw new Error('二维码生成失败');
+                if (seq !== qrSeq) return;
+                this.qr = { key, image, status: 0, tip: '', loading: false };
+                this.pollQr();
+            } catch (e) {
+                if (seq !== qrSeq) return;
+                // 加载失败或超时：清空二维码，由界面显示「获取二维码」按钮
+                const msg = e?.message === 'timeout'
+                    ? '二维码加载超时，请点击下方按钮重试'
+                    : pickError(e, '二维码加载失败，请点击下方按钮重试');
+                this.qr = { key: '', image: '', status: 0, tip: msg, loading: false };
+            }
         },
 
         pollQr() {
@@ -212,7 +238,10 @@ export const useAuthStore = defineStore('auth', {
                     this.qr.status = st;
                     if (st === 2) this.qr.tip = `已扫码，请在手机上确认（${res.data.nickname || ''}）`;
                     if (st === 0) {
-                        this.qr.tip = '二维码已过期，请刷新';
+                        // 过期后清掉二维码图，界面回退到「获取二维码」按钮
+                        this.qr.image = '';
+                        this.qr.key = '';
+                        this.qr.tip = '二维码已过期，请重新获取';
                         clearInterval(this.qrTimer);
                     }
                     if (st === 4) {
@@ -237,8 +266,9 @@ export const useAuthStore = defineStore('auth', {
         },
 
         stopQr() {
+            qrSeq += 1;
             clearInterval(this.qrTimer);
-            this.qr = { key: '', image: '', status: 0, tip: '' };
+            this.qr = { key: '', image: '', status: 0, tip: '', loading: false };
         },
 
         // ===== 手机号验证码登录 =====
@@ -255,8 +285,11 @@ export const useAuthStore = defineStore('auth', {
             try {
                 const res = await api.sendCaptcha(m);
                 if (res?.status !== 1) {
-                    const msg = pickError(res, '验证码发送失败');
-                    throw new Error(msg);
+                    const code = res?.error_code ?? res?.errcode ?? res?.code;
+                    const msg = (code && LOGIN_ERROR_HINTS[code]) || pickError(res, '验证码发送失败');
+                    const err = new Error(msg);
+                    err.code = code;
+                    throw err;
                 }
 
                 this.phone.mobile = m;
@@ -272,7 +305,12 @@ export const useAuthStore = defineStore('auth', {
                 }, 1000);
                 return { ok: true };
             } catch (e) {
-                this.phone.error = pickError(e, '验证码发送失败，请稍后重试');
+                let msg = e?.message || pickError(e, '验证码发送失败，请稍后重试');
+                // 未注册的酷狗账号无法获取登录验证码：给出明确提示，不发送短信
+                if (e?.code === 20013 || /未注册|未绑定|手机号不存在|账号不存在|用户不存在/.test(msg)) {
+                    msg = '该手机号尚未注册酷狗账号，无法获取验证码，请先在酷狗音乐 App 注册后再登录';
+                }
+                this.phone.error = msg;
                 this.phone.error = this.phone.error === '[object Object]' ? '验证码发送失败，请稍后重试' : this.phone.error;
                 return { ok: false, message: this.phone.error };
             } finally {

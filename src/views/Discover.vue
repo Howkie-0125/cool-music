@@ -11,7 +11,7 @@
         <!-- 三张功能卡：私人推荐 / 每日推荐 / 排行榜 -->
         <section class="entry-grid">
             <!-- 1. 私人推荐：点一下就开始无限连播 -->
-            <div class="entry-card private" :class="{ busy: loadingPrivate }" @click="playPrivate">
+            <div class="entry-card private" :class="{ busy: loadingPrivate, playing: privatePlaying }" @click="playPrivate">
                 <div class="ec-icon">
                     <svg viewBox="0 0 24 24" width="26" height="26">
                         <path d="M12 3.2l2.2 5.2 5.6.5-4.2 3.7 1.3 5.5L12 15.3 7.1 18.1l1.3-5.5L4.2 8.9l5.6-.5z" fill="currentColor"/>
@@ -21,9 +21,15 @@
                     <div class="ec-title">私人推荐</div>
                     <div class="ec-desc">{{ privateDesc }}</div>
                 </div>
-                <span class="ec-play">
-                    <svg viewBox="0 0 24 24" width="16" height="16"><path d="M8.5 5.5v13l11-6.5z" fill="currentColor"/></svg>
-                </span>
+                <button
+                    class="ec-play"
+                    :title="privatePlaying ? '暂停私人推荐' : '播放私人推荐'"
+                    :aria-label="privatePlaying ? '暂停私人推荐' : '播放私人推荐'"
+                    @click.stop="togglePrivate"
+                >
+                    <svg v-if="privatePlaying" viewBox="0 0 24 24" width="16" height="16"><rect x="7" y="5.5" width="3.6" height="13" rx="1.2" fill="currentColor"/><rect x="13.4" y="5.5" width="3.6" height="13" rx="1.2" fill="currentColor"/></svg>
+                    <svg v-else viewBox="0 0 24 24" width="16" height="16"><path d="M8.5 5.5v13l11-6.5z" fill="currentColor"/></svg>
+                </button>
             </div>
 
             <!-- 2. 每日推荐：卡片 → 详情页；右侧圆形按钮 → 直接播放全部 -->
@@ -109,6 +115,10 @@ const loadingDaily = ref(true);
 const loadingPrivate = ref(true);
 const rankCount = ref(0);
 
+// 私人推荐的播放按钮：正在播放私人推荐时显示暂停，暂停/切歌后恢复播放
+const privateMode = computed(() => player.isPrivateMode);
+const privatePlaying = computed(() => privateMode.value && player.playing && !!player.current);
+
 const greeting = computed(() => {
     if (settings.get('greetings') === 'off') return '';
     const h = new Date().getHours();
@@ -153,20 +163,39 @@ const privateBatch = async () => {
 };
 
 const playPrivate = async () => {
+    // 已在私人推荐模式下：暂停时继续播放，然后直接进入歌词详情页
+    if (privateMode.value && player.current) {
+        if (!player.playing) player.toggle();
+        window.dispatchEvent(new CustomEvent('cool:open-fullscreen'));
+        return;
+    }
     // 挂上无限加载器：播到队尾会自动再取一批
     player.setEndless(privateBatch);
     if (privateSongs.value.length) {
         player.playSong(privateSongs.value[0], privateSongs.value);
+        window.dispatchEvent(new CustomEvent('cool:open-fullscreen'));
         return;
     }
     loadingPrivate.value = true;
     try {
         const list = await privateBatch();
         privateSongs.value = list;
-        if (list.length) player.playSong(list[0], list);
+        if (list.length) {
+            player.playSong(list[0], list);
+            window.dispatchEvent(new CustomEvent('cool:open-fullscreen'));
+        }
     } finally {
         loadingPrivate.value = false;
     }
+};
+
+// 卡片右侧圆形按钮：私人推荐模式下切换播放/暂停
+const togglePrivate = () => {
+    if (privateMode.value && player.current) {
+        player.toggle();
+        return;
+    }
+    playPrivate();
 };
 
 // 点击卡片：进入歌单详情
@@ -342,6 +371,11 @@ onMounted(async () => {
 }
 .entry-card.private .ec-icon {
     background: rgba(255, 255, 255, 0.20);
+}
+/* 私人推荐正在播放：圆形按钮显示为「暂停」并高亮 */
+.entry-card.private.playing .ec-play {
+    color: var(--cm-accent);
+    background: rgba(255, 255, 255, 0.92);
 }
 .ec-body {
     flex: 1;

@@ -4,7 +4,7 @@
             <div class="vt-icon">{{ icon }}</div>
             <div class="vt-body">
                 <div class="vt-title">{{ title }}</div>
-                <div class="vt-msg">{{ message }}</div>
+                <div v-if="message" class="vt-msg">{{ message }}</div>
             </div>
             <button class="vt-close" @click="visible = false">✕</button>
         </div>
@@ -54,10 +54,15 @@ onUnmounted(() => {
     width: 320px;
     padding: 13px 14px;
     border-radius: var(--cm-radius-lg);
-    background: #fff;
+    /* 深浅主题都用主题浮层底色，避免深色主题下白底白字看起来「没有提示内容」 */
+    background: var(--cm-menu-bg);
+    color: var(--cm-text);
+    backdrop-filter: blur(24px) saturate(1.5);
+    -webkit-backdrop-filter: blur(24px) saturate(1.5);
     border: 1px solid var(--cm-line);
     box-shadow: var(--cm-shadow-lg);
-    z-index: 80;
+    /* 必须高于全屏歌词页(100)、播放栏(120)与播放队列(130)，全屏里点红心也能看到提示 */
+    z-index: 200;
 }
 .vip-toast.ok {
     border-left: 3px solid var(--cm-green);
@@ -93,6 +98,7 @@ onUnmounted(() => {
 .vt-title {
     font-size: var(--type-callout);
     font-weight: 600;
+    color: var(--cm-text);
     margin-bottom: 3px;
 }
 .vt-msg {

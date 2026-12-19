@@ -1,9 +1,9 @@
 {
-  "version": "1.4.15",
-  "notes": "搜索栏背后完全透明：顶栏无背景、无模糊，滚动内容原样穿透",
+  "version": "1.4.16",
+  "notes": "登录默认手机号、扫码自动加载；更新源分国内(Gitee)/海外(GitHub)；未注册手机号明确提示；喜欢状态实时同步；播放队列底色与按钮修复；私人推荐直达歌词详情页；音质菜单深色可读性修复",
   "publishedAt": "2026-12-19",
   "files": {
-    "darwin-arm64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.15/Cool%20Music-1.4.15-arm64.dmg",
-    "win32-x64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.15/Cool%20Music%20Setup%201.4.15.exe"
+    "darwin-arm64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.16/Cool%20Music-1.4.16-arm64.dmg",
+    "win32-x64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.16/Cool%20Music%20Setup%201.4.16.exe"
   }
 }

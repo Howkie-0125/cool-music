@@ -91,7 +91,8 @@ onUnmounted(() => document.removeEventListener('click', onDocClick));
     bottom: calc(100% + 8px);
     right: 0;
     width: 208px;
-    background: #fff;
+    background: var(--cm-menu-bg);
+    color: var(--cm-text);
     border: 1px solid var(--cm-line);
     border-radius: var(--cm-radius);
     box-shadow: var(--cm-shadow-lg);
@@ -104,6 +105,7 @@ onUnmounted(() => document.removeEventListener('click', onDocClick));
     padding: 5px 8px 6px;
 }
 .menu-item {
+    color: var(--cm-text);
     width: 100%;
     display: flex;
     align-items: center;
@@ -129,6 +131,7 @@ onUnmounted(() => document.removeEventListener('click', onDocClick));
 .mi-name {
     font-size: var(--type-callout);
     font-weight: 550;
+    color: var(--cm-text);
 }
 .menu-item.on .mi-name {
     color: var(--cm-accent-text);
@@ -145,8 +148,8 @@ onUnmounted(() => document.removeEventListener('click', onDocClick));
     border-radius: 3px;
 }
 .mi-tag.std {
-    color: #7c8794;
-    background: #f0f2f4;
+    color: var(--cm-text-2);
+    background: var(--cm-bg-hover);
 }
 .mi-tag.hq {
     color: #2f9e63;
@@ -155,5 +158,17 @@ onUnmounted(() => document.removeEventListener('click', onDocClick));
 .mi-tag.loss {
     color: #b07c1a;
     background: rgba(224, 161, 44, 0.14);
+}
+[data-theme='dark'] .mi-tag.std {
+    color: var(--cm-text-2);
+    background: rgba(255, 255, 255, 0.10);
+}
+[data-theme='dark'] .mi-tag.hq {
+    color: #7ee08f;
+    background: rgba(70, 182, 90, 0.18);
+}
+[data-theme='dark'] .mi-tag.loss {
+    color: #f4c657;
+    background: rgba(244, 198, 87, 0.16);
 }
 </style>

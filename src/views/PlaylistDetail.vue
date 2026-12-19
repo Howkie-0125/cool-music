@@ -142,13 +142,16 @@ const load = async () => {
 };
 
 const play = (song, i) => {
+    player.setEndless(null);
     player.queue = songs.value;
     player.index = i;
     player.play();
 };
 
 const playAll = () => {
-    if (songs.value.length) player.playSong(songs.value[0], songs.value);
+    if (!songs.value.length) return;
+    player.setEndless(null);
+    player.playSong(songs.value[0], songs.value);
 };
 
 onMounted(load);

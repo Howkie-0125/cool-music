@@ -75,6 +75,7 @@ const onKey = (e) => {
 
 const onSideCollapsed = (e) => { sideCollapsed.value = !!e.detail; };
 const onToggleQueue = () => { showQueue.value = !showQueue.value; };
+const onOpenFullscreen = () => { fullscreen.value = true; };
 const openLogin = () => { loginOpen.value = true; };
 const onLoggedIn = async () => {
     await auth.refreshVip();
@@ -226,6 +227,7 @@ onMounted(async () => {
     window.addEventListener('keydown', onKey);
     window.addEventListener('cool:side-collapsed', onSideCollapsed);
     window.addEventListener('cool:toggle-queue', onToggleQueue);
+    window.addEventListener('cool:open-fullscreen', onOpenFullscreen);
     window.addEventListener('cool:search', onSearch);
     window.addEventListener('cool:desktop-lyric', onToggleDesktopLyric);
     window.addEventListener('cool:open-login', openLogin);
@@ -262,6 +264,7 @@ onUnmounted(() => {
     window.removeEventListener('keydown', onKey);
     window.removeEventListener('cool:side-collapsed', onSideCollapsed);
     window.removeEventListener('cool:toggle-queue', onToggleQueue);
+    window.removeEventListener('cool:open-fullscreen', onOpenFullscreen);
     window.removeEventListener('cool:search', onSearch);
     window.removeEventListener('cool:desktop-lyric', onToggleDesktopLyric);
     window.removeEventListener('cool:open-login', openLogin);

@@ -157,8 +157,12 @@ export const api = {
         if (res?.status !== 1) throw new Error(res?.error_msg || res?.error || '添加失败');
         return res;
     },
-    removeFromPlaylist: async (listid, song) => {
-        const res = await request(`/playlist/tracks/del?listid=${listid}&fileids=${song.fileid || 0}`);
+    // 移出歌单：fileid 必须是该歌单内的曲目记录 ID（不是歌曲 hash）
+    removeFromPlaylist: async (listid, fileid) => {
+        const id = typeof fileid === 'object' && fileid ? (fileid.fileid || 0) : fileid;
+        if (!id) throw new Error('缺少歌曲记录 ID，无法取消');
+        const res = await request(`/playlist/tracks/del?listid=${listid}&fileids=${id}`);
+        if (res?.status !== 1) throw new Error(res?.error_msg || res?.error || '取消失败');
         return res;
     }
 };

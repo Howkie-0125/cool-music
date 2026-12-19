@@ -53,20 +53,29 @@ const playAt = (i) => {
 .queue-drawer {
     position: fixed;
     inset: 0;
-    z-index: 50;
+    /* 必须高于顶栏(60)、全屏播放(100)和播放栏(120)，否则在歌曲详情页里打不开、按钮也点不到 */
+    z-index: 130;
     display: flex;
     justify-content: flex-end;
     background: transparent;
+    padding: calc(var(--cm-titlebar-inset) + 84px) 0 96px;
+    box-sizing: border-box;
 }
-.panel {
+.queue-drawer .panel {
     width: 360px;
-    height: calc(100vh - var(--cm-player-h));
-    margin-top: var(--cm-rail-h);
-    background: #fff;
-    border-left: 1px solid var(--cm-line);
-    box-shadow: -8px 0 30px rgba(20, 30, 45, 0.08);
+    height: 100%;
+    margin-top: 0;
+    /* 飞牛音乐风格：带明确底色的毛玻璃浮层，深浅主题都可读 */
+    background: var(--cm-menu-bg);
+    backdrop-filter: blur(28px) saturate(1.6);
+    -webkit-backdrop-filter: blur(28px) saturate(1.6);
+    border: 1px solid var(--cm-line);
+    border-right: none;
+    border-radius: 20px 0 0 20px;
+    box-shadow: -12px 0 40px rgba(0, 0, 0, 0.35);
     display: flex;
     flex-direction: column;
+    overflow: hidden;
     animation: slideIn 0.18s ease;
 }
 @keyframes slideIn {
