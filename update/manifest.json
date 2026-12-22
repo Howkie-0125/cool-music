@@ -1,9 +1,9 @@
 {
-  "version": "1.4.18",
-  "notes": "记住上次播放的歌曲/队列/进度，下次打开自动继续播放；随机播放切上一首可回到之前听过的歌",
+  "version": "1.4.19",
+  "notes": "打开应用后不再自动播放，恢复上次歌曲与进度后等待手动点击播放\n更新说明改为 1. 2. 3. 有序列表展示\n随机播放切换上一首可回到之前听过的歌",
   "publishedAt": "2026-12-22",
   "files": {
-    "darwin-arm64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.18/Cool%20Music-1.4.18-arm64.dmg",
-    "win32-x64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.18/Cool%20Music%20Setup%201.4.18.exe"
+    "darwin-arm64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.19/Cool%20Music-1.4.19-arm64.dmg",
+    "win32-x64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.19/Cool%20Music%20Setup%201.4.19.exe"
   }
 }

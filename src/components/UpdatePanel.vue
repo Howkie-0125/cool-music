@@ -57,7 +57,9 @@
                                     <span class="un-ver">新版本 v{{ state.info?.version }}</span>
                                     <span v-if="state.info?.size" class="un-size">{{ fmtSize(state.info.size) }}</span>
                                 </div>
-                                <p v-if="state.info?.notes" class="un-notes">{{ state.info.notes }}</p>
+                                <ol v-if="noteItems.length" class="un-notes-list">
+                                    <li v-for="(item, i) in noteItems" :key="i">{{ item }}</li>
+                                </ol>
 
                                 <div v-if="state.status === 'downloading'" class="un-progress">
                                     <div class="un-bar"><div class="un-fill" :style="{ width: state.progress + '%' }"></div></div>
@@ -138,6 +140,15 @@ const showSrc = ref(false);
 let offState = null;
 
 const busy = computed(() => ['checking', 'downloading'].includes(state.value.status));
+// 更新说明：按分号 / 换行拆成 1. 2. 3. 的条目展示
+const noteItems = computed(() => {
+    const raw = String(state.value.info?.notes || '').trim();
+    if (!raw) return [];
+    return raw
+        .split(/\r?\n|；|;/)
+        .map((s) => s.replace(/^\s*(?:\d+[.、)）]|[-*•])\s*/, '').trim())
+        .filter(Boolean);
+});
 const sourceName = computed(() => ({
     gitee: '国内（Gitee）',
     github: '海外（GitHub）'
@@ -378,14 +389,25 @@ onUnmounted(() => {
     font-size: var(--type-subhead);
     color: var(--cm-text-3);
 }
-.un-notes {
-    margin: 8px 0 0;
+.un-notes-list {
+    margin: 10px 0 0;
+    padding-left: 20px;
     font-size: var(--type-callout);
     line-height: 1.65;
     color: var(--cm-text-2);
     max-height: 120px;
     overflow-y: auto;
-    white-space: pre-wrap;
+}
+.un-notes-list li {
+    margin-bottom: 4px;
+    padding-left: 2px;
+}
+.un-notes-list li:last-child {
+    margin-bottom: 0;
+}
+.un-notes-list li::marker {
+    color: var(--cm-accent-text);
+    font-weight: 600;
 }
 .un-progress {
     display: flex;

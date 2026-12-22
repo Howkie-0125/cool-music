@@ -395,7 +395,7 @@ export const usePlayerStore = defineStore('player', {
             }
         },
 
-        // 启动时恢复上次的队列、歌曲与播放进度
+        // 启动时恢复上次的队列、歌曲与播放进度；只恢复不自动播放，等待用户手动点播放
         async restorePlaybackState() {
             let saved = null;
             try { saved = JSON.parse(localStorage.getItem(PLAYBACK_KEY) || 'null'); } catch { saved = null; }
@@ -416,8 +416,10 @@ export const usePlayerStore = defineStore('player', {
             if (dur > 0 && pos > dur - 3000) pos = 0;
             this.pendingSeekMs = pos;
             this.currentTime = pos;
-            // 下次打开直接接着上次的歌曲和进度继续播放
-            await this.play();
+            // 注意：这里不调用 play()，避免打开应用就自动出声；
+            // 用户手动点击播放时，toggle() 会走 play() 并应用 pendingSeekMs 接着上次进度播放
+            this.playing = false;
+            this.loading = false;
             return true;
         },
 
