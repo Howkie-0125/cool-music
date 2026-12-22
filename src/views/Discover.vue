@@ -33,7 +33,7 @@
             </div>
 
             <!-- 2. 每日推荐：卡片 → 详情页；右侧圆形按钮 → 直接播放全部 -->
-            <div class="entry-card daily" @click="openDaily">
+            <div class="entry-card daily" :class="{ playing: dailyPlaying }" @click="openDaily">
                 <div class="ec-icon">
                     <svg viewBox="0 0 24 24" width="26" height="26">
                         <rect x="3.5" y="5" width="17" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/>
@@ -48,10 +48,12 @@
                 <button
                     class="ec-play"
                     :disabled="loadingDaily || !dailySongs.length"
-                    title="播放全部"
-                    @click.stop="playDaily"
+                    :title="dailyPlaying ? '暂停每日推荐' : (dailyActive ? '继续播放每日推荐' : '播放每日推荐')"
+                    :aria-label="dailyPlaying ? '暂停每日推荐' : (dailyActive ? '继续播放每日推荐' : '播放每日推荐')"
+                    @click.stop="toggleDaily"
                 >
-                    <svg viewBox="0 0 24 24" width="16" height="16"><path d="M8.5 5.5v13l11-6.5z" fill="currentColor"/></svg>
+                    <svg v-if="dailyPlaying" viewBox="0 0 24 24" width="16" height="16"><rect x="7" y="5.5" width="3.6" height="13" rx="1.2" fill="currentColor"/><rect x="13.4" y="5.5" width="3.6" height="13" rx="1.2" fill="currentColor"/></svg>
+                    <svg v-else viewBox="0 0 24 24" width="16" height="16"><path d="M8.5 5.5v13l11-6.5z" fill="currentColor"/></svg>
                 </button>
             </div>
 
@@ -118,6 +120,9 @@ const rankCount = ref(0);
 // 私人推荐的播放按钮：正在播放私人推荐时显示暂停，暂停/切歌后恢复播放
 const privateMode = computed(() => player.isPrivateMode);
 const privatePlaying = computed(() => privateMode.value && player.playing && !!player.current);
+// 每日推荐的播放按钮：当前队列是每日推荐且正在播放时显示暂停
+const dailyActive = computed(() => player.isDailyMode && !!player.current);
+const dailyPlaying = computed(() => dailyActive.value && player.playing);
 
 const greeting = computed(() => {
     if (settings.get('greetings') === 'off') return '';
@@ -153,7 +158,17 @@ const openDaily = () => router.push({ name: 'daily' });
 const playDaily = () => {
     if (!dailySongs.value.length) return;
     player.setEndless(null);
+    player.setQueueSource('daily');
     player.playSong(dailySongs.value[0], dailySongs.value);
+};
+
+// 卡片右侧圆形按钮：每日推荐模式下切换播放/暂停
+const toggleDaily = () => {
+    if (dailyActive.value) {
+        player.toggle();
+        return;
+    }
+    playDaily();
 };
 
 // 私人推荐的一批（每次 3~5 首），反复调用即可无限续播
@@ -170,6 +185,7 @@ const playPrivate = async () => {
         return;
     }
     // 挂上无限加载器：播到队尾会自动再取一批
+    player.setQueueSource('');
     player.setEndless(privateBatch);
     if (privateSongs.value.length) {
         player.playSong(privateSongs.value[0], privateSongs.value);
@@ -216,6 +232,7 @@ const playPlaylist = async (pl) => {
         const songs = normalize(raw, fromPlaylist);
         if (songs.length) {
             player.setEndless(null);
+            player.setQueueSource('');
             player.playSong(songs[0], songs);
         } else {
             window.dispatchEvent(new CustomEvent('cool:vip-result', {
@@ -372,8 +389,9 @@ onMounted(async () => {
 .entry-card.private .ec-icon {
     background: rgba(255, 255, 255, 0.20);
 }
-/* 私人推荐正在播放：圆形按钮显示为「暂停」并高亮 */
-.entry-card.private.playing .ec-play {
+/* 私人推荐 / 每日推荐正在播放：圆形按钮显示为「暂停」并高亮 */
+.entry-card.private.playing .ec-play,
+.entry-card.daily.playing .ec-play {
     color: var(--cm-accent);
     background: rgba(255, 255, 255, 0.92);
 }

@@ -147,6 +147,7 @@ const play = async (song, i) => {
             duration: f.timelen
         }));
         player.setEndless(null);
+        player.setQueueSource('');
         player.queue = list;
         player.index = i;
         // 直接播放已解析的地址

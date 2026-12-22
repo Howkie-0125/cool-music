@@ -163,6 +163,15 @@ const updateMediaMetadata = () => {
 
 watch([() => player.current?.hash, () => player.playing], updateMediaMetadata);
 
+// 同步播放状态到主进程，供托盘右键菜单显示当前歌曲和控制按钮
+watch(
+    [() => player.current?.name, () => player.playing],
+    ([name, playing]) => {
+        window.cool?.player?.setState({ name: name || '', playing: !!playing });
+    },
+    { immediate: true }
+);
+
 // 把当前歌词推送到桌面歌词窗（只有打开时才推送，省开销）
 // 带上逐字时间轴 + 当前播放位置，歌词窗自己插值渲染 KTV 逐字进度
 const pushLyric = () => {

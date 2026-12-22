@@ -50,6 +50,10 @@ const api = {
         close: () => ipcRenderer.invoke('window:close')
     },
     openExternal: (url) => ipcRenderer.invoke('app:openExternal', url),
+    // 推送播放状态给主进程（托盘菜单用）
+    player: {
+        setState: (state) => ipcRenderer.send('player:state', state)
+    },
     // 在线升级
     update: {
         check: (opts) => ipcRenderer.invoke('update:check', opts),

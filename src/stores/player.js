@@ -34,14 +34,18 @@ export const usePlayerStore = defineStore('player', {
         quality: localStorage.getItem('cm.quality') || '320',
         // 无限推荐：队尾自动补歌的加载器（私人推荐用）
         endlessLoader: null,
-        extending: false
+        extending: false,
+        // 当前队列来源：daily = 每日推荐（用于播放按钮切换暂停状态）
+        queueSource: ''
     }),
     getters: {
         current: (s) => (s.index >= 0 ? s.queue[s.index] : null),
         hasNext: (s) => s.queue.length > 0,
         progress: (s) => (s.duration ? s.currentTime / s.duration : 0),
         // 当前队列是否由私人推荐（无限连播）驱动
-        isPrivateMode: (s) => typeof s.endlessLoader === 'function'
+        isPrivateMode: (s) => typeof s.endlessLoader === 'function',
+        // 当前队列是否为每日推荐
+        isDailyMode: (s) => s.queueSource === 'daily'
     },
     actions: {
         ensureAudio() {
@@ -208,6 +212,11 @@ export const usePlayerStore = defineStore('player', {
             this.endlessLoader = typeof loader === 'function' ? loader : null;
         },
 
+        // 标记当前队列来源（'' | 'daily'）
+        setQueueSource(src = '') {
+            this.queueSource = src || '';
+        },
+
         // 从加载器再取一批歌追加到队尾
         async extendQueue() {
             if (this.extending || typeof this.endlessLoader !== 'function') return 0;
@@ -313,13 +322,17 @@ export const usePlayerStore = defineStore('player', {
             this.queue = [];
             this.index = -1;
             this.endlessLoader = null;
+            this.queueSource = '';
             this.pause();
         },
 
         removeAt(i) {
             this.queue.splice(i, 1);
             if (this.index >= this.queue.length) this.index = this.queue.length - 1;
-            if (!this.queue.length) this.endlessLoader = null;
+            if (!this.queue.length) {
+                this.endlessLoader = null;
+                this.queueSource = '';
+            }
         }
     }
 });

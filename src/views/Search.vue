@@ -95,6 +95,7 @@ const quick = (k) => {
 
 const play = (song, i) => {
     player.setEndless(null);
+    player.setQueueSource('');
     player.queue = results.value;
     player.index = i;
     player.play();

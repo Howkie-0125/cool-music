@@ -1,9 +1,9 @@
 {
-  "version": "1.4.16",
-  "notes": "登录默认手机号、扫码自动加载；更新源分国内(Gitee)/海外(GitHub)；未注册手机号明确提示；喜欢状态实时同步；播放队列底色与按钮修复；私人推荐直达歌词详情页；音质菜单深色可读性修复",
-  "publishedAt": "2026-12-19",
+  "version": "1.4.17",
+  "notes": "托盘右键菜单改为显示当前播放歌曲与上一首/暂停/下一首；去掉侧栏与我的音乐里的 VIP 皇冠图标；每日推荐播放按钮在播放时切换为暂停/继续",
+  "publishedAt": "2026-12-22",
   "files": {
-    "darwin-arm64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.16/Cool%20Music-1.4.16-arm64.dmg",
-    "win32-x64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.16/Cool%20Music%20Setup%201.4.16.exe"
+    "darwin-arm64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.17/Cool%20Music-1.4.17-arm64.dmg",
+    "win32-x64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.17/Cool%20Music%20Setup%201.4.17.exe"
   }
 }

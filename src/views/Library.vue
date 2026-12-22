@@ -11,9 +11,6 @@
                     <div class="uc-name">{{ auth.user?.nickname }}</div>
                     <div class="uc-sub">ID {{ auth.user?.userid }}</div>
                     <div class="uc-vip" :class="{ active: hasVip }">
-                        <svg viewBox="0 0 24 24" width="11" height="11">
-                            <path d="M4 8l4 3 4-5 4 5 4-3-2 10H6z" :fill="hasVip ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-                        </svg>
                         <span>{{ vipText }}</span>
                     </div>
                 </div>

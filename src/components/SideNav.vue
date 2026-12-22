@@ -29,7 +29,6 @@
                 <!-- VIP 标识 + 领取按钮：放在名字下面 -->
                 <div class="pf-tags">
                     <span class="vip-tag" :class="{ active: hasVip }" :title="hasVip ? 'VIP 会员' : '未开通会员'">
-                        <svg viewBox="0 0 24 24" width="10" height="10"><path d="M4 8l4 3 4-5 4 5 4-3-2 10H6z" :fill="hasVip ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
                         <span>VIP</span>
                     </span>
 
@@ -373,6 +372,7 @@ const menuPlay = async () => {
         const songs = normalize(raw, fromPlaylist);
         if (songs.length) {
             player.setEndless(null);
+            player.setQueueSource('');
             player.playSong(songs[0], songs);
         }
     } catch {

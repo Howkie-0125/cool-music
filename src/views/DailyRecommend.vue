@@ -14,8 +14,9 @@
                 <p>{{ todayText }}<span v-if="songs.length"> · 共 {{ songs.length }} 首</span></p>
                 <div class="hero-actions">
                     <button class="play-all" :disabled="!songs.length || loading" @click="playAll">
-                        <svg viewBox="0 0 24 24" width="14" height="14"><path d="M8.5 5.5v13l11-6.5z" fill="currentColor"/></svg>
-                        播放全部
+                        <svg v-if="dailyPlaying" viewBox="0 0 24 24" width="14" height="14"><rect x="7" y="5.5" width="3.6" height="13" rx="1.2" fill="currentColor"/><rect x="13.4" y="5.5" width="3.6" height="13" rx="1.2" fill="currentColor"/></svg>
+                        <svg v-else viewBox="0 0 24 24" width="14" height="14"><path d="M8.5 5.5v13l11-6.5z" fill="currentColor"/></svg>
+                        {{ dailyPlaying ? '暂停播放' : (dailyActive ? '继续播放' : '播放全部') }}
                     </button>
                     <button class="shuffle-all" :disabled="!songs.length || loading" @click="shuffleAll">
                         <svg viewBox="0 0 24 24" width="14" height="14"><path d="M4 7h11l-2.5 2.5M20 17H9l2.5-2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M15 7l3 3M9 17l-3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -69,6 +70,8 @@ const player = usePlayerStore();
 
 const songs = ref([]);
 const loading = ref(true);
+const dailyActive = computed(() => player.isDailyMode && !!player.current);
+const dailyPlaying = computed(() => dailyActive.value && player.playing);
 
 const todayText = computed(() => {
     const d = new Date();
@@ -80,13 +83,19 @@ const isCurrent = (song) => player.current?.hash === song.hash;
 
 const playAll = () => {
     if (!songs.value.length) return;
+    if (dailyActive.value) {
+        player.toggle();
+        return;
+    }
     player.setEndless(null);
+    player.setQueueSource('daily');
     player.playSong(songs.value[0], songs.value);
 };
 
 const shuffleAll = () => {
     if (!songs.value.length) return;
     player.setEndless(null);
+    player.setQueueSource('daily');
     player.setMode('shuffle');
     // 从随机一首开始，队列仍是今日全部
     const start = Math.floor(Math.random() * songs.value.length);
@@ -101,6 +110,7 @@ const playOne = (i) => {
         return;
     }
     player.setEndless(null);
+    player.setQueueSource('daily');
     player.queue = songs.value;
     player.index = i;
     player.play();

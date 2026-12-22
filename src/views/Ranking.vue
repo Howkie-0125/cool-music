@@ -118,6 +118,7 @@ const selectRank = async (r) => {
 
 const play = (song, i) => {
     player.setEndless(null);
+    player.setQueueSource('');
     player.queue = player.queue.length && player.current?.hash === song.hash ? player.queue : songs.value;
     player.index = i;
     player.play();
@@ -126,6 +127,7 @@ const play = (song, i) => {
 const playAll = () => {
     if (!songs.value.length) return;
     player.setEndless(null);
+    player.setQueueSource('');
     player.playSong(songs.value[0], songs.value);
 };
 

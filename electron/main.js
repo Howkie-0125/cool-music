@@ -17,6 +17,8 @@ let mainWindow = null;
 let tray = null;
 let blockerId = null;
 let apiPort = 6521;
+// 托盘菜单展示的播放状态（由渲染进程推送）
+let trayPlayer = { name: '', playing: false };
 // 真正退出（托盘「退出」/ Cmd+Q / 自动更新）时才置 true，用来区分「关窗 = 收后台」
 let isQuitting = false;
 
@@ -160,20 +162,7 @@ const createTray = () => {
     if (process.platform === 'darwin') image.setTemplateImage(true);
     tray = new Tray(image);
     tray.setToolTip('Cool Music');
-    const menu = Menu.buildFromTemplate([
-        { label: '显示主窗口', click: () => { if (mainWindow) { mainWindow.show(); mainWindow.focus(); } } },
-        { type: 'separator' },
-        {
-            label: '立即领取今日会员',
-            click: async () => {
-                const r = await vip.claimVip({ source: 'manual' });
-                if (mainWindow) mainWindow.webContents.send('vip-result', r);
-            }
-        },
-        { type: 'separator' },
-        { label: '退出 Cool Music', click: () => { isQuitting = true; app.quit(); } }
-    ]);
-    tray.setContextMenu(menu);
+    refreshTrayMenu();
     // 左键点托盘图标 = 显示窗口（Windows 习惯）
     tray.on('click', () => {
         if (!mainWindow) return;
@@ -181,6 +170,25 @@ const createTray = () => {
         mainWindow.show();
         mainWindow.focus();
     });
+};
+
+// 托盘右键菜单：显示当前播放歌曲 + 上一首 / 暂停播放 / 下一首
+const refreshTrayMenu = () => {
+    if (!tray || tray.isDestroyed()) return;
+    const send = (action) => mainWindow?.webContents.send('player:control', action);
+    const hasSong = !!trayPlayer.name;
+    const menu = Menu.buildFromTemplate([
+        { label: '显示主窗口', click: () => { if (mainWindow) { mainWindow.show(); mainWindow.focus(); } } },
+        { type: 'separator' },
+        { label: hasSong ? `正在播放：${trayPlayer.name}` : '未在播放', enabled: false },
+        { type: 'separator' },
+        { label: '上一首', enabled: hasSong, click: () => send('prev') },
+        { label: trayPlayer.playing ? '暂停' : '播放', enabled: hasSong, click: () => send('toggle') },
+        { label: '下一首', enabled: hasSong, click: () => send('next') },
+        { type: 'separator' },
+        { label: '退出 Cool Music', click: () => { isQuitting = true; app.quit(); } }
+    ]);
+    tray.setContextMenu(menu);
 };
 
 // 去掉 File / Edit / View 那一行原生菜单栏
@@ -335,6 +343,17 @@ const registerIpc = () => {
     ipcMain.on('lyric:control', (_e, { action }) => {
         if (action === 'close') { lyric.closeDesktopLyric(); return; }
         mainWindow?.webContents.send('player:control', action);
+    });
+
+    // 渲染进程推送播放状态（托盘菜单显示当前歌曲 / 播放按钮文案）
+    ipcMain.on('player:state', (_e, state) => {
+        const next = {
+            name: String(state?.name || ''),
+            playing: !!state?.playing
+        };
+        if (next.name === trayPlayer.name && next.playing === trayPlayer.playing) return;
+        trayPlayer = next;
+        refreshTrayMenu();
     });
 
     ipcMain.handle('window:minimize', () => mainWindow?.minimize());
