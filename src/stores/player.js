@@ -4,7 +4,28 @@ import { parseLyric } from '@/utils/song';
 
 const QUALITY_ORDER = ['flac', '320', '128'];
 const MODE_KEY = 'cm.mode';
+const PLAYBACK_KEY = 'cm.playback.v1';
+const PLAYBACK_QUEUE_MAX = 200;
+const HISTORY_MAX = 200;
 const MODES = ['loop', 'single', 'shuffle'];
+// 上次落盘时间：timeupdate 里做节流，避免频繁写 localStorage
+let lastSavedAt = 0;
+
+// 只保存恢复播放需要的字段，避免队列过大撑爆 localStorage
+const slimSong = (s) => ({
+    hash: s.hash || '',
+    name: s.name || '',
+    author: s.author || '',
+    cover: s.cover || '',
+    duration: s.duration || 0,
+    albumId: s.albumId || '',
+    albumName: s.albumName || '',
+    hash320: s.hash320 || '',
+    hashFlac: s.hashFlac || '',
+    fileid: s.fileid || '',
+    mixsongid: s.mixsongid || '',
+    source: s.source || ''
+});
 
 const readMode = () => {
     try {
@@ -36,7 +57,11 @@ export const usePlayerStore = defineStore('player', {
         endlessLoader: null,
         extending: false,
         // 当前队列来源：daily = 每日推荐（用于播放按钮切换暂停状态）
-        queueSource: ''
+        queueSource: '',
+        // 随机播放的播放历史栈：记录当前歌曲之前听过的歌曲 hash，上一首按它回退
+        shuffleHistory: [],
+        // 启动恢复时待应用的播放位置（毫秒）
+        pendingSeekMs: 0
     }),
     getters: {
         current: (s) => (s.index >= 0 ? s.queue[s.index] : null),
@@ -55,6 +80,8 @@ export const usePlayerStore = defineStore('player', {
             audio.volume = this.volume;
             audio.addEventListener('timeupdate', () => {
                 this.currentTime = audio.currentTime * 1000;
+                // 每 3 秒落一次盘，记住播放进度
+                if (this.playing && Date.now() - lastSavedAt > 3000) this.savePlaybackState();
             });
             audio.addEventListener('loadedmetadata', () => {
                 this.duration = (audio.duration || 0) * 1000;
@@ -118,17 +145,46 @@ export const usePlayerStore = defineStore('player', {
 
         async playSong(song, list = null) {
             if (list?.length) {
+                const changedList = this._isDifferentQueue(list);
                 this.queue = list;
                 this.index = Math.max(0, list.findIndex((s) => s.hash === song.hash));
+                if (changedList) {
+                    this.shuffleHistory = [];
+                } else {
+                    this._rememberCurrent();
+                }
             } else if (song) {
                 const exists = this.queue.findIndex((s) => s.hash === song.hash);
-                if (exists >= 0) this.index = exists;
-                else {
+                if (exists >= 0) {
+                    if (exists !== this.index) this._rememberCurrent();
+                    this.index = exists;
+                } else {
+                    this._rememberCurrent();
                     this.queue.push(song);
                     this.index = this.queue.length - 1;
                 }
             }
             await this.play();
+        },
+
+        // 判断新列表是否和当前队列是同一批歌（用于决定是否清空随机历史）
+        _isDifferentQueue(list) {
+            if (!Array.isArray(list) || !this.queue.length) return true;
+            if (list.length !== this.queue.length) return true;
+            const cur = this.queue.map((s) => s.hash);
+            const next = list.map((s) => s.hash);
+            return cur.some((h, i) => h !== next[i]);
+        },
+
+        // 把当前歌曲压入随机播放历史（栈底在前，最近在最后）
+        _rememberCurrent() {
+            const cur = this.current;
+            if (!cur?.hash || this.index < 0) return;
+            const h = String(cur.hash).toUpperCase();
+            const hist = this.shuffleHistory.filter((x) => x !== h);
+            hist.push(h);
+            if (hist.length > HISTORY_MAX) hist.splice(0, hist.length - HISTORY_MAX);
+            this.shuffleHistory = hist;
         },
 
         async play() {
@@ -137,6 +193,10 @@ export const usePlayerStore = defineStore('player', {
             const audio = this.ensureAudio();
             this.loading = true;
             this.error = '';
+
+            // 启动恢复时待跳转的位置（毫秒）；正常切歌则为 0
+            const seekMs = this.pendingSeekMs > 0 ? this.pendingSeekMs : 0;
+            this.pendingSeekMs = 0;
 
             const qualities = this.quality === 'flac'
                 ? ['flac', '320', '128']
@@ -152,6 +212,18 @@ export const usePlayerStore = defineStore('player', {
             // 先设置 src 并立刻触发播放，歌词随后异步加载（不阻塞出声）
             audio.src = proxyAudio(resolved.url);
             this.resolvedQuality = resolved.quality;
+            if (seekMs > 0) {
+                // 恢复上次播放位置：等音频元数据就绪后跳转，避免设置被浏览器忽略
+                const seekSec = seekMs / 1000;
+                const applySeek = () => {
+                    try { audio.currentTime = seekSec; } catch { /* ignore */ }
+                };
+                this.currentTime = seekMs;
+                audio.addEventListener('loadedmetadata', applySeek, { once: true });
+                if (audio.readyState >= 1) applySeek();
+            } else {
+                this.currentTime = 0;
+            }
             audio.play().catch(() => {
                 this.error = '需要点击一次播放按钮才能开始';
             });
@@ -196,11 +268,18 @@ export const usePlayerStore = defineStore('player', {
             // 无限推荐：快放到底时提前补一批，队列永不耗尽
             if (this.index >= this.queue.length - 2) this.extendQueue();
             if (this.mode === 'shuffle') {
-                let idx = this.index;
-                while (idx === this.index && this.queue.length > 1) {
-                    idx = Math.floor(Math.random() * this.queue.length);
+                // 先记下当前这首歌，再随机挑下一首
+                this._rememberCurrent();
+                let idx = -1;
+                if (this.queue.length > 1) {
+                    let guard = 0;
+                    while (guard < 100) {
+                        idx = Math.floor(Math.random() * this.queue.length);
+                        if (idx !== this.index) break;
+                        guard += 1;
+                    }
                 }
-                this.index = idx;
+                if (idx >= 0 && idx !== this.index) this.index = idx;
             } else {
                 this.index = (this.index + 1) % this.queue.length;
             }
@@ -237,6 +316,24 @@ export const usePlayerStore = defineStore('player', {
 
         prev() {
             if (!this.queue.length) return;
+            // 随机模式：优先回到上一首听过的歌（历史上的最近一首）
+            if (this.mode === 'shuffle') {
+                const curHash = String(this.current?.hash || '').toUpperCase();
+                const hist = [...this.shuffleHistory];
+                while (hist.length) {
+                    const h = hist.pop();
+                    const idx = this.queue.findIndex((s) => String(s.hash || '').toUpperCase() === h);
+                    if (idx >= 0 && idx !== this.index) {
+                        this.shuffleHistory = hist.filter((x) => x !== h);
+                        this.index = idx;
+                        this.play();
+                        return;
+                    }
+                }
+                if (curHash) {
+                    this.shuffleHistory = this.shuffleHistory.filter((x) => x !== curHash);
+                }
+            }
             this.index = (this.index - 1 + this.queue.length) % this.queue.length;
             this.play();
         },
@@ -261,9 +358,67 @@ export const usePlayerStore = defineStore('player', {
         setMode(mode) {
             if (!MODES.includes(mode)) return;
             this.mode = mode;
+            // 切换播放模式时重置随机历史，避免混入列表循环的顺序
+            this.shuffleHistory = [];
             try { localStorage.setItem(MODE_KEY, mode); } catch { /* ignore */ }
             // 同时落一份到主进程配置：localStorage 在强制结束进程时可能来不及刷盘
             window.cool?.store.set('playMode', mode);
+        },
+
+        // 把当前队列、歌曲与播放进度落盘，下次启动恢复
+        savePlaybackState() {
+            try {
+                if (!this.queue.length || this.index < 0 || !this.current) {
+                    localStorage.removeItem(PLAYBACK_KEY);
+                    return;
+                }
+                const total = this.queue.length;
+                // 以当前歌曲为中心最多保存 200 首，队列过大时也能恢复上次听到的位置
+                let start = Math.max(0, this.index - 50);
+                let end = Math.min(total, start + PLAYBACK_QUEUE_MAX);
+                if (end - start < PLAYBACK_QUEUE_MAX) start = Math.max(0, end - PLAYBACK_QUEUE_MAX);
+                const queue = this.queue.slice(start, end).map(slimSong);
+                const payload = {
+                    v: 1,
+                    queue,
+                    index: this.index - start,
+                    currentTime: Math.max(0, Math.round(this.currentTime || 0)),
+                    queueSource: this.queueSource === 'daily' ? 'daily' : '',
+                    shuffleHistory: this.shuffleHistory.slice(-HISTORY_MAX),
+                    playing: !!this.playing,
+                    savedAt: Date.now()
+                };
+                localStorage.setItem(PLAYBACK_KEY, JSON.stringify(payload));
+                lastSavedAt = Date.now();
+            } catch {
+                /* 存储不可用/写满时不影响正常播放 */
+            }
+        },
+
+        // 启动时恢复上次的队列、歌曲与播放进度
+        async restorePlaybackState() {
+            let saved = null;
+            try { saved = JSON.parse(localStorage.getItem(PLAYBACK_KEY) || 'null'); } catch { saved = null; }
+            if (!saved || saved.v !== 1 || !Array.isArray(saved.queue) || !saved.queue.length) return false;
+            const queue = saved.queue.filter((s) => s && s.hash);
+            if (!queue.length) return false;
+            const index = Math.max(0, Math.min(queue.length - 1, Number(saved.index) || 0));
+            this.queue = queue;
+            this.index = index;
+            this.queueSource = saved.queueSource === 'daily' ? 'daily' : '';
+            this.shuffleHistory = Array.isArray(saved.shuffleHistory)
+                ? saved.shuffleHistory.filter((h) => typeof h === 'string').slice(-HISTORY_MAX)
+                : [];
+            this.setEndless(null);
+            let pos = Math.max(0, Number(saved.currentTime) || 0);
+            const dur = Number(this.current?.duration || 0);
+            // 上次已播到结尾附近：从头开始
+            if (dur > 0 && pos > dur - 3000) pos = 0;
+            this.pendingSeekMs = pos;
+            this.currentTime = pos;
+            // 下次打开直接接着上次的歌曲和进度继续播放
+            await this.play();
+            return true;
         },
 
         // 启动时恢复上次的播放模式（以主进程配置为准，localStorage 兜底）
@@ -321,18 +476,23 @@ export const usePlayerStore = defineStore('player', {
         clearQueue() {
             this.queue = [];
             this.index = -1;
+            this.shuffleHistory = [];
             this.endlessLoader = null;
             this.queueSource = '';
             this.pause();
+            this.savePlaybackState();
         },
 
         removeAt(i) {
             this.queue.splice(i, 1);
             if (this.index >= this.queue.length) this.index = this.queue.length - 1;
+            const remain = new Set(this.queue.map((s) => String(s.hash || '').toUpperCase()));
+            this.shuffleHistory = this.shuffleHistory.filter((h) => remain.has(h));
             if (!this.queue.length) {
                 this.endlessLoader = null;
                 this.queueSource = '';
             }
+            this.savePlaybackState();
         }
     }
 });

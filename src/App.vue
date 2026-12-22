@@ -55,6 +55,8 @@ const fullscreen = ref(false);
 const desktopLyricOpen = ref(false);
 const loginOpen = ref(false);
 let offControl = null;
+let savePlaybackStop = null;
+const savePlayback = () => player.savePlaybackState();
 const sideCollapsed = ref(localStorage.getItem('cm.sideCollapsed') === '1');
 
 const toggleFullscreen = () => {
@@ -228,6 +230,9 @@ onMounted(async () => {
     // 恢复上次的播放模式（随机/单曲/循环）
     await player.initPersistentState();
 
+    // 恢复上次听的歌：队列、当前歌曲与播放进度（上次在播就自动续播）
+    player.restorePlaybackState().catch(() => {});
+
     // 启动页：设置里选了「我的音乐」就直接进
     if (settings.get('startupPage') === 'library' && router.currentRoute.value.name === 'discover') {
         router.replace('/library');
@@ -240,6 +245,13 @@ onMounted(async () => {
     window.addEventListener('cool:search', onSearch);
     window.addEventListener('cool:desktop-lyric', onToggleDesktopLyric);
     window.addEventListener('cool:open-login', openLogin);
+
+    // 播放状态变化时立即保存（切歌/暂停/播放/队列变化），退出前也落一次盘
+    window.addEventListener('beforeunload', savePlayback);
+    savePlaybackStop = watch(
+        [() => player.current?.hash, () => player.playing, () => player.queueSource, () => player.queue.length],
+        () => player.savePlaybackState()
+    );
 
     // 系统媒体键 / 媒体浮层
     setupMediaSession();
@@ -267,6 +279,8 @@ onMounted(async () => {
 });
 
 onUnmounted(() => {
+    savePlaybackStop?.();
+    window.removeEventListener('beforeunload', savePlayback);
     offControl?.();
     clearInterval(lyricTimer);
     clearInterval(lyricStateTimer);

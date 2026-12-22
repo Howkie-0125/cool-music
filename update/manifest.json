@@ -1,9 +1,9 @@
 {
-  "version": "1.4.17",
-  "notes": "托盘右键菜单改为显示当前播放歌曲与上一首/暂停/下一首；去掉侧栏与我的音乐里的 VIP 皇冠图标；每日推荐播放按钮在播放时切换为暂停/继续",
+  "version": "1.4.18",
+  "notes": "记住上次播放的歌曲/队列/进度，下次打开自动继续播放；随机播放切上一首可回到之前听过的歌",
   "publishedAt": "2026-12-22",
   "files": {
-    "darwin-arm64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.17/Cool%20Music-1.4.17-arm64.dmg",
-    "win32-x64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.17/Cool%20Music%20Setup%201.4.17.exe"
+    "darwin-arm64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.18/Cool%20Music-1.4.18-arm64.dmg",
+    "win32-x64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.18/Cool%20Music%20Setup%201.4.18.exe"
   }
 }
