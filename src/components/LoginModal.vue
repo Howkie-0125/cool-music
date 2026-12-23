@@ -46,6 +46,28 @@
 
                         <!-- 手机号验证码 -->
                         <div v-else class="phone-pane">
+                            <!-- 手机号绑定多个酷狗账号：让用户选择要登录的账号 -->
+                            <div v-if="auth.phone.accounts.length" class="account-select">
+                                <p class="as-tip">该手机号绑定了多个酷狗账号，请选择要登录的账号</p>
+                                <button
+                                    v-for="acc in auth.phone.accounts"
+                                    :key="acc.userid"
+                                    class="as-item"
+                                    :disabled="auth.phone.loading"
+                                    @click="pickAccount(acc)"
+                                >
+                                    <img v-if="acc.avatar" :src="proxyImage(acc.avatar)" class="as-avatar" alt="" />
+                                    <span v-else class="as-avatar ph">{{ (acc.nickname || '?').slice(0, 1) }}</span>
+                                    <span class="as-meta">
+                                        <span class="as-name ellipsis">{{ acc.nickname || '未命名用户' }}</span>
+                                        <span class="as-sub ellipsis">UID {{ acc.userid }}<template v-if="acc.grade"> · Lv {{ acc.grade }}</template></span>
+                                    </span>
+                                    <svg viewBox="0 0 24 24" width="14" height="14" class="as-arrow"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                </button>
+                                <button class="as-back" :disabled="auth.phone.loading" @click="auth.clearPhoneAccounts()">返回重填手机号</button>
+                            </div>
+
+                            <template v-else>
                             <div class="ph-field">
                                 <span class="ph-prefix">+86</span>
                                 <input
@@ -79,6 +101,7 @@
                             <button class="ph-login" :disabled="auth.phone.loading" @click="loginPhone">
                                 {{ auth.phone.loading ? '登录中…' : '登录' }}
                             </button>
+                            </template>
                         </div>
                     </div>
                 </div>
@@ -91,6 +114,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { usePlaylistStore } from '@/stores/playlist';
+import { proxyImage } from '@/utils/api';
 import logoWhite from '@/assets/mark-white.svg';
 
 const props = defineProps({ visible: { type: Boolean, default: false } });
@@ -136,6 +160,17 @@ const sendCode = async () => {
 
 const loginPhone = async () => {
     const r = await auth.loginByPhone(phoneMobile.value, phoneCode.value);
+    if (r.ok) {
+        await playlistStore.load();
+        await auth.refreshVip();
+        emit('logged-in');
+        close();
+    }
+};
+
+// 多账号选择：用选中的 userid 重新发起手机号登录
+const pickAccount = async (acc) => {
+    const r = await auth.loginByPhone(phoneMobile.value || auth.phone.mobile, phoneCode.value, acc.userid);
     if (r.ok) {
         await playlistStore.load();
         await auth.refreshVip();
@@ -193,7 +228,9 @@ onUnmounted(() => {
     max-width: calc(100vw - 64px);
     display: flex;
     border-radius: var(--cm-radius-lg);
-    background: var(--cm-menu-bg);
+    /* 使用不透明底色：半透明会让右侧输入区的背景内容透出来，影响输入体验 */
+    background: var(--cm-login-bg, #ffffff);
+    border: 1px solid var(--cm-login-line, rgba(22, 22, 26, 0.08));
     box-shadow: 0 24px 64px rgba(10, 16, 26, 0.28);
     overflow: hidden;
     animation: pop 0.18s ease;
@@ -262,11 +299,12 @@ onUnmounted(() => {
     display: flex;
     flex-direction: column;
     gap: 16px;
+    background: var(--cm-login-bg, #ffffff);
 }
 
 .login-tabs {
     display: flex;
-    background: var(--cm-bg);
+    background: var(--cm-login-tabs-bg, #f1f0f5);
     border-radius: var(--cm-radius);
     padding: 3px;
 }
@@ -279,7 +317,7 @@ onUnmounted(() => {
     transition: background 0.15s, color 0.15s;
 }
 .login-tabs .tab.on {
-    background: var(--cm-bg-card);
+    background: var(--cm-login-tab-on, #ffffff);
     color: var(--cm-accent-text);
     font-weight: 600;
     box-shadow: 0 1px 5px rgba(20, 30, 45, 0.1);
@@ -352,13 +390,15 @@ onUnmounted(() => {
     height: 40px;
     padding: 0 13px;
     border-radius: var(--cm-radius);
-    background: var(--cm-bg);
-    border: 1px solid transparent;
-    transition: border-color 0.15s, background 0.15s;
+    /* 输入框始终不透明，聚焦时只改边框与阴影 */
+    background: var(--cm-login-field-bg, #f5f4f9);
+    border: 1px solid var(--cm-login-line, rgba(22, 22, 26, 0.08));
+    transition: border-color 0.15s, box-shadow 0.15s;
 }
 .ph-field:focus-within {
-    background: var(--cm-bg-card);
-    border-color: var(--cm-green-line);
+    background: var(--cm-login-field-focus-bg, #ffffff);
+    border-color: var(--cm-green);
+    box-shadow: 0 0 0 3px var(--cm-green-soft);
 }
 .ph-prefix {
     font-size: var(--type-body);
@@ -418,6 +458,86 @@ onUnmounted(() => {
     cursor: default;
 }
 
+/* 多账号选择 */
+.account-select {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 2px;
+}
+.as-tip {
+    margin: 0 0 2px;
+    font-size: var(--type-callout);
+    color: var(--cm-text-3);
+    line-height: 1.5;
+}
+.as-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: var(--cm-radius);
+    background: var(--cm-login-field-bg, #f5f4f9);
+    border: 1px solid var(--cm-login-line, rgba(22, 22, 26, 0.08));
+    text-align: left;
+    transition: border-color 0.15s, background 0.15s;
+}
+.as-item:hover:not(:disabled) {
+    background: var(--cm-login-field-focus-bg, #ffffff);
+    border-color: var(--cm-green);
+}
+.as-item:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+.as-avatar {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--cm-bg-active);
+}
+.as-avatar.ph {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--type-body);
+    font-weight: 600;
+    color: var(--cm-text-2);
+}
+.as-meta {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.as-name {
+    font-size: var(--type-headline);
+    font-weight: 600;
+    color: var(--cm-text);
+}
+.as-sub {
+    font-size: var(--type-footnote);
+    color: var(--cm-text-3);
+}
+.as-arrow {
+    flex: 0 0 auto;
+    color: var(--cm-text-3);
+}
+.as-back {
+    height: 34px;
+    margin-top: 2px;
+    font-size: var(--type-callout);
+    color: var(--cm-text-3);
+    text-align: center;
+}
+.as-back:hover:not(:disabled) {
+    color: var(--cm-text);
+}
+
 .modal-enter-active,
 .modal-leave-active {
     transition: opacity 0.18s ease;
@@ -425,5 +545,32 @@ onUnmounted(() => {
 .modal-enter-from,
 .modal-leave-to {
     opacity: 0;
+}
+
+/* 深色主题：登录弹窗与输入框使用不透明深色面，避免透出底层页面文字 */
+[data-theme='dark'] .lm-box,
+[data-theme='dark'] .lm-main {
+    --cm-login-bg: #1c1b22;
+    --cm-login-line: rgba(255, 255, 255, 0.10);
+}
+[data-theme='dark'] .lm-main {
+    --cm-login-tabs-bg: #14131a;
+    --cm-login-tab-on: #2a2833;
+    --cm-login-field-bg: #24222c;
+    --cm-login-field-focus-bg: #2c2a36;
+}
+[data-theme='dark'] .login-tabs {
+    background: #14131a;
+}
+[data-theme='dark'] .login-tabs .tab.on {
+    background: #2a2833;
+}
+[data-theme='dark'] .ph-field {
+    background: #24222c;
+    border-color: rgba(255, 255, 255, 0.10);
+}
+[data-theme='dark'] .ph-field:focus-within {
+    background: #2c2a36;
+    border-color: var(--cm-green);
 }
 </style>

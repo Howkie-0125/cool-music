@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 import api, { proxyAudio } from '@/utils/api';
 import { parseLyric } from '@/utils/song';
 import { enrichCloudSong } from '@/utils/cloud';
+import { requireLogin as ensureLogin, isLoggedIn } from '@/utils/requireLogin';
 
 const QUALITY_ORDER = ['flac', '320', '128'];
 const MODE_KEY = 'cm.mode';
@@ -97,6 +98,8 @@ export const usePlayerStore = defineStore('player', {
             audio.addEventListener('play', () => { this.playing = true; });
             audio.addEventListener('pause', () => { this.playing = false; });
             audio.addEventListener('error', () => {
+                // 退出登录/清空播放时我们主动移除了 src，这时的 error 不是播放失败
+                if (!audio.getAttribute('src') || !this.current) return;
                 this.error = '播放失败，正在尝试下一首';
                 setTimeout(() => this.next(), 1200);
             });
@@ -165,6 +168,11 @@ export const usePlayerStore = defineStore('player', {
         },
 
         async playSong(song, list = null) {
+            if (!ensureLogin()) {
+                // 未登录：清掉页面上直接写入的队列/当前歌曲，等登录后再重新点播
+                this.resetPlayback();
+                return false;
+            }
             if (list?.length) {
                 const changedList = this._isDifferentQueue(list);
                 this.queue = list;
@@ -186,6 +194,7 @@ export const usePlayerStore = defineStore('player', {
                 }
             }
             await this.play();
+            return true;
         },
 
         // 判断新列表是否和当前队列是同一批歌（用于决定是否清空随机历史）
@@ -209,6 +218,10 @@ export const usePlayerStore = defineStore('player', {
         },
 
         async play() {
+            if (!ensureLogin()) {
+                this.resetPlayback();
+                return false;
+            }
             const song = this.current;
             if (!song) return;
             const audio = this.ensureAudio();
@@ -269,6 +282,10 @@ export const usePlayerStore = defineStore('player', {
         },
 
         toggle() {
+            if (!ensureLogin()) {
+                this.resetPlayback();
+                return;
+            }
             const audio = this.ensureAudio();
             if (!this.current) return;
             if (audio.paused) {
@@ -302,6 +319,10 @@ export const usePlayerStore = defineStore('player', {
         },
 
         next() {
+            if (!ensureLogin()) {
+                this.resetPlayback();
+                return;
+            }
             if (!this.queue.length) return;
             // 无限推荐：快放到底时提前补一批，队列永不耗尽
             if (this.index >= this.queue.length - 2) this.extendQueue();
@@ -353,6 +374,10 @@ export const usePlayerStore = defineStore('player', {
         },
 
         prev() {
+            if (!ensureLogin()) {
+                this.resetPlayback();
+                return;
+            }
             if (!this.queue.length) return;
             // 随机模式：优先回到上一首听过的歌（历史上的最近一首）
             if (this.mode === 'shuffle') {
@@ -406,6 +431,11 @@ export const usePlayerStore = defineStore('player', {
         // 把当前队列、歌曲与播放进度落盘，下次启动恢复
         savePlaybackState() {
             try {
+                // 未登录不记录播放历史，等登录后再记录
+                if (!isLoggedIn()) {
+                    localStorage.removeItem(PLAYBACK_KEY);
+                    return;
+                }
                 if (!this.queue.length || this.index < 0 || !this.current) {
                     localStorage.removeItem(PLAYBACK_KEY);
                     return;
@@ -435,6 +465,11 @@ export const usePlayerStore = defineStore('player', {
 
         // 启动时恢复上次的队列、歌曲与播放进度；只恢复不自动播放，等待用户手动点播放
         async restorePlaybackState() {
+            // 未登录时不恢复上次播放记录，并清掉可能残留的本地记录
+            if (!isLoggedIn()) {
+                this.resetPlayback();
+                return false;
+            }
             let saved = null;
             try { saved = JSON.parse(localStorage.getItem(PLAYBACK_KEY) || 'null'); } catch { saved = null; }
             if (!saved || saved.v !== 1 || !Array.isArray(saved.queue) || !saved.queue.length) return false;
@@ -527,6 +562,34 @@ export const usePlayerStore = defineStore('player', {
             this.queueSource = '';
             this.pause();
             this.savePlaybackState();
+        },
+
+        // 退出登录时彻底清空播放状态：队列、当前歌曲、时长、歌词与持久化记录
+        resetPlayback() {
+            const audio = this.audio;
+            if (audio) {
+                try {
+                    audio.pause();
+                    audio.removeAttribute('src');
+                    audio.load();
+                } catch { /* ignore */ }
+            }
+            this.queue = [];
+            this.index = -1;
+            this.playing = false;
+            this.currentTime = 0;
+            this.duration = 0;
+            this.lyricLines = [];
+            this.lyricText = '';
+            this.loading = false;
+            this.error = '';
+            this.shuffleHistory = [];
+            this.endlessLoader = null;
+            this.extending = false;
+            this.queueSource = '';
+            this.pendingSeekMs = 0;
+            this.resolvedQuality = '';
+            try { localStorage.removeItem(PLAYBACK_KEY); } catch { /* ignore */ }
         },
 
         removeAt(i) {

@@ -109,6 +109,7 @@ import { computed, onMounted, onUnmounted, ref, watch, nextTick } from 'vue';
 import { usePlayerStore } from '@/stores/player';
 import { usePlaylistStore } from '@/stores/playlist';
 import { msToTime } from '@/utils/api';
+import { requireLogin } from '@/utils/requireLogin';
 import QualityMenu from './QualityMenu.vue';
 
 const props = defineProps({ fullscreen: { type: Boolean, default: false } });
@@ -140,6 +141,7 @@ const isLiked = computed(() => playlistStore.isSongLiked(player.current));
 const toggleLike = async () => {
     const song = player.current;
     if (!song) return;
+    if (!requireLogin('登录后才能收藏和取消喜欢')) return;
     const wasLiked = isLiked.value;
     const r = wasLiked ? await playlistStore.removeLike(song) : await playlistStore.addLike(song);
     const ok = r.ok !== false;

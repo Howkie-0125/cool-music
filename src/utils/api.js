@@ -150,7 +150,7 @@ export const api = {
 
     // 手机号登录
     sendCaptcha: (mobile) => request('/captcha/sent', { mobile }, { method: 'POST', body: {} }),
-    loginCellphone: (mobile, code) => request('/login/cellphone', { mobile, code }, { method: 'POST', body: {} }),
+    loginCellphone: (mobile, code, userid) => request('/login/cellphone', { mobile, code, userid }, { method: 'POST', body: {} }),
 
     // 用户
     userDetail: (userid) => request('/user/detail', { userid }),

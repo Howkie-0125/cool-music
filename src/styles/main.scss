@@ -390,8 +390,7 @@ button.hit-32::after {
 [data-theme='dark'] .my-playlists,
 [data-theme='dark'] .cl-storage,
 [data-theme='dark'] .panel,
-[data-theme='dark'] .ap-profile,
-[data-theme='dark'] .lm-box {
+[data-theme='dark'] .ap-profile {
     background: var(--cm-bg-card);
     border-color: var(--cm-line);
 }
@@ -467,7 +466,6 @@ html[data-advanced-animations='false'] *::after {
 html[data-liquid-glass='true'] .sidenav,
 html[data-liquid-glass='true'] .player:not(.fs-wide),
 html[data-liquid-glass='true'] .search-box,
-html[data-liquid-glass='true'] .lm-box,
 html[data-liquid-glass='true'] .menu,
 html[data-liquid-glass='true'] .ctx-menu,
 html[data-liquid-glass='true'] .um-box,
@@ -488,7 +486,6 @@ html[data-liquid-glass='true'] .search-box {
 html[data-liquid-glass='true'] .sidenav::before,
 html[data-liquid-glass='true'] .player:not(.fs-wide)::before,
 html[data-liquid-glass='true'] .search-box::before,
-html[data-liquid-glass='true'] .lm-box::before,
 html[data-liquid-glass='true'] .menu::before,
 html[data-liquid-glass='true'] .ctx-menu::before,
 html[data-liquid-glass='true'] .um-box::before,

@@ -77,7 +77,10 @@ const onKey = (e) => {
 
 const onSideCollapsed = (e) => { sideCollapsed.value = !!e.detail; };
 const onToggleQueue = () => { showQueue.value = !showQueue.value; };
-const onOpenFullscreen = () => { fullscreen.value = true; };
+const onOpenFullscreen = () => {
+    if (!auth.isLogin) return;
+    fullscreen.value = true;
+};
 const openLogin = () => { loginOpen.value = true; };
 const onLoggedIn = async () => {
     await auth.refreshVip();
