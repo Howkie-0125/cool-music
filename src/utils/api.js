@@ -67,7 +67,44 @@ export const api = {
     // 云盘
     userCloud: (page = 1, pagesize = 50) => request('/user/cloud', { page, pagesize }),
     cloudUrl: (hash, name) => request('/user/cloud/url', { hash, name, album_id: 0 }),
-    cloudDel: (fileids) => request('/user/cloud/del', { fileids }, { method: 'POST', body: {} }),
+    cloudDel: async (fileids) => {
+        const res = await request('/user/cloud/del', { fileids }, { method: 'POST', body: {} });
+        if (res?.status !== 1) throw new Error(res?.error_msg || res?.msg || res?.error || '删除失败');
+        return res;
+    },
+    // 上传本地音频到云盘：二进制 body 交给本地服务处理，返回上传结果
+    cloudUpload: (file, opts = {}) => new Promise((resolve) => {
+        const xhr = new XMLHttpRequest();
+        const url = new URL(`${API_BASE}/user/cloud/upload`);
+        if (opts.name) url.searchParams.set('name', opts.name);
+        if (opts.author_name) url.searchParams.set('author_name', opts.author_name);
+        if (opts.extendname) url.searchParams.set('extendname', opts.extendname);
+        if (opts.auto_match !== undefined) url.searchParams.set('auto_match', opts.auto_match ? '1' : '0');
+        xhr.open('POST', url.toString());
+        xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+        const auth = authHeader();
+        if (auth) xhr.setRequestHeader('Authorization', auth);
+        if (xhr.upload) {
+            xhr.upload.onprogress = (e) => {
+                if (opts.onProgress && e.lengthComputable && e.total) opts.onProgress(e.loaded / e.total);
+            };
+        }
+        xhr.onload = () => {
+            let parsed = null;
+            try { parsed = JSON.parse(xhr.responseText); } catch { /* 非 JSON */ }
+            if (parsed && typeof parsed === 'object') {
+                if (opts.onProgress) opts.onProgress(1);
+                resolve(parsed);
+            } else {
+                const brief = String(xhr.responseText || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+                resolve({ status: 0, error_msg: brief || `上传失败（HTTP ${xhr.status}）`, data: null });
+            }
+        };
+        xhr.onerror = () => resolve({ status: 0, error_msg: '上传失败，请检查网络或本地服务', data: null });
+        xhr.ontimeout = () => resolve({ status: 0, error_msg: '上传超时，请稍后重试', data: null });
+        xhr.timeout = 10 * 60 * 1000;
+        xhr.send(file);
+    }),
 
     // 搜索
     search: (keywords, page = 1, pagesize = 30) => request('/search', { keywords, page, pagesize }),

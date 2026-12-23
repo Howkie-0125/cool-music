@@ -1,9 +1,9 @@
 {
-  "version": "1.4.19",
-  "notes": "打开应用后不再自动播放，恢复上次歌曲与进度后等待手动点击播放\n更新说明改为 1. 2. 3. 有序列表展示\n随机播放切换上一首可回到之前听过的歌",
-  "publishedAt": "2026-12-22",
+  "version": "1.4.20",
+  "notes": "云盘上传本地音乐并自动匹配曲库歌词、海报与歌名\n云盘容量移到标题旁，修复歌曲大小显示，删除增加二次确认，新增播放全部与批量删除\n排行榜右侧标题区透明，左侧榜单穿透顶栏并可滚动，切换榜单增加过渡动画\n侧栏 VIP 标识移到昵称后面并移除侧栏领取按钮，领取入口保留在我的音乐\n优化我的音乐中云盘歌曲的封面、歌名与歌词显示",
+  "publishedAt": "2026-12-23",
   "files": {
-    "darwin-arm64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.19/Cool%20Music-1.4.19-arm64.dmg",
-    "win32-x64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.19/Cool%20Music%20Setup%201.4.19.exe"
+    "darwin-arm64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.20/Cool%20Music-1.4.20-arm64.dmg",
+    "win32-x64": "https://gitee.com/Howkie/cool-music/releases/download/v1.4.20/Cool%20Music%20Setup%201.4.20.exe"
   }
 }

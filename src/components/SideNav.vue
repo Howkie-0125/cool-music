@@ -12,7 +12,7 @@
             <span v-if="!collapsed" class="sb-name">Cool Music</span>
         </div>
 
-        <!-- 个人信息：头像 + 昵称 + 名字下方的 VIP 标识与领取按钮 -->
+        <!-- 个人信息：头像 + 昵称 + 名字后的 VIP 标识 -->
         <div class="profile" @click="onProfileClick">
             <div class="pf-avatar-wrap hit-32">
                 <img v-if="avatar" :src="avatar" class="pf-avatar" alt="" />
@@ -25,29 +25,11 @@
             </div>
 
             <div v-if="!collapsed" class="pf-meta">
-                <div class="pf-name ellipsis">{{ auth.isLogin ? auth.user?.nickname : '点击登录' }}</div>
-                <!-- VIP 标识 + 领取按钮：放在名字下面 -->
-                <div class="pf-tags">
+                <div class="pf-name-row">
+                    <span class="pf-name ellipsis">{{ auth.isLogin ? auth.user?.nickname : '点击登录' }}</span>
                     <span class="vip-tag" :class="{ active: hasVip }" :title="hasVip ? 'VIP 会员' : '未开通会员'">
                         <span>VIP</span>
                     </span>
-
-                    <button
-                        class="claim-mini"
-                        :class="{ done: vipDone }"
-                        :disabled="auth.claiming"
-                        :title="vipLabel"
-                        @click.stop="claim"
-                    >
-                        <svg v-if="auth.claiming" class="spin" viewBox="0 0 24 24" width="11" height="11">
-                            <path d="M12 3a9 9 0 1 0 9 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-                        </svg>
-                        <svg v-else viewBox="0 0 24 24" width="11" height="11">
-                            <rect x="3.5" y="9" width="17" height="11" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/>
-                            <path d="M3.5 12.6h17M12 9v11" stroke="currentColor" stroke-width="1.7"/>
-                            <path d="M12 9C10.4 9 8 8.2 8 6.4 8 5 9 4 10.3 4 11.6 4 12 6 12 9zm0 0c1.6 0 4-.8 4-2.6C16 5 15 4 13.7 4 12.4 4 12 6 12 9z" fill="none" stroke="currentColor" stroke-width="1.7"/>
-                        </svg>
-                    </button>
                 </div>
             </div>
         </div>
@@ -208,24 +190,7 @@ const hasVip = computed(() => {
     return Number(auth.user?.vipType || 0) > 0 || !!auth.vip?.claimedToday;
 });
 
-const vipDone = computed(() => !!auth.vip?.claimedToday);
-const vipLabel = computed(() => {
-    if (!auth.isLogin) return '登录后领取会员';
-    if (auth.claiming) return '领取中…';
-    if (auth.vip?.claimedToday) return '今日会员已领取';
-    return '领取今日会员';
-});
-
 const openLogin = () => window.dispatchEvent(new CustomEvent('cool:open-login'));
-
-const claim = async () => {
-    if (!auth.isLogin) {
-        openLogin();
-        return;
-    }
-    const r = await auth.claimVip('manual');
-    window.dispatchEvent(new CustomEvent('cool:vip-result', { detail: r }));
-};
 
 const likeCount = computed(() => {
     const like = playlistStore.likePlaylist;
@@ -588,12 +553,15 @@ html[data-platform='linux'] .traffic-space {
     color: var(--cm-text);
     line-height: 1.3;
 }
-/* 名字下面：VIP 标识 + 领取按钮横排 */
-.pf-tags {
+.pf-name-row {
     display: flex;
     align-items: center;
-    gap: 4px;
-    margin-top: 4px;
+    gap: 6px;
+    min-width: 0;
+}
+.pf-name-row .pf-name {
+    min-width: 0;
+    flex: 0 1 auto;
 }
 
 /* VIP 标识 */
@@ -619,52 +587,9 @@ html[data-platform='linux'] .traffic-space {
     box-shadow: 0 2px 6px rgba(224, 161, 44, 0.35);
 }
 
-/* 领取按钮：与 VIP 标识同高（18px） */
-.claim-mini {
-    flex: 0 0 auto;
-    width: 18px;
-    height: 18px;
-    border-radius: var(--cm-radius-sm);
-    display: grid;
-    place-items: center;
-    color: #d99a1e;
-    background: linear-gradient(135deg, #fff6e0, #ffecc2);
-    border: 1px solid #f0dcae;
-    transition: transform 0.12s, box-shadow 0.15s, opacity 0.15s;
-    padding: 0;
-}
-.claim-mini:hover:not(:disabled) {
-    box-shadow: 0 2px 8px rgba(240, 200, 110, 0.5);
-    transform: translateY(-1px);
-}
-.claim-mini.done {
-    color: #35a56e;
-    background: linear-gradient(135deg, #eafaf1, #d8f5e5);
-    border-color: #bfeacf;
-}
-.claim-mini:disabled {
-    opacity: 0.6;
-    cursor: default;
-}
-[data-theme='dark'] .claim-mini {
-    color: #f4c657;
-    background: rgba(244, 198, 87, 0.14);
-    border-color: rgba(244, 198, 87, 0.32);
-}
-[data-theme='dark'] .claim-mini.done {
-    color: #7ee08f;
-    background: rgba(70, 182, 90, 0.16);
-    border-color: rgba(70, 182, 90, 0.34);
-}
 [data-theme='dark'] .vip-tag.active {
     color: #2c2100;
     background: linear-gradient(135deg, #f4c657, #e0a12c);
-}
-.spin {
-    animation: spin 0.9s linear infinite;
-}
-@keyframes spin {
-    to { transform: rotate(360deg); }
 }
 
 /* 导航 */

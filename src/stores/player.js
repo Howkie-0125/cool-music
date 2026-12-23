@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import api, { proxyAudio } from '@/utils/api';
 import { parseLyric } from '@/utils/song';
+import { enrichCloudSong } from '@/utils/cloud';
 
 const QUALITY_ORDER = ['flac', '320', '128'];
 const MODE_KEY = 'cm.mode';
@@ -24,6 +25,12 @@ const slimSong = (s) => ({
     hashFlac: s.hashFlac || '',
     fileid: s.fileid || '',
     mixsongid: s.mixsongid || '',
+    // 云盘歌曲：播放时走 /user/cloud/url，歌词/封面用曲库匹配到的标准信息
+    cloud: !!s.cloud,
+    cloudName: s.cloudName || '',
+    stdHash: s.stdHash || '',
+    altHashes: Array.isArray(s.altHashes) ? s.altHashes : [],
+    albumAudioId: s.albumAudioId || '',
     source: s.source || ''
 });
 
@@ -124,12 +131,26 @@ export const usePlayerStore = defineStore('player', {
             this.lyricLines = [];
             this.lyricText = '暂无歌词';
             try {
-                // 主路：按 hash 查
-                let candidate = (await api.lyric(hash))?.candidates?.[0];
-                // 兜底：部分歌曲按 hash 查不到，用「歌名 + 时长」再查一次
+                // 候选 hash：当前 hash + 曲库搜索匹配到的多个音质 hash（云盘文件 MD5 查不到时靠它们）
+                const hashList = [...new Set(
+                    [hash, ...(Array.isArray(song?.altHashes) ? song.altHashes : []), song?.stdHash]
+                        .filter(Boolean)
+                        .map((h) => String(h).toUpperCase())
+                )];
+                let candidate = null;
+                for (const h of hashList) {
+                    candidate = (await api.lyric(h))?.candidates?.[0];
+                    if (candidate) break;
+                }
+                // 兜底一：用「歌名 + 时长」再查一次
                 if (!candidate && song?.name) {
                     const keywords = `${song.name} ${song.author || ''}`.trim();
                     const retry = await api.lyricSearch({ hash, keywords, duration: Math.round((song.duration || 0) / 1000) });
+                    candidate = retry?.candidates?.[0];
+                }
+                // 兜底二：只要歌名再查（歌手名带序号 / 本地音乐等占位词时，上一轮会查空）
+                if (!candidate && song?.name) {
+                    const retry = await api.lyricSearch({ keywords: String(song.name).trim(), duration: Math.round((song.duration || 0) / 1000) });
                     candidate = retry?.candidates?.[0];
                 }
                 if (!candidate) return;
@@ -202,10 +223,26 @@ export const usePlayerStore = defineStore('player', {
                 ? ['flac', '320', '128']
                 : this.quality === '320' ? ['320', '128'] : ['128'];
 
-            const resolved = await this.resolveUrl(song.hash, qualities);
+            // 云盘歌曲：播放地址来自云盘接口（hash 是上传文件的 MD5）
+            let resolved = null;
+            if (song.cloud) {
+                // 「我的音乐」队列里的云盘歌曲可能只有原始文件名，先补齐歌名/封面/标准 hash
+                if (!song.stdHash || !song.cover) {
+                    try { await enrichCloudSong(song); } catch { /* 搜不到不影响播放 */ }
+                }
+                try {
+                    const r = await api.cloudUrl(song.hash, song.cloudName || song.name);
+                    const url = r?.data?.url || r?.url;
+                    if (url) resolved = { url, quality: 'cloud' };
+                } catch {
+                    resolved = null;
+                }
+            } else {
+                resolved = await this.resolveUrl(song.hash, qualities);
+            }
             this.loading = false;
             if (!resolved) {
-                this.error = '该歌曲暂无版权或需要会员';
+                this.error = song.cloud ? '该云盘文件暂时无法获取播放地址' : '该歌曲暂无版权或需要会员';
                 return;
             }
 
@@ -227,7 +264,8 @@ export const usePlayerStore = defineStore('player', {
             audio.play().catch(() => {
                 this.error = '需要点击一次播放按钮才能开始';
             });
-            this.loadLyric(song.hash, song);
+            // 云盘文件 hash 通常匹配不到歌词，使用搜索匹配到的标准 hash 查询
+            this.loadLyric(song.stdHash || song.hash, song);
         },
 
         toggle() {
@@ -420,6 +458,12 @@ export const usePlayerStore = defineStore('player', {
             // 用户手动点击播放时，toggle() 会走 play() 并应用 pendingSeekMs 接着上次进度播放
             this.playing = false;
             this.loading = false;
+            // 云盘歌曲：打开应用时后台补齐歌名/海报/标准 hash，播放栏和队列立即可见
+            for (const s of this.queue) {
+                if (s?.cloud && (!s.stdHash || !s.cover)) {
+                    enrichCloudSong(s).catch(() => {});
+                }
+            }
             return true;
         },
 

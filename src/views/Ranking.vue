@@ -35,39 +35,41 @@
                     </button>
                 </div>
 
-                <div v-if="loading" class="loading-rows">
-                    <div v-for="n in 8" :key="n" class="sk-row"></div>
-                </div>
+                <transition name="rk-switch" mode="out-in">
+                    <div v-if="loading" key="loading" class="loading-rows">
+                        <div v-for="n in 8" :key="n" class="sk-row"></div>
+                    </div>
 
-                <div v-else class="song-table">
-                    <div class="st-head">
-                        <span class="col-idx">#</span>
-                        <span class="col-title">歌曲</span>
-                        <span class="col-artist">歌手</span>
-                        <span class="col-time">时长</span>
-                        <span class="col-act"></span>
+                    <div v-else :key="currentRank?.rankid || 'songs'" class="song-table">
+                        <div class="st-head">
+                            <span class="col-idx">#</span>
+                            <span class="col-title">歌曲</span>
+                            <span class="col-artist">歌手</span>
+                            <span class="col-time">时长</span>
+                            <span class="col-act"></span>
+                        </div>
+                        <div
+                            v-for="(song, i) in songs"
+                            :key="song.hash + i"
+                            class="st-row"
+                            :class="{ playing: player.current?.hash === song.hash }"
+                            @dblclick="play(song, i)"
+                        >
+                            <span class="col-idx">{{ i + 1 }}</span>
+                            <span class="col-title">
+                                <img v-if="song.cover" :src="song.cover" class="row-cover" alt="" />
+                                <span class="ellipsis">{{ song.name }}</span>
+                            </span>
+                            <span class="col-artist ellipsis">{{ song.author }}</span>
+                            <span class="col-time">{{ msToTime(song.duration) }}</span>
+                            <span class="col-act">
+                                <button class="row-play" @click.stop="play(song, i)" title="播放">
+                                    <svg viewBox="0 0 24 24" width="14" height="14"><path d="M8.5 5.5v13l11-6.5z" fill="currentColor"/></svg>
+                                </button>
+                            </span>
+                        </div>
                     </div>
-                    <div
-                        v-for="(song, i) in songs"
-                        :key="song.hash + i"
-                        class="st-row"
-                        :class="{ playing: player.current?.hash === song.hash }"
-                        @dblclick="play(song, i)"
-                    >
-                        <span class="col-idx">{{ i + 1 }}</span>
-                        <span class="col-title">
-                            <img v-if="song.cover" :src="song.cover" class="row-cover" alt="" />
-                            <span class="ellipsis">{{ song.name }}</span>
-                        </span>
-                        <span class="col-artist ellipsis">{{ song.author }}</span>
-                        <span class="col-time">{{ msToTime(song.duration) }}</span>
-                        <span class="col-act">
-                            <button class="row-play" @click.stop="play(song, i)" title="播放">
-                                <svg viewBox="0 0 24 24" width="14" height="14"><path d="M8.5 5.5v13l11-6.5z" fill="currentColor"/></svg>
-                            </button>
-                        </span>
-                    </div>
-                </div>
+                </transition>
             </section>
         </div>
     </div>
@@ -166,8 +168,10 @@ watch(() => route.query.pl, async (id) => {
 
 <style scoped>
 .ranking {
-    padding-top: 12px;
-    height: 100%;
+    /* 负外边距让榜单列表向上伸入顶栏下方，滚动时内容可穿透到导航栏背景之上 */
+    margin-top: -76px;
+    height: calc(100% + 76px);
+    padding-top: 0;
 }
 .rk-layout {
     display: flex;
@@ -183,7 +187,12 @@ watch(() => route.query.pl, async (id) => {
     flex-direction: column;
     gap: 3px;
     overflow-y: auto;
+    padding-top: 76px;
     padding-bottom: 20px;
+    scrollbar-width: none;
+}
+.rk-list::-webkit-scrollbar {
+    display: none;
 }
 .rk-list-head {
     display: flex;
@@ -208,13 +217,15 @@ watch(() => route.query.pl, async (id) => {
     padding: 9px 10px;
     border-radius: var(--cm-radius-lg);
     text-align: left;
-    transition: background 0.15s;
+    transition: background 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
 }
 .rk-item:hover {
     background: var(--cm-bg-hover);
+    transform: translateX(2px);
 }
 .rk-item.active {
     background: var(--cm-green-soft);
+    box-shadow: inset 0 0 0 1px var(--cm-green-line);
 }
 .rk-thumb {
     width: 48px;
@@ -223,6 +234,12 @@ watch(() => route.query.pl, async (id) => {
     object-fit: cover;
     flex: 0 0 44px;
     background: #eceff2;
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease;
+}
+.rk-item:hover .rk-thumb,
+.rk-item.active .rk-thumb {
+    transform: scale(1.04);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
 }
 .rk-meta {
     min-width: 0;
@@ -247,17 +264,23 @@ watch(() => route.query.pl, async (id) => {
     display: flex;
     flex-direction: column;
     overflow-y: auto;
+    padding-top: 76px;
     padding-bottom: 20px;
+    scrollbar-width: none;
+}
+.rk-songs::-webkit-scrollbar {
+    display: none;
 }
 .rk-head {
-    position: sticky;
-    top: 0;
-    z-index: 5;
+    /* 标题区用透明背景，不再盖一层黑色底 */
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
     padding: 4px 6px 14px;
-    background: var(--cm-bg);
+    background: transparent;
+    transition: opacity 0.22s ease;
 }
 .rk-head-left {
     display: flex;
@@ -313,10 +336,11 @@ watch(() => route.query.pl, async (id) => {
 }
 .st-row {
     cursor: default;
-    transition: background 0.12s;
+    transition: background 0.18s ease, transform 0.18s ease;
 }
 .st-row:hover {
     background: var(--cm-bg-hover);
+    transform: translateX(2px);
 }
 .st-row.playing {
     background: var(--cm-green-soft);
@@ -367,10 +391,28 @@ watch(() => route.query.pl, async (id) => {
     place-items: center;
     color: var(--cm-accent-text);
     opacity: 0;
-    transition: opacity 0.15s;
+    transition: opacity 0.15s, transform 0.18s ease, background 0.18s ease;
 }
 .st-row:hover .row-play {
     opacity: 1;
+}
+.row-play:hover {
+    transform: scale(1.08);
+    background: var(--cm-green-soft);
+}
+
+/* 切换榜单时的过渡：淡入 + 轻微上移 */
+.rk-switch-enter-active,
+.rk-switch-leave-active {
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.rk-switch-enter-from {
+    opacity: 0;
+    transform: translateY(8px);
+}
+.rk-switch-leave-to {
+    opacity: 0;
+    transform: translateY(-6px);
 }
 
 .loading-rows {

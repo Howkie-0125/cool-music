@@ -154,6 +154,51 @@ export const createApiServer = async (port = 6521) => {
     const modules = buildModules();
     const routeMap = new Map(modules.map((m) => [m.route, m]));
 
+    // 云盘上传：接收音频文件二进制 body（Content-Type: application/octet-stream），
+    // 转交给 user_cloud_upload 模块完成「匹配曲库 → 分片上传 → 写入云盘」全流程。
+    // 该路由必须注册在下面的通用模块路由之前，否则二进制体不会经过 express.raw。
+    const rawUpload = express.raw({ type: 'application/octet-stream', limit: '500mb' });
+    app.post('/user/cloud/upload', rawUpload, async (req, res) => {
+        try {
+            const dev = getDevice();
+            const auth = fromAuthHeader(req.headers.authorization);
+            const queryCookie = parseCookieStr(req.query.cookie);
+            const cookie = {
+                ...dev,
+                KUGOU_API_DEV: dev.dev,
+                KUGOU_API_GUID: dev.uuid,
+                KUGOU_API_MAC: dev.mac,
+                KUGOU_API_MID: dev.mid,
+                KUGOU_API_PLATFORM: process.env.platform || 'lite',
+                KUGOU_API_WEBGL: dev.webgl,
+                ...queryCookie,
+                ...auth
+            };
+            const file = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+            if (!file.length) {
+                return res.status(400).json({ status: 0, error_msg: '请通过请求体传入文件二进制数据', data: null });
+            }
+            const { cookie: _qc, ...restQuery } = req.query;
+            const payload = {
+                ...restQuery,
+                cookie,
+                data: file
+            };
+            const uploadMod = loadApi().user_cloud_upload;
+            const result = await uploadMod(payload, (config) => {
+                config.ip = req.ip === '::1' ? '127.0.0.1' : (req.ip || '127.0.0.1').replace('::ffff:', '');
+                const reqFn = require(path.join(__dirname, '../../vendor/kugoumusicapi/util/request.js')).createRequest;
+                return reqFn(config);
+            });
+            if (result?.headers) res.set(result.headers);
+            // 上游返回非 200 时仍把它的业务体原样回给前端，便于提示具体失败原因
+            const httpStatus = result?.status && result.status >= 200 && result.status < 600 ? result.status : 200;
+            res.status(httpStatus).send(result?.body ?? {});
+        } catch (e) {
+            res.status(500).json({ status: 0, error_code: -1, error_msg: String(e?.message || e), data: null });
+        }
+    });
+
     // 设备标识：/song/url 内部会自动生成随机 dfid；
     // 这里不强行注入 dfid，避免把 uuid 当 dfid 使用后触发腾讯风控。
     const ensureDfid = async () => false;
